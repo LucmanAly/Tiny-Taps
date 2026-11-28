@@ -2,6 +2,9 @@
 
 A game for my kids.
 
+**Play it:** https://lucmanaly.github.io/tiny-taps/ — open it on a phone or
+tablet, then "Add to Home Screen" to install it.
+
 Twenty-five toddler-friendly mini-games in one small web app — no ads, no links,
 nothing to buy, works offline once loaded:
 
@@ -78,7 +81,7 @@ including Animal Sounds — picks it up automatically.
 ## Running it
 
 It's a static site — open `index.html` via any web server, or use the
-GitHub Pages URL. On a tablet: open the URL, then "Add to Home Screen" to
+[GitHub Pages URL](https://lucmanaly.github.io/tiny-taps/). On a tablet: open the URL, then "Add to Home Screen" to
 install it fullscreen; it works offline afterward.
 
 ## Credits
@@ -89,6 +92,13 @@ for every file's source, author, and license. Animal artwork uses the new
 generated storybook library; coloring pictures remain editable SVGs. Other
 artwork includes original SVG scenery and supplied character illustrations.
 UI sounds are synthesized in-app with WebAudio.
+
+## License
+
+The source code is released under the [MIT License](LICENSE). Media in
+`assets/` is not covered by it: the animal and children's voice recordings keep
+the Creative Commons licenses listed in [assets/CREDITS.md](assets/CREDITS.md),
+and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
