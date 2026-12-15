@@ -1,5 +1,7 @@
 // Convert freshly generated coloring-book line art into standalone, paintable
 // SVG paths. The result contains no embedded raster or external dependencies.
+// The traced pages are archived in source/animal-coloring/; Coloring keeps its
+// original sketches and never loads them.
 // Usage: node scripts/trace-animal-coloring.mjs MANIFEST_JSON [SHARP_MODULE_PATH]
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -7,7 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const sharp = require(process.argv[3] || 'sharp');
 const records = JSON.parse(await fs.readFile(process.argv[2], 'utf8'));
-const output = path.resolve('assets/animal-art/coloring');
+const output = path.resolve('source/animal-coloring');
 await fs.mkdir(output, { recursive: true });
 
 // Trace the exposed edges of a binary mask. Opposite-facing edges around

@@ -272,9 +272,6 @@ const ASSETS = [
   'assets/moment_rattle.PNG', 'assets/moment_peekaboo.PNG', 'assets/moment_clap.PNG',
   'assets/moment_duck.PNG', 'assets/moment_bubbles.PNG', 'assets/moment_ride.PNG',
   'assets/moment_lift.PNG',
-  // Animals: one photo per animal, sliced from four uploaded grid sheets
-  // (the originals are archived, unsliced, in assets/new-assets/).
-
   // My First Words: everyday-word photos beyond the animal kingdom, sliced
   // from four more uploaded grid sheets.
 

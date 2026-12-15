@@ -19,7 +19,7 @@ art, preserves its movement and feeding logic, and tints garden birds at draw ti
 
 Coloring retains its original twelve inline animal sketches in
 `js/games/coloring.js`, plus the supplied parrot and Daddy Shark SVG pages in
-`assets/art/`. The generated alternatives in `assets/animal-art/coloring/`
+`assets/art/`. The generated alternatives in `source/animal-coloring/`
 are archival files only and are neither loaded nor precached. Saved child
 pictures remain their own snapshots. The original shark SVG and card picture
 are preserved in `assets/art/shark.svg` and `assets/art/shark-original.jpg`;

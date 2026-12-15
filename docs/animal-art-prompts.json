@@ -366,85 +366,85 @@
   "coloring": [
     {
       "id": "parrot",
-      "asset": "assets/animal-art/coloring/parrot.svg",
+      "asset": "source/animal-coloring/parrot.svg",
       "sourceImage": "exec-38bb9b4e-ee1b-421c-a387-7ea1517fd57b.png",
       "prompt": "NEW black-and-white coloring-book illustration of An Indian ringneck PARROT BIRD with a curved beak, long feathered tail, two gripping feet and one broad folded wing. Perched stance without a branch. Clearly a parrot.\nDraw ONLY this species. One full-body character centered on plain white square background, entire animal inside 12% empty margins. Charming modern picture-book drawing, natural recognizable anatomy, lively expressive eyes, smoothly curved thick black outlines. White interiors. Five to eight large completely CLOSED regions for head, body, ears or wing, tail and legs or fins. No color, no gray, no shading, no textures, no scenery, no letters, no props, no other animals. No small decorative patterns. Solid black pupils and a few fixed facial lines. All major body parts must remain white inside for coloring."
     },
     {
       "id": "daddy-shark",
-      "asset": "assets/animal-art/coloring/daddy-shark.svg",
+      "asset": "source/animal-coloring/daddy-shark.svg",
       "sourceImage": "exec-c94db1c1-05b7-4124-8e0d-e76cc983dc04.png",
       "prompt": "Use case: illustration-story. Asset: NEW toddler coloring-book page of daddy-shark.\nStyle reference image: use its appealing storybook character design and expressive eyes, but convert the visual language to clean BLACK INK AND WHITE coloring-book line art. Draw the requested animal only, not the reference chicken.\nSubject: Friendly blue adult shark swimming left, streamlined body, white belly, distinct fins, asymmetric tail and happy smile.\nFull body centered on a pure white square background, 12% empty margins on all sides. Confident smooth thick rounded black outlines. No colors, no gray, no shading, no texture, no gradients, no scenery, no props, no letters. A beautiful cheerful new character with correct anatomy, not basic geometric clip art. White interiors. Exactly 5-8 LARGE clearly enclosed coloring zones corresponding to major anatomical parts: head/body, tummy or muzzle, wing/ears, tail, feet/flippers. Every major zone must be completely ENCLOSED by black lines so a flood fill cannot leak into another. Broad clear shapes for toddlers. Combine fur, scales, feathers and shell panels into large simple regions; do not add tiny patterns or detailed crosshatching. Big expressive eyes with solid black pupils and white highlights, simple happy smile, minimal fixed facial details. No black-filled large body areas: keep the large regions white for coloring. The creature should occupy 75% of canvas and look delightful."
     },
     {
       "id": "frog",
-      "asset": "assets/animal-art/coloring/frog.svg",
+      "asset": "source/animal-coloring/frog.svg",
       "sourceImage": "exec-32cdd4e1-f362-44d4-bffa-af5aa7970ec0.png",
       "prompt": "NEW black-and-white coloring-book illustration of A FROG sitting with two powerful bent back legs, two smaller front legs and large rounded frog toe pads, bulging eyes, wide smiling mouth and broad belly. Clearly an amphibian.\nDraw ONLY this species. One full-body character centered on plain white square background, entire animal inside 12% empty margins. Charming modern picture-book drawing, natural recognizable anatomy, lively expressive eyes, smoothly curved thick black outlines. White interiors. Five to eight large completely CLOSED regions for head, body, ears or wing, tail and legs or fins. No color, no gray, no shading, no textures, no scenery, no letters, no props, no other animals. No small decorative patterns. Solid black pupils and a few fixed facial lines. All major body parts must remain white inside for coloring."
     },
     {
       "id": "fish",
-      "asset": "assets/animal-art/coloring/fish.svg",
+      "asset": "source/animal-coloring/fish.svg",
       "sourceImage": "exec-6409e9f3-ee69-47fc-a42e-3a1bb37e52e0.png",
       "prompt": "Use case: illustration-story. Asset: NEW toddler coloring-book page of fish.\nStyle reference image: use its appealing storybook character design and expressive eyes, but convert the visual language to clean BLACK INK AND WHITE coloring-book line art. Draw the requested animal only, not the reference chicken.\nSubject: Friendly goldfish facing left, expressive face and lovely broad fan fins.\nFull body centered on a pure white square background, 12% empty margins on all sides. Confident smooth thick rounded black outlines. No colors, no gray, no shading, no texture, no gradients, no scenery, no props, no letters. A beautiful cheerful new character with correct anatomy, not basic geometric clip art. White interiors. Exactly 5-8 LARGE clearly enclosed coloring zones corresponding to major anatomical parts: head/body, tummy or muzzle, wing/ears, tail, feet/flippers. Every major zone must be completely ENCLOSED by black lines so a flood fill cannot leak into another. Broad clear shapes for toddlers. Combine fur, scales, feathers and shell panels into large simple regions; do not add tiny patterns or detailed crosshatching. Big expressive eyes with solid black pupils and white highlights, simple happy smile, minimal fixed facial details. No black-filled large body areas: keep the large regions white for coloring. The creature should occupy 75% of canvas and look delightful."
     },
     {
       "id": "duck",
-      "asset": "assets/animal-art/coloring/duck.svg",
+      "asset": "source/animal-coloring/duck.svg",
       "sourceImage": "exec-e73ff284-6fae-4fd7-836e-590f434a1f6e.png",
       "prompt": "NEW black-and-white coloring-book illustration of A DUCK standing with a broad flat duck bill, two webbed feet, one large folded feathered wing and short upturned tail.\nDraw ONLY this species. One full-body character centered on plain white square background, entire animal inside 12% empty margins. Charming modern picture-book drawing, natural recognizable anatomy, lively expressive eyes, smoothly curved thick black outlines. White interiors. Five to eight large completely CLOSED regions for head, body, ears or wing, tail and legs or fins. No color, no gray, no shading, no textures, no scenery, no letters, no props, no other animals. No small decorative patterns. Solid black pupils and a few fixed facial lines. All major body parts must remain white inside for coloring."
     },
     {
       "id": "cat",
-      "asset": "assets/animal-art/coloring/cat.svg",
+      "asset": "source/animal-coloring/cat.svg",
       "sourceImage": "exec-3ac2dfe0-6540-44b0-a1a8-56f3dcbcac99.png",
       "prompt": "NEW black-and-white coloring-book illustration of A CAT kitten sitting with two pointed ears, round feline muzzle, tiny triangular nose, whiskers, four paws and long curling tail.\nDraw ONLY this species. One full-body character centered on plain white square background, entire animal inside 12% empty margins. Charming modern picture-book drawing, natural recognizable anatomy, lively expressive eyes, smoothly curved thick black outlines. White interiors. Five to eight large completely CLOSED regions for head, body, ears or wing, tail and legs or fins. No color, no gray, no shading, no textures, no scenery, no letters, no props, no other animals. No small decorative patterns. Solid black pupils and a few fixed facial lines. All major body parts must remain white inside for coloring."
     },
     {
       "id": "dog",
-      "asset": "assets/animal-art/coloring/dog.svg",
+      "asset": "source/animal-coloring/dog.svg",
       "sourceImage": "exec-ddf3f057-d996-461c-b56e-05a48e30c04d.png",
       "prompt": "NEW black-and-white coloring-book illustration of A DOG puppy sitting with two floppy ears, round canine nose and muzzle, four paws and fluffy curling tail.\nDraw ONLY this species. One full-body character centered on plain white square background, entire animal inside 12% empty margins. Charming modern picture-book drawing, natural recognizable anatomy, lively expressive eyes, smoothly curved thick black outlines. White interiors. Five to eight large completely CLOSED regions for head, body, ears or wing, tail and legs or fins. No color, no gray, no shading, no textures, no scenery, no letters, no props, no other animals. No small decorative patterns. Solid black pupils and a few fixed facial lines. All major body parts must remain white inside for coloring."
     },
     {
       "id": "bunny",
-      "asset": "assets/animal-art/coloring/bunny.svg",
+      "asset": "source/animal-coloring/bunny.svg",
       "sourceImage": "exec-77044084-7faf-483a-9cbc-598945c4cc99.png",
       "prompt": "NEW black-and-white coloring-book illustration of A RABBIT sitting with two long upright ears, two small front paws, two big back feet, tiny triangular nose and round fluffy tail.\nDraw ONLY this species. One full-body character centered on plain white square background, entire animal inside 12% empty margins. Charming modern picture-book drawing, natural recognizable anatomy, lively expressive eyes, smoothly curved thick black outlines. White interiors. Five to eight large completely CLOSED regions for head, body, ears or wing, tail and legs or fins. No color, no gray, no shading, no textures, no scenery, no letters, no props, no other animals. No small decorative patterns. Solid black pupils and a few fixed facial lines. All major body parts must remain white inside for coloring."
     },
     {
       "id": "bear",
-      "asset": "assets/animal-art/coloring/bear.svg",
+      "asset": "source/animal-coloring/bear.svg",
       "sourceImage": "exec-6661f280-cf64-45a4-a8bf-d31548b2b0af.png",
       "prompt": "NEW black-and-white coloring-book illustration of A BEAR sitting with two round ears, rounded muzzle, four big soft paws and large oval belly patch.\nDraw ONLY this species. One full-body character centered on plain white square background, entire animal inside 12% empty margins. Charming modern picture-book drawing, natural recognizable anatomy, lively expressive eyes, smoothly curved thick black outlines. White interiors. Five to eight large completely CLOSED regions for head, body, ears or wing, tail and legs or fins. No color, no gray, no shading, no textures, no scenery, no letters, no props, no other animals. No small decorative patterns. Solid black pupils and a few fixed facial lines. All major body parts must remain white inside for coloring."
     },
     {
       "id": "butterfly",
-      "asset": "assets/animal-art/coloring/butterfly.svg",
+      "asset": "source/animal-coloring/butterfly.svg",
       "sourceImage": "exec-fc995231-56e1-402d-be98-bdba60ea2a67.png",
       "prompt": "NEW black-and-white coloring-book illustration of A BUTTERFLY seen frontally with exactly FOUR broad open wings, slim insect body, two long curled antennae, and small rounded insect head with tiny eyes. No bird beak or humanoid face.\nDraw ONLY this species. One full-body character centered on plain white square background, entire animal inside 12% empty margins. Charming modern picture-book drawing, natural recognizable anatomy, lively expressive eyes, smoothly curved thick black outlines. White interiors. Five to eight large completely CLOSED regions for head, body, ears or wing, tail and legs or fins. No color, no gray, no shading, no textures, no scenery, no letters, no props, no other animals. No small decorative patterns. Solid black pupils and a few fixed facial lines. All major body parts must remain white inside for coloring."
     },
     {
       "id": "dinosaur",
-      "asset": "assets/animal-art/coloring/dinosaur.svg",
+      "asset": "source/animal-coloring/dinosaur.svg",
       "sourceImage": "exec-eb0b9e8a-ca4f-4fc5-a680-d595dbb361cd.png",
       "prompt": "NEW black-and-white coloring-book illustration of A TYRANNOSAURUS DINOSAUR standing on two strong hind legs, with two small forearms, long tapering balancing tail, broad snout and friendly eyes. No wings or fins.\nDraw ONLY this species. One full-body character centered on plain white square background, entire animal inside 12% empty margins. Charming modern picture-book drawing, natural recognizable anatomy, lively expressive eyes, smoothly curved thick black outlines. White interiors. Five to eight large completely CLOSED regions for head, body, ears or wing, tail and legs or fins. No color, no gray, no shading, no textures, no scenery, no letters, no props, no other animals. No small decorative patterns. Solid black pupils and a few fixed facial lines. All major body parts must remain white inside for coloring."
     },
     {
       "id": "turtle",
-      "asset": "assets/animal-art/coloring/turtle.svg",
+      "asset": "source/animal-coloring/turtle.svg",
       "sourceImage": "exec-e2928c98-20c6-436c-b84d-88d638641725.png",
       "prompt": "NEW black-and-white coloring-book illustration of A SEA TURTLE swimming with four broad rounded flippers, a clearly segmented oval shell, short turtle head and tiny tail. No shark dorsal fin.\nDraw ONLY this species. One full-body character centered on plain white square background, entire animal inside 12% empty margins. Charming modern picture-book drawing, natural recognizable anatomy, lively expressive eyes, smoothly curved thick black outlines. White interiors. Five to eight large completely CLOSED regions for head, body, ears or wing, tail and legs or fins. No color, no gray, no shading, no textures, no scenery, no letters, no props, no other animals. No small decorative patterns. Solid black pupils and a few fixed facial lines. All major body parts must remain white inside for coloring."
     },
     {
       "id": "elephant",
-      "asset": "assets/animal-art/coloring/elephant.svg",
+      "asset": "source/animal-coloring/elephant.svg",
       "sourceImage": "exec-7d2bfb25-22d7-4e72-b1d5-d0fc26b45cef.png",
       "prompt": "NEW black-and-white coloring-book illustration of An ELEPHANT standing on FOUR sturdy legs, with a long curling TRUNK, two large round ears, short tail and friendly eyes.\nDraw ONLY this species. One full-body character centered on plain white square background, entire animal inside 12% empty margins. Charming modern picture-book drawing, natural recognizable anatomy, lively expressive eyes, smoothly curved thick black outlines. White interiors. Five to eight large completely CLOSED regions for head, body, ears or wing, tail and legs or fins. No color, no gray, no shading, no textures, no scenery, no letters, no props, no other animals. No small decorative patterns. Solid black pupils and a few fixed facial lines. All major body parts must remain white inside for coloring."
     },
     {
       "id": "monkey",
-      "asset": "assets/animal-art/coloring/monkey.svg",
+      "asset": "source/animal-coloring/monkey.svg",
       "sourceImage": "exec-b12a3333-f3cd-4e8f-a98f-aad3c11678d7.png",
       "prompt": "NEW black-and-white coloring-book illustration of A MONKEY sitting with two round ears, distinct muzzle and facial mask, two arms, two legs with hands and feet, and a long curled tail.\nDraw ONLY this species. One full-body character centered on plain white square background, entire animal inside 12% empty margins. Charming modern picture-book drawing, natural recognizable anatomy, lively expressive eyes, smoothly curved thick black outlines. White interiors. Five to eight large completely CLOSED regions for head, body, ears or wing, tail and legs or fins. No color, no gray, no shading, no textures, no scenery, no letters, no props, no other animals. No small decorative patterns. Solid black pupils and a few fixed facial lines. All major body parts must remain white inside for coloring."
     }

@@ -1,6 +1,6 @@
 """Slice the Play House sprite sheets into trimmed, transparent PNGs.
 
-The four uploaded sheets in assets/ are palette PNGs drawn on a plain white
+The four uploaded sheets in source/playhouse-sheets/ are palette PNGs drawn on a plain white
 page, so they cannot be drawn into the world as they are. This flood-fills the
 white page from the sheet border (enclosed whites such as the summer T-shirt
 or the folded blanket are untouched, because the fill never reaches them),
@@ -14,6 +14,7 @@ Output: assets/playhouse/*.png  (re-run safely; files are overwritten)
 import os
 from PIL import Image, ImageDraw
 
+SRC = os.path.join('source', 'playhouse-sheets')
 OUT = os.path.join('assets', 'playhouse')
 MARK = (255, 0, 255)
 # How far from pure white still counts as page. The soft grey contact shadows
@@ -144,7 +145,7 @@ def trim(cell):
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, cols, rows, grid in SHEETS:
-        sheet = Image.open(os.path.join('assets', name))
+        sheet = Image.open(os.path.join(SRC, name))
         cut = cut_page(sheet)
         cw, ch = cut.width / cols, cut.height / rows
         for r in range(rows):

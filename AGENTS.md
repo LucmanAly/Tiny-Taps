@@ -29,9 +29,9 @@ usable without reading.
   resolves shared and flashcard aliases. All animal displays use its transparent WebP cutouts.
   Coloring keeps its original inline sketches in `js/games/coloring.js` and
   its original parrot and Daddy Shark SVGs in `assets/art/`. The generated
-  alternatives in `assets/animal-art/coloring/` are archived and never loaded.
+  alternatives are archived in `source/animal-coloring/` and never loaded.
   `assets/playhouse/` holds sprites sliced from the uploaded Play House sheets
-  by `scripts/slice-playhouse-art.py`; `assets/audio/playhouse/` holds the
+  (kept in `source/playhouse-sheets/`) by `scripts/slice-playhouse-art.py`; `assets/audio/playhouse/` holds the
   children's giggles, coos, babble, yawns and sneezes (and a real rattle) cut
   from Commons recordings by `scripts/cut-playhouse-voices.py`.
 - `scripts/check.mjs` — import, offline-asset, manifest, voice-boundary, and

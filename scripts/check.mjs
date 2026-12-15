@@ -450,8 +450,14 @@ for (const id of ANIMAL_ART_IDS) {
   if (!fs.existsSync(path.join(root, asset))) errors.push('Missing new animal art: ' + id);
   if (!sw.includes("'" + asset + "'")) errors.push('New animal art is not offline: ' + id);
 }
-if (coloringSource.includes('assets/animal-art/coloring/') || sw.includes('assets/animal-art/coloring/')) {
+if (coloringSource.includes('animal-coloring/') || sw.includes('animal-coloring/')) {
   errors.push('Coloring must use the restored original sketches');
+}
+// source/ holds archived and source art; nothing there is loaded or cached.
+for (const file of [...files.filter(f => f.endsWith('.js')), path.join(root, 'sw.js')]) {
+  if (/['"`]source\//.test(fs.readFileSync(file, 'utf8'))) {
+    errors.push(`${path.relative(root, file)} loads from source/, which holds archived art the app must not use`);
+  }
 }
 const legacyAnimalPath = /assets\/animals-photos\/|assets\/art\/(?:dog|cat|cow|duck|sheep|horse|rooster|pig|lion|elephant|frog|owl|bear|bee|bunny|butterfly|dinosaur|fish|giraffe|monkey|shark|turtle|zebra|food-fish)\.svg/;
 for (const file of files.filter(f => f.endsWith('.js'))) {
