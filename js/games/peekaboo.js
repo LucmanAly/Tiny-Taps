@@ -53,7 +53,7 @@ function start(ctx) {
   const grid = document.createElement('div');
   grid.className = 'peek-grid';
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'flex:1;display:flex;align-items:center;justify-content:center;width:100%';
+  wrap.className = 'peek-wrap';
   wrap.appendChild(grid);
   stage.appendChild(wrap);
 
