@@ -397,14 +397,42 @@ const REC_ITEMS = [
   { key: 'encourage', label: 'Encourage', hint: 'e.g. “Try again!”' },
 ];
 
+const SETTINGS_HOLD_MS = 2000;
+
+// A grown-up gate, like the goodnight moon: the gear opens Settings only
+// after a two-second hold, so a toddler's tap can't wander in. A ring fills
+// while it is held, and a short tap shows how to open it.
 function makeSettingsButton(parent) {
   const btn = el('button', 'settings-btn', parent);
   btn.innerHTML = GEAR_ICON;
-  btn.title = 'Parent settings';
+  btn.setAttribute('aria-label', 'Grown-ups: hold for two seconds to open settings');
+  const hint = el('div', 'settings-hint', parent);
+  hint.textContent = 'Grown-ups: hold to open Settings';
+  let hold = null;
+  let hintTimer = null;
+  const release = () => {
+    if (!hold) return;
+    clearTimeout(hold);
+    hold = null;
+    btn.classList.remove('holding');
+    hint.classList.add('show');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => hint.classList.remove('show'), 2500);
+  };
   btn.addEventListener('pointerdown', e => {
     e.stopPropagation();
-    showSettings();
+    e.preventDefault();
+    if (hold) return;
+    btn.classList.add('holding');
+    hold = setTimeout(() => {
+      hold = null;
+      btn.classList.remove('holding');
+      hint.classList.remove('show');
+      if (btn.isConnected) showSettings();
+    }, SETTINGS_HOLD_MS);
   });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, release));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
 }
 
 function makeMixButton(parent) {
@@ -859,10 +887,13 @@ function showSettings(focusChildId = null) {
       else status.textContent = 'Nothing recorded yet';
     });
 
-    delBtn.addEventListener('pointerdown', async () => {
+    delBtn.addEventListener('click', async () => {
+      if (!audio.hasBuffer('rec:' + item.key)) { status.textContent = 'Nothing recorded yet'; return; }
+      if (!window.confirm(`Delete your ${item.label.toLowerCase()} recording? The games stop playing it.`)) return;
       await recordings.remove(item.key);
       speech.setRecordedCategory(item.key, null);
-      status.textContent = 'Cleared';
+      audio.forget('rec:' + item.key);
+      status.textContent = 'Deleted';
     });
   });
 

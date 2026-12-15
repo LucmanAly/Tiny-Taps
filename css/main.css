@@ -476,8 +476,41 @@ img, svg { -webkit-user-drag: none; user-drag: none; }
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: none;
 }
-.settings-btn svg { width: 64%; height: 64%; }
+.settings-btn svg { width: 64%; height: 64%; pointer-events: none; }
+/* Holding fills a ring around the gear for the two seconds it takes. */
+.settings-btn::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 4px solid var(--berry);
+  clip-path: inset(100% 0 0 0);
+  pointer-events: none;
+}
+.settings-btn.holding { opacity: 1; }
+.settings-btn.holding::after { animation: gn-hold 2s linear forwards; }
+.settings-hint {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  left: calc(env(safe-area-inset-left, 0px) + 12px + max(7vmin, 40px) + 10px);
+  height: max(7vmin, 40px);
+  display: flex;
+  align-items: center;
+  padding: 0 2.2vmin;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 3px 0 rgba(58, 51, 87, 0.15);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: max(1.9vmin, 13px);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.settings-hint.show { opacity: 1; }
 .settings-panel {
   touch-action: auto;
   -webkit-user-select: auto;
