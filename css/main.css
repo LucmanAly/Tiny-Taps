@@ -323,25 +323,7 @@ img, svg { -webkit-user-drag: none; user-drag: none; }
 .kid-remove { width: 40px; padding: 0; color: #c0392b; }
 .kid-add { padding: 1.1vmin 2vmin; margin-bottom: 1vmin; }
 
-/* ---------- credits (parent-facing) ---------- */
-.credits-btn {
-  position: fixed;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-  right: calc(env(safe-area-inset-right, 0px) + 12px);
-  width: 6vmin;
-  height: 6vmin;
-  min-width: 36px;
-  min-height: 36px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.55);
-  color: var(--ink);
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: max(2.4vmin, 16px);
-  cursor: pointer;
-  opacity: 0.7;
-}
+/* ---------- parent overlay (Settings) ---------- */
 .credits-overlay {
   position: fixed;
   inset: 0;
@@ -367,7 +349,6 @@ img, svg { -webkit-user-drag: none; user-drag: none; }
 .credits-panel p { color: #6b6389; margin: 1.2vmin 0; }
 .credits-panel table { border-collapse: collapse; width: 100%; margin: 1.5vmin 0; }
 .credits-panel td { border-bottom: 1px solid #eee9f5; padding: 0.9vmin 1vmin 0.9vmin 0; vertical-align: top; }
-.credits-close { padding: 1.6vmin 4vmin; font-size: max(2.2vmin, 15px); margin-top: 1vmin; }
 
 /* ---------- in-game chrome ---------- */
 .game-screen { justify-content: flex-start; }
@@ -652,6 +633,8 @@ img, svg { -webkit-user-drag: none; user-drag: none; }
 .offline-status { margin: 0.7vmin 0; color: #27733b; font-weight: 700; }
 .install-help { margin: 0.8vmin 0; }
 .install-help summary { cursor: pointer; font-weight: 700; }
+.credits-details table { font-size: 0.9em; }
+.credits-details td:last-child { white-space: nowrap; }
 
 .set-note { font-size: 0.9em; color: #6b6389; margin: 0.4vmin 0 1vmin; }
 

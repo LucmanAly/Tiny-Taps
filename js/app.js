@@ -315,7 +315,6 @@ function showMenu(showAll = false) {
   }
   if (localStorage.getItem(LS_MIX) === '1') makeMixButton(s);
   if (children().length > 1) makeChildChip(s);
-  makeCreditsButton(s);
   makeSettingsButton(s);
 }
 
@@ -331,57 +330,54 @@ function makeChildChip(parent) {
   });
 }
 
-/* ---------------- credits (parent-facing, hold to open) ---------------- */
+/* ---------------- credits (shown in Settings → About & credits) ---------------- */
 
-const CREDITS = [
-  ['Dog bark', 'Amada44, Wikimedia Commons', 'CC BY-SA 3.0'],
-  ['Cat meow', 'freemaster2 via freesound/Wikimedia Commons', 'CC0'],
-  ['Cow moo', 'MichaeltheFox8621, Wikimedia Commons', 'CC BY-SA 4.0'],
-  ['Duck (mallard)', 'Jonathon Jongsma via xeno-canto/Wikimedia Commons', 'CC BY-SA 3.0'],
-  ['Sheep bleat', 'Eviatar Bach, Wikimedia Commons', 'CC0'],
-  ['Horse neigh', 'Hü., Wikimedia Commons', 'Public domain'],
-  ['Rooster crow', 'alys, Wikimedia Commons', 'Public domain'],
-  ['Pig oink', 'Secretlondon, Wikimedia Commons', 'CC BY-SA 3.0'],
-  ['Lion roar', 'தகவலுழவன், Wikimedia Commons', 'Public domain'],
-  ['Elephant trumpet', 'தகவலுழவன், Wikimedia Commons', 'CC0'],
-  ['Frog (marsh frog)', 'Llivermore, Wikimedia Commons', 'CC BY-SA 4.0'],
-  ['Owl (tawny owl)', 'Alvaro Ortiz Troncoso via xeno-canto/Wikimedia Commons', 'CC BY-SA 4.0'],
-  ['Bear cub growl', 'Shizhao, Wikimedia Commons', 'CC BY 3.0'],
-  ['Bee buzz', 'Free Sounds Library / Spanac, Wikimedia Commons', 'CC BY 3.0'],
-  ['Rabbit squeaks', 'kessir via Freesound/Wikimedia Commons', 'CC0'],
+// Mirrors assets/CREDITS.md, which also has every source link.
+const ANIMAL_SOUND_CREDITS = [
+  ['Dog bark', 'Amada44', 'CC BY-SA 3.0'],
+  ['Cat meow', 'freemaster2 (Freesound)', 'CC0'],
+  ['Cow moo', 'MichaeltheFox8621', 'CC BY-SA 4.0'],
+  ['Duck (mallard)', 'Jonathon Jongsma (xeno-canto)', 'CC BY-SA 3.0'],
+  ['Sheep bleat', 'Eviatar Bach', 'CC0'],
+  ['Horse neigh', 'Hü.', 'Public domain'],
+  ['Rooster crow', 'alys', 'Public domain'],
+  ['Pig oink', 'Secretlondon', 'CC BY-SA 3.0'],
+  ['Lion roar', 'தகவலுழவன்', 'Public domain'],
+  ['Elephant trumpet', 'தகவலுழவன்', 'CC0'],
+  ['Frog (marsh frog)', 'Llivermore', 'CC BY-SA 4.0'],
+  ['Owl (tawny owl)', 'Alvaro Ortiz Troncoso (xeno-canto)', 'CC BY-SA 4.0'],
+  ['Bear growl', 'Shizhao', 'CC BY 3.0'],
+  ['Bee buzz', 'Free Sounds Library / Spanac', 'CC BY 3.0'],
+  ['Rabbit squeaks', 'kessir (Freesound)', 'CC0'],
   ['Howler monkey', 'British Library wildlife collection', 'CC BY 4.0'],
-  ['Grévy’s zebra', 'DiegoC472, Wikimedia Commons', 'CC BY-SA 4.0'],
+  ['Grévy’s zebra', 'DiegoC472', 'CC BY-SA 4.0'],
 ];
 
-function makeCreditsButton(parent) {
-  const btn = el('button', 'credits-btn', parent);
-  btn.textContent = 'i';
-  btn.title = 'Sound credits (hold)';
-  let t = null;
-  btn.addEventListener('pointerdown', e => {
-    e.stopPropagation();
-    t = setTimeout(showCredits, 1200);
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
-    btn.addEventListener(ev, () => clearTimeout(t)));
-}
+const VOICE_CREDITS = [
+  ['Baby laughs and squeals', 'reinsamba', 'CC BY 3.0'],
+  ['Baby laughs and a squeal', 'Litlok', 'CC BY-SA 4.0'],
+  ['Baby babble, coos and sneezes', 'stephan', 'Public domain'],
+  ['Baby gulps and yawn', 'natalie', 'Public domain'],
+  ['Baby’s rattle', 'ezwa', 'Public domain'],
+  ['Big brother’s laughs', 'morgantj', 'CC BY 3.0'],
+];
 
-function showCredits() {
-  const overlay = el('div', 'credits-overlay', document.body);
-  const rows = CREDITS.map(([what, who, lic]) =>
-    `<tr><td>${what}</td><td>${who}</td><td>${lic}</td></tr>`).join('');
-  overlay.innerHTML = `
-    <div class="credits-panel">
-      <h2>Sound credits</h2>
-      <p>All animal sounds are authentic recordings. Clips were trimmed and
-      normalized; full source links are in CREDITS.md in the app package.</p>
-      <table><tbody>${rows}</tbody></table>
-      <p>UI sounds are synthesized in-app. Voice prompts use your device's
-      text-to-speech. Artwork is original.</p>
-      <button class="big-btn credits-close">Close</button>
-    </div>`;
-  overlay.querySelector('.credits-close').addEventListener('pointerdown', () => overlay.remove());
-}
+const creditRows = list => list.map(([what, who, lic]) =>
+  `<tr><td>${what}</td><td>${who}</td><td>${lic}</td></tr>`).join('');
+
+const ABOUT_HTML = `
+  <h3>About &amp; credits</h3>
+  <p class="set-note">Tiny Taps keeps everything on this device: no accounts, ads or tracking. Every source link is in CREDITS.md in the app package.</p>
+  <details class="install-help credits-details"><summary>Sounds</summary>
+    <p class="set-note">Every animal sound is a real recording from Wikimedia Commons, trimmed and levelled for Tiny Taps and shared under its original licence.</p>
+    <table><tbody>${creditRows(ANIMAL_SOUND_CREDITS)}</tbody></table>
+    <p class="set-note">The Play House children’s giggles, coos, babble, gulps, yawn and sneezes, and the baby’s rattle, are short excerpts of real recordings from Wikimedia Commons.</p>
+    <table><tbody>${creditRows(VOICE_CREDITS)}</tbody></table>
+    <p class="set-note">Number Book and My First Words play words recorded in advance with the Piper voice “Amy” (en_US-amy-medium). A few one-word cues use this device’s own voice. Pops, chimes, notes and vehicle sounds are made in the app.</p>
+  </details>
+  <details class="install-help credits-details"><summary>Pictures</summary>
+    <p class="set-note">The storybook animal pictures were generated for Tiny Taps with OpenAI’s image tool, in a style the developer chose; the prompts are kept with the app’s source. Coloring’s animal sketches, the sticker scenes, the Play House house and garden, and most other scenery are drawn in code. The coloring parrot (made with Recraft) and Daddy Shark pages are supplied vectors. The mascot, the everyday-object photos, the Play House children and toys, and the sibling photos are supplied artwork. Baby Boo, Daddy Ghost, Mommy Ghost, Purple Monster and their lavender house are the developer’s own approved drawings.</p>
+  </details>`;
 
 /* ---------------- parent settings (hold to open) ---------------- */
 
@@ -767,6 +763,7 @@ function showSettings(focusChildId = null) {
     <div class="set-game-list" id="set-home-list"></div>
     <div class="set-group-label">More Games</div>
     <div class="set-game-list" id="set-more-list"></div>
+    ${ABOUT_HTML}
     <div class="settings-version">Tiny Taps v${VERSION} · <span id="set-size">measuring…</span></div>`;
 
   // Filled in asynchronously; the panel is usable either way.
