@@ -132,18 +132,16 @@ when a clip is not loaded so the caller can fall back to the synthesized
 children the menu shows the playing child's avatar chip (top-left; avatar only
 on phones), which returns to that chooser.
 `showMenu()` filters the registry by the selected learning profile and hidden
-games, builds the card grid, and anchors Settings, Mix, and Info controls.
+games, builds the card grid, and anchors the Settings gear (a two-second hold).
 Every preset profile includes Baby Boo and the Sticker Book; My First Words, Things That Go
 and Silly Faces are on the younger home screens, Paint Pots and Number Book on
 the older ones. While the bedtime timer is winding down, the menu shows only
-`calm.CALM_GAMES` (title "Wind-down time"), and `mixPool()` applies the same
-filter to Mix. `showGoodnight()` replaces any screen when the timer ends, and
+`calm.CALM_GAMES` (title "Wind-down time"). `showGoodnight()` replaces any screen when the timer ends, and
 boot shows it instead of the splash while the goodnight lock is active.
 
 `startGame()` guards against multi-touch duplicate launches, clears the previous
 screen, creates the game stage and chrome, records a play, constructs `ctx`, and
-stores the cleanup returned by the game. Mix mode wraps cleanup with its own
-90-second switch timer.
+stores the cleanup returned by the game.
 
 `clearScreen()` runs cleanup, cancels reprompts and computer speech, stops active
 buffer playback, and removes the prior DOM. `makeHomeButton()` returns to the
@@ -707,7 +705,7 @@ builds a surprise face; the face button changes the base. The face persists in
 
 `js/app.js` `showSettings()` creates the modal dynamically. Its red sticky Close
 button is the first control. Settings includes learning profile, volume, voice
-speed/voice selection, optional Mix, local progress, offline/install status,
+speed/voice selection, local progress, offline/install status,
 parent recordings, and per-game menu visibility.
 
 Settings opens with Children, then holds tap-to-place, the Trace It path
@@ -733,7 +731,7 @@ tunes and instrument, Silly Faces, Play House photos, outfit and garden, learnin
 stage, hidden games and the custom menu groups, and each game's mode choice
 (My First Words, Puzzle Fit, Trace It category and width, Things That Go,
 Paint Pots, Number Book mode, Counting max). Shared keys: volume, voice and
-rate, Mix, tap-to-place, calm and bedtime, offline status, Number Book page
+rate, tap-to-place, calm and bedtime, offline status, Number Book page
 delay, and the IndexedDB parent recordings.
 
 Settings → Children lists every child with a tap-to-change avatar, a name
@@ -771,8 +769,8 @@ fallback; immutable media is cache-first. Release changes must bump both
 Mobile Safari and standalone iOS PWAs report viewport and safe-area geometry
 differently. `css/main.css` therefore gives `html`, `body`, `#app`, and `#screen`
 both `100%` and `100dvh` sizing. Menu/chrome positions include
-`env(safe-area-inset-top/right/bottom/left)`. Settings, Mix, and Info are fixed
-to safe corners/edges; standalone mode adds menu breathing room. Screen entry
+`env(safe-area-inset-top/right/bottom/left)`. The Settings gear is fixed
+to a safe corner; standalone mode adds menu breathing room. Screen entry
 animation changes opacity only so it does not create a transformed containing
 block that would displace fixed controls.
 

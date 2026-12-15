@@ -192,16 +192,6 @@ img, svg { -webkit-user-drag: none; user-drag: none; }
   display: flex; align-items: center; justify-content: center;
   font-size: max(7vmin, 40px); font-weight: 900; letter-spacing: 0.08em;
 }
-.mix-btn {
-  position: fixed;
-  left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-  transform: translateX(-50%);
-  min-height: 44px; padding: 0.8vmin 3vmin;
-  border: none; border-radius: 100px; background: #fff;
-  box-shadow: 0 3px 0 rgba(58,51,87,0.15);
-  color: var(--ink); font: 800 max(2.1vmin, 15px) var(--font);
-  z-index: 10;
-}
 
 /* ---------- children: who's playing ---------- */
 .who-screen { justify-content: center; padding: 0 3vmin; }

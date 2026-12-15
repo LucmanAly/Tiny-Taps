@@ -64,9 +64,6 @@ levels based on recent play. A private parent view shows favorite games,
 completed activities and concepts currently being practiced. This history
 never leaves the device and can be reset at any time.
 
-The optional **Play Mix** control changes among age-appropriate games every
-90 seconds.
-
 ## Adding sounds for the newer animals
 
 Butterfly, dinosaur, fish, giraffe, shark and turtle intentionally remain

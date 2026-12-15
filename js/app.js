@@ -27,7 +27,6 @@ const REPROMPT_MS = 9000;
 const LS_VOLUME = 'tinytaps-volume';
 const LS_HIDDEN = 'tinytaps-hidden';
 const LS_PROFILE = 'tinytaps-profile';
-const LS_MIX = 'tinytaps-mix';
 const LS_HOME_GAMES = 'tinytaps-home-games';
 const LS_MORE_GAMES = 'tinytaps-more-games';
 
@@ -312,7 +311,6 @@ function showMenu(showAll = false) {
     back.innerHTML = '<div class="card-icon more-dots">⌂</div><div class="card-label">My Games</div>';
     addTap(back, () => showMenu(false));
   }
-  if (localStorage.getItem(LS_MIX) === '1') makeMixButton(s);
   if (children().length > 1) makeChildChip(s);
   makeSettingsButton(s);
 }
@@ -428,23 +426,6 @@ function makeSettingsButton(parent) {
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, release));
   btn.addEventListener('contextmenu', e => e.preventDefault());
-}
-
-function makeMixButton(parent) {
-  const btn = el('button', 'mix-btn', parent);
-  btn.textContent = '▶ Mix';
-  btn.addEventListener('pointerdown', e => {
-    e.stopPropagation();
-    const pool = mixPool();
-    if (pool.length) startGame(pool[Math.floor(Math.random() * pool.length)], true);
-  });
-}
-
-// Mix plays the menu's games (calm ones only while winding down).
-function mixPool(exceptId = null) {
-  return games.filter(g => profileGames().includes(g.id) && !hiddenGames().has(g.id)
-    && g.id !== 'stickers' && g.id !== exceptId
-    && (!calm.isWindingDown() || calm.CALM_GAMES.includes(g.id)));
 }
 
 let activeRecorder = null;
@@ -728,7 +709,6 @@ function showSettings(focusChildId = null) {
     <label class="set-row">Voice
       <select id="set-voice"></select>
     </label>
-    <label class="set-check"><input type="checkbox" id="set-mix" ${localStorage.getItem(LS_MIX) === '1' ? 'checked' : ''}> Show Play Mix (automatically changes games)</label>
     <label class="set-check"><input type="checkbox" id="set-tap-place" ${tapPlaceEnabled() ? 'checked' : ''}> Tap to move pieces (tap a piece, then where it goes — easier than dragging)</label>
     <button class="big-btn progress-open">View on-device progress</button>
     <div class="offline-status">${localStorage.getItem('tinytaps-offline-ready') === '1' ? '✓ Ready to play offline' : 'Offline files finish saving after the first online visit'}</div>
@@ -788,8 +768,6 @@ function showSettings(focusChildId = null) {
     localStorage.setItem(childKey(LS_PROFILE), next);
     if (groups) groups.refresh();
   });
-  panel.querySelector('#set-mix').addEventListener('change', e =>
-    localStorage.setItem(LS_MIX, e.target.checked ? '1' : '0'));
   panel.querySelector('#set-tap-place').addEventListener('change', e => setTapPlace(e.target.checked));
   setupChildren(panel, focusId => {
     overlay.remove();
@@ -988,7 +966,7 @@ function makeMuteButton(parent) {
 
 let lastStart = 0;
 
-function startGame(game, mix = false) {
+function startGame(game) {
   // Toddlers tap with several fingers at once — don't start a game twice.
   const now = performance.now();
   if (now - lastStart < 600) return;
@@ -1016,14 +994,6 @@ function startGame(game, mix = false) {
     recordOutcome: (correct, detail) => progress.outcome(game.id, correct, detail),
   };
   currentCleanup = game.start(ctx) || null;
-  if (mix) {
-    const mixTimer = setTimeout(() => {
-      const pool = mixPool(game.id);
-      if (pool.length) startGame(pool[Math.floor(Math.random() * pool.length)], true);
-    }, 90000);
-    const cleanup = currentCleanup;
-    currentCleanup = () => { clearTimeout(mixTimer); if (cleanup) cleanup(); };
-  }
 }
 
 /* ---------------- goodnight (bedtime timer) ---------------- */

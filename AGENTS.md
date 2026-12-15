@@ -125,7 +125,7 @@ Calm or reduced motion). These are Play House features, not extra games.
 
 Support both mobile Safari tabs and Added-to-Home-Screen standalone/fullscreen mode.
 Use `100dvh` with a `100%` fallback, preserve `env(safe-area-inset-*)`, and keep
-Home, mute, Settings, Mix, and Info controls out of notches and home indicators.
+Home, mute and Settings controls out of notches and home indicators.
 Avoid transformed ancestors around fixed controls because they change containing blocks.
 
 ## Read this when relevant
@@ -141,7 +141,7 @@ Avoid transformed ancestors around fixed controls because they change containing
 | Play House world | `docs/ARCHITECTURE.md` Play House | `js/games/playhouse/world.js` `createWorld`; `kids.js`, `sky.js`, `home.js`, `garden.js`, `patch.js` `createPatch` |
 | Settings or local data | `docs/ARCHITECTURE.md` Settings | `js/app.js` `showSettings`, `showProgress`; `js/engine/progress.js` |
 | Children (profiles) | `docs/ARCHITECTURE.md` Children | `js/engine/children.js` `childKey`, `children`, `setActive`; `js/app.js` `showWhoIsPlaying`, `setupChildren` |
-| Calm mode, bedtime timer, keep mute | `docs/ARCHITECTURE.md` Calm and bedtime | `js/engine/calm.js`; `js/app.js` `showGoodnight`, `mixPool` |
+| Calm mode, bedtime timer, keep mute | `docs/ARCHITECTURE.md` Calm and bedtime | `js/engine/calm.js`; `js/app.js` `showGoodnight` |
 | Tap-to-place dragging | `docs/ARCHITECTURE.md` Game architecture | `js/engine/drag.js` `makeDraggable`, `tapPlaceEnabled` |
 | Stickers and scenes | `docs/ARCHITECTURE.md` Sticker Book | `js/engine/stickers.js` `STICKER_SETS`, `recordWin`; `js/games/stickers.js` |
 | Safari, PWA, or safe areas | `docs/ARCHITECTURE.md` PWA and display modes | `css/main.css`; `sw.js` `install`, `activate`, `fetch` |
