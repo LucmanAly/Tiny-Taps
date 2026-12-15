@@ -2,6 +2,7 @@
 
 import { shuffle, pickN, cycler } from '../engine/rand.js';
 import { fadeSwap } from '../engine/ui.js';
+import * as stickers from '../engine/stickers.js';
 import { S } from '../data/strings.js';
 
 const SHAPES = [
@@ -113,6 +114,9 @@ function start(ctx) {
             clone.remove();
             celebrate.burst(to.left + to.width / 2, to.top + to.height / 2, { count: 30 });
             speech.praise();
+            // Every round counts toward the shared sticker schedule.
+            const won = stickers.recordWin();
+            if (won) setTimeout(() => stickers.showToast(won), 900);
             setTimeout(() => newRound(false), 900);
           }, 650);
         } else {

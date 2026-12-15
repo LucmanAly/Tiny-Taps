@@ -2,6 +2,7 @@
 
 import { shuffle, pickN, cycler } from '../engine/rand.js';
 import { fadeSwap } from '../engine/ui.js';
+import * as stickers from '../engine/stickers.js';
 import { S } from '../data/strings.js';
 
 const COLORS = [
@@ -88,6 +89,9 @@ function start(ctx) {
           audio.pop();
           celebrate.burst(e.clientX, e.clientY, { count: 30 });
           speech.praise();
+          // Every round counts toward the shared sticker schedule.
+          const won = stickers.recordWin();
+          if (won) setTimeout(() => stickers.showToast(won), 900);
           setTimeout(() => newRound(false), 900);
         } else {
           if (recordOutcome) recordOutcome(false, target.name);
