@@ -239,6 +239,15 @@ for (const file of files.filter(f => f.includes(`${path.sep}games${path.sep}`)))
   }
 }
 
+// The silent narration entrypoint, speech.speak(), was removed in v5.33; a
+// call copied back from older code would throw when the game reaches it.
+for (const file of files.filter(f => f.endsWith('.js'))) {
+  const source = fs.readFileSync(file, 'utf8');
+  if (/\bspeech\.speak\(/.test(source)) {
+    errors.push(`${path.relative(root, file)} calls speech.speak(), which no longer exists`);
+  }
+}
+
 for (const rel of voiceGames) {
   const source = fs.readFileSync(path.join(root, rel), 'utf8');
   const calls = [...source.matchAll(/\.speakWord\(/g)].length;
@@ -441,8 +450,14 @@ for (const id of ANIMAL_ART_IDS) {
   if (!fs.existsSync(path.join(root, asset))) errors.push('Missing new animal art: ' + id);
   if (!sw.includes("'" + asset + "'")) errors.push('New animal art is not offline: ' + id);
 }
-if (coloringSource.includes('assets/animal-art/coloring/') || sw.includes('assets/animal-art/coloring/')) {
+if (coloringSource.includes('animal-coloring/') || sw.includes('animal-coloring/')) {
   errors.push('Coloring must use the restored original sketches');
+}
+// source/ holds archived and source art; nothing there is loaded or cached.
+for (const file of [...files.filter(f => f.endsWith('.js')), path.join(root, 'sw.js')]) {
+  if (/['"`]source\//.test(fs.readFileSync(file, 'utf8'))) {
+    errors.push(`${path.relative(root, file)} loads from source/, which holds archived art the app must not use`);
+  }
 }
 const legacyAnimalPath = /assets\/animals-photos\/|assets\/art\/(?:dog|cat|cow|duck|sheep|horse|rooster|pig|lion|elephant|frog|owl|bear|bee|bunny|butterfly|dinosaur|fish|giraffe|monkey|shark|turtle|zebra|food-fish)\.svg/;
 for (const file of files.filter(f => f.endsWith('.js'))) {

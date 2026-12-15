@@ -5,7 +5,6 @@
 import { ANIMALS, preloadSounds, displayArt } from '../data/animals.js';
 import { groupCycler, shuffle } from '../engine/rand.js';
 import { fadeSwap } from '../engine/ui.js';
-import { S } from '../data/strings.js';
 
 const COVER_COLORS = [
   ['#ffd54a', '#f0a416'], ['#7ed67e', '#4aa84a'],
@@ -96,7 +95,6 @@ function start(ctx) {
             audio.chime();
             const r = y.tile.getBoundingClientRect();
             celebrate.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 20 });
-            speech.speak(S.memoryMatch(x.a.name));
             if (x.a.sound) audio.play('animal:' + x.a.id, { maxDuration: 2.2 });
             if (matched === pairCount) {
               setTimeout(() => {
@@ -119,7 +117,6 @@ function start(ctx) {
         });
         grid.appendChild(tile);
       });
-      if (first) speech.speak(S.memoryIntro, { interrupt: false });
       setTimeout(() => {
         if (!alive) return;
         covers.forEach(c => c.classList.remove('off'));
@@ -130,7 +127,7 @@ function start(ctx) {
     else fadeSwap(grid, build);
   }
 
-  setReprompt(() => speech.speak(S.memoryReprompt));
+  setReprompt(null);
   newRound(true);
   return () => { alive = false; };
 }

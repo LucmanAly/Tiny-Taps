@@ -3,7 +3,6 @@ import * as speech from './engine/speech.js';
 import * as celebrate from './engine/celebrate.js';
 import * as recordings from './engine/recordings.js';
 import { games } from './games/index.js';
-import { S } from './data/strings.js';
 import { addTap } from './engine/ui.js';
 import { IntroScene, preloadMascots } from './engine/intro.js';
 import { VERSION } from './data/version.js';
@@ -28,7 +27,6 @@ const REPROMPT_MS = 9000;
 const LS_VOLUME = 'tinytaps-volume';
 const LS_HIDDEN = 'tinytaps-hidden';
 const LS_PROFILE = 'tinytaps-profile';
-const LS_MIX = 'tinytaps-mix';
 const LS_HOME_GAMES = 'tinytaps-home-games';
 const LS_MORE_GAMES = 'tinytaps-more-games';
 
@@ -90,6 +88,19 @@ function reconcileGameGroups() {
   const placed = new Set([...home, ...more]);
   for (const g of games) if (!placed.has(g.id)) home.push(g.id);
   return { home, more };
+}
+
+// The Home / More Games grouping a learning stage shows: a preset's own games
+// on Home (in menu order) and the rest under More Games, or the parent's saved
+// lists for Custom. The Settings editor starts from this, so it always matches
+// the menu the child sees.
+function stageGroups(id = profileId()) {
+  if (id === 'custom') return reconcileGameGroups();
+  const featured = new Set((PROFILES[id] || PROFILES.little).games);
+  return {
+    home: games.filter(g => featured.has(g.id)).map(g => g.id),
+    more: games.filter(g => !featured.has(g.id)).map(g => g.id),
+  };
 }
 
 // Per-game accent tints so a pre-reader can navigate by color.
@@ -300,9 +311,7 @@ function showMenu(showAll = false) {
     back.innerHTML = '<div class="card-icon more-dots">⌂</div><div class="card-label">My Games</div>';
     addTap(back, () => showMenu(false));
   }
-  if (localStorage.getItem(LS_MIX) === '1') makeMixButton(s);
   if (children().length > 1) makeChildChip(s);
-  makeCreditsButton(s);
   makeSettingsButton(s);
 }
 
@@ -318,57 +327,54 @@ function makeChildChip(parent) {
   });
 }
 
-/* ---------------- credits (parent-facing, hold to open) ---------------- */
+/* ---------------- credits (shown in Settings → About & credits) ---------------- */
 
-const CREDITS = [
-  ['Dog bark', 'Amada44, Wikimedia Commons', 'CC BY-SA 3.0'],
-  ['Cat meow', 'freemaster2 via freesound/Wikimedia Commons', 'CC0'],
-  ['Cow moo', 'MichaeltheFox8621, Wikimedia Commons', 'CC BY-SA 4.0'],
-  ['Duck (mallard)', 'Jonathon Jongsma via xeno-canto/Wikimedia Commons', 'CC BY-SA 3.0'],
-  ['Sheep bleat', 'Eviatar Bach, Wikimedia Commons', 'CC0'],
-  ['Horse neigh', 'Hü., Wikimedia Commons', 'Public domain'],
-  ['Rooster crow', 'alys, Wikimedia Commons', 'Public domain'],
-  ['Pig oink', 'Secretlondon, Wikimedia Commons', 'CC BY-SA 3.0'],
-  ['Lion roar', 'தகவலுழவன், Wikimedia Commons', 'Public domain'],
-  ['Elephant trumpet', 'தகவலுழவன், Wikimedia Commons', 'CC0'],
-  ['Frog (marsh frog)', 'Llivermore, Wikimedia Commons', 'CC BY-SA 4.0'],
-  ['Owl (tawny owl)', 'Alvaro Ortiz Troncoso via xeno-canto/Wikimedia Commons', 'CC BY-SA 4.0'],
-  ['Bear cub growl', 'Shizhao, Wikimedia Commons', 'CC BY 3.0'],
-  ['Bee buzz', 'Free Sounds Library / Spanac, Wikimedia Commons', 'CC BY 3.0'],
-  ['Rabbit squeaks', 'kessir via Freesound/Wikimedia Commons', 'CC0'],
+// Mirrors assets/CREDITS.md, which also has every source link.
+const ANIMAL_SOUND_CREDITS = [
+  ['Dog bark', 'Amada44', 'CC BY-SA 3.0'],
+  ['Cat meow', 'freemaster2 (Freesound)', 'CC0'],
+  ['Cow moo', 'MichaeltheFox8621', 'CC BY-SA 4.0'],
+  ['Duck (mallard)', 'Jonathon Jongsma (xeno-canto)', 'CC BY-SA 3.0'],
+  ['Sheep bleat', 'Eviatar Bach', 'CC0'],
+  ['Horse neigh', 'Hü.', 'Public domain'],
+  ['Rooster crow', 'alys', 'Public domain'],
+  ['Pig oink', 'Secretlondon', 'CC BY-SA 3.0'],
+  ['Lion roar', 'தகவலுழவன்', 'Public domain'],
+  ['Elephant trumpet', 'தகவலுழவன்', 'CC0'],
+  ['Frog (marsh frog)', 'Llivermore', 'CC BY-SA 4.0'],
+  ['Owl (tawny owl)', 'Alvaro Ortiz Troncoso (xeno-canto)', 'CC BY-SA 4.0'],
+  ['Bear growl', 'Shizhao', 'CC BY 3.0'],
+  ['Bee buzz', 'Free Sounds Library / Spanac', 'CC BY 3.0'],
+  ['Rabbit squeaks', 'kessir (Freesound)', 'CC0'],
   ['Howler monkey', 'British Library wildlife collection', 'CC BY 4.0'],
-  ['Grévy’s zebra', 'DiegoC472, Wikimedia Commons', 'CC BY-SA 4.0'],
+  ['Grévy’s zebra', 'DiegoC472', 'CC BY-SA 4.0'],
 ];
 
-function makeCreditsButton(parent) {
-  const btn = el('button', 'credits-btn', parent);
-  btn.textContent = 'i';
-  btn.title = 'Sound credits (hold)';
-  let t = null;
-  btn.addEventListener('pointerdown', e => {
-    e.stopPropagation();
-    t = setTimeout(showCredits, 1200);
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
-    btn.addEventListener(ev, () => clearTimeout(t)));
-}
+const VOICE_CREDITS = [
+  ['Baby laughs and squeals', 'reinsamba', 'CC BY 3.0'],
+  ['Baby laughs and a squeal', 'Litlok', 'CC BY-SA 4.0'],
+  ['Baby babble, coos and sneezes', 'stephan', 'Public domain'],
+  ['Baby gulps and yawn', 'natalie', 'Public domain'],
+  ['Baby’s rattle', 'ezwa', 'Public domain'],
+  ['Big brother’s laughs', 'morgantj', 'CC BY 3.0'],
+];
 
-function showCredits() {
-  const overlay = el('div', 'credits-overlay', document.body);
-  const rows = CREDITS.map(([what, who, lic]) =>
-    `<tr><td>${what}</td><td>${who}</td><td>${lic}</td></tr>`).join('');
-  overlay.innerHTML = `
-    <div class="credits-panel">
-      <h2>Sound credits</h2>
-      <p>All animal sounds are authentic recordings. Clips were trimmed and
-      normalized; full source links are in CREDITS.md in the app package.</p>
-      <table><tbody>${rows}</tbody></table>
-      <p>UI sounds are synthesized in-app. Voice prompts use your device's
-      text-to-speech. Artwork is original.</p>
-      <button class="big-btn credits-close">Close</button>
-    </div>`;
-  overlay.querySelector('.credits-close').addEventListener('pointerdown', () => overlay.remove());
-}
+const creditRows = list => list.map(([what, who, lic]) =>
+  `<tr><td>${what}</td><td>${who}</td><td>${lic}</td></tr>`).join('');
+
+const ABOUT_HTML = `
+  <h3>About &amp; credits</h3>
+  <p class="set-note">Tiny Taps keeps everything on this device: no accounts, ads or tracking. Every source link is in CREDITS.md in the app package.</p>
+  <details class="install-help credits-details"><summary>Sounds</summary>
+    <p class="set-note">Every animal sound is a real recording from Wikimedia Commons, trimmed and levelled for Tiny Taps and shared under its original licence.</p>
+    <table><tbody>${creditRows(ANIMAL_SOUND_CREDITS)}</tbody></table>
+    <p class="set-note">The Play House children’s giggles, coos, babble, gulps, yawn and sneezes, and the baby’s rattle, are short excerpts of real recordings from Wikimedia Commons.</p>
+    <table><tbody>${creditRows(VOICE_CREDITS)}</tbody></table>
+    <p class="set-note">Number Book and My First Words play words recorded in advance with the Piper voice “Amy” (en_US-amy-medium). A few one-word cues use this device’s own voice. Pops, chimes, notes and vehicle sounds are made in the app.</p>
+  </details>
+  <details class="install-help credits-details"><summary>Pictures</summary>
+    <p class="set-note">The storybook animal pictures were generated for Tiny Taps with OpenAI’s image tool, in a style the developer chose; the prompts are kept with the app’s source. Coloring’s animal sketches, the sticker scenes, the Play House house and garden, and most other scenery are drawn in code. The parrot (made with Recraft), Daddy Shark and character coloring pages come from supplied pictures. The mascot, the everyday-object photos, the Play House children and toys, and the sibling photos are supplied artwork. Baby Boo, Daddy Ghost, Mommy Ghost, Purple Monster and their lavender house are the developer’s own approved drawings.</p>
+  </details>`;
 
 /* ---------------- parent settings (hold to open) ---------------- */
 
@@ -384,31 +390,42 @@ const REC_ITEMS = [
   { key: 'encourage', label: 'Encourage', hint: 'e.g. “Try again!”' },
 ];
 
+const SETTINGS_HOLD_MS = 2000;
+
+// A grown-up gate, like the goodnight moon: the gear opens Settings only
+// after a two-second hold, so a toddler's tap can't wander in. A ring fills
+// while it is held, and a short tap shows how to open it.
 function makeSettingsButton(parent) {
   const btn = el('button', 'settings-btn', parent);
   btn.innerHTML = GEAR_ICON;
-  btn.title = 'Parent settings';
+  btn.setAttribute('aria-label', 'Grown-ups: hold for two seconds to open settings');
+  const hint = el('div', 'settings-hint', parent);
+  hint.textContent = 'Grown-ups: hold to open Settings';
+  let hold = null;
+  let hintTimer = null;
+  const release = () => {
+    if (!hold) return;
+    clearTimeout(hold);
+    hold = null;
+    btn.classList.remove('holding');
+    hint.classList.add('show');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => hint.classList.remove('show'), 2500);
+  };
   btn.addEventListener('pointerdown', e => {
     e.stopPropagation();
-    showSettings();
+    e.preventDefault();
+    if (hold) return;
+    btn.classList.add('holding');
+    hold = setTimeout(() => {
+      hold = null;
+      btn.classList.remove('holding');
+      hint.classList.remove('show');
+      if (btn.isConnected) showSettings();
+    }, SETTINGS_HOLD_MS);
   });
-}
-
-function makeMixButton(parent) {
-  const btn = el('button', 'mix-btn', parent);
-  btn.textContent = '▶ Mix';
-  btn.addEventListener('pointerdown', e => {
-    e.stopPropagation();
-    const pool = mixPool();
-    if (pool.length) startGame(pool[Math.floor(Math.random() * pool.length)], true);
-  });
-}
-
-// Mix plays the menu's games (calm ones only while winding down).
-function mixPool(exceptId = null) {
-  return games.filter(g => profileGames().includes(g.id) && !hiddenGames().has(g.id)
-    && g.id !== 'stickers' && g.id !== exceptId
-    && (!calm.isWindingDown() || calm.CALM_GAMES.includes(g.id)));
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, release));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
 }
 
 let activeRecorder = null;
@@ -448,7 +465,10 @@ async function appSize() {
   } catch (e) { return null; }
 }
 
-// Drag-and-drop editor for the two "custom" game groups (Home / More Games).
+// Drag-and-drop editor for the two game groups (Home / More Games). It shows
+// the grouping the menu is using now; ticking a game on or off only hides or
+// shows it (every stage honours hidden games), while dragging a game turns
+// the arrangement into the Custom stage.
 // Built with Pointer Events rather than native HTML5 drag-and-drop, which
 // doesn't work reliably for touch on iOS Safari — matching how every other
 // gesture in this app is handled (see addTap() in engine/ui.js).
@@ -456,13 +476,15 @@ function setupGameGroups(panel) {
   const homeList = panel.querySelector('#set-home-list');
   const moreList = panel.querySelector('#set-more-list');
   const byId = new Map(games.map(g => [g.id, g]));
-  let { home, more } = reconcileGameGroups();
+  let { home, more } = stageGroups();
   let dragState = null;
 
   function persist() {
     setHomeGames(home);
     setMoreGames(more);
     localStorage.setItem(childKey(LS_PROFILE), 'custom');
+    const stage = panel.querySelector('#set-profile');
+    if (stage) stage.value = 'custom';
   }
 
   function renderRow(id, listEl) {
@@ -480,10 +502,9 @@ function setupGameGroups(panel) {
       const h = hiddenGames();
       if (e.target.checked) h.delete(id);
       else h.add(id);
-      // Never allow hiding every game.
-      if (h.size >= games.length) { h.delete(id); e.target.checked = true; }
+      // Never hide the last game left on the Home Screen.
+      if (!home.some(gameId => !h.has(gameId))) { h.delete(id); e.target.checked = true; }
       setHiddenGames(h);
-      localStorage.setItem(childKey(LS_PROFILE), 'custom');
     });
     row.querySelector('.set-drag-handle').addEventListener('pointerdown', e => startDrag(e, row, id));
   }
@@ -592,14 +613,26 @@ function setupGameGroups(panel) {
       newMore = newMore.filter(x => x !== id);
     }
 
+    // A press on the handle that moved nothing must not turn a learning
+    // stage into Custom.
+    const changed = newHome.join() !== home.join() || newMore.join() !== more.join();
     endDrag();
-    home = newHome;
-    more = newMore;
-    persist();
+    if (changed) {
+      home = newHome;
+      more = newMore;
+      persist();
+    }
     renderAll();
   }
 
   renderAll();
+  return {
+    // Show another stage's grouping after the stage select changes.
+    refresh() {
+      ({ home, more } = stageGroups());
+      renderAll();
+    },
+  };
 }
 
 // The Children rows: picture (tap to change), name, who is playing, remove.
@@ -676,7 +709,6 @@ function showSettings(focusChildId = null) {
     <label class="set-row">Voice
       <select id="set-voice"></select>
     </label>
-    <label class="set-check"><input type="checkbox" id="set-mix" ${localStorage.getItem(LS_MIX) === '1' ? 'checked' : ''}> Show Play Mix (automatically changes games)</label>
     <label class="set-check"><input type="checkbox" id="set-tap-place" ${tapPlaceEnabled() ? 'checked' : ''}> Tap to move pieces (tap a piece, then where it goes — easier than dragging)</label>
     <button class="big-btn progress-open">View on-device progress</button>
     <div class="offline-status">${localStorage.getItem('tinytaps-offline-ready') === '1' ? '✓ Ready to play offline' : 'Offline files finish saving after the first online visit'}</div>
@@ -705,11 +737,12 @@ function showSettings(focusChildId = null) {
     active even though general computer narration is off.${canRecord ? '' : ' (Not supported on this browser.)'}</p>
     <div id="rec-rows"></div>
     <h3>Games on the menu${whose}</h3>
-    <p class="set-games-hint">Drag ☰ to reorder a game, or move it between the two groups.</p>
+    <p class="set-games-hint">Untick a game to hide it. Drag ☰ to reorder a game or move it between the two groups; that makes a Custom menu.</p>
     <div class="set-group-label">On Home Screen</div>
     <div class="set-game-list" id="set-home-list"></div>
     <div class="set-group-label">More Games</div>
     <div class="set-game-list" id="set-more-list"></div>
+    ${ABOUT_HTML}
     <div class="settings-version">Tiny Taps v${VERSION} · <span id="set-size">measuring…</span></div>`;
 
   // Filled in asynchronously; the panel is usable either way.
@@ -723,11 +756,18 @@ function showSettings(focusChildId = null) {
     localStorage.setItem(LS_VOLUME, String(v));
     audio.setVolume(v);
   });
+  let groups = null;
   panel.querySelector('#set-profile').addEventListener('change', e => {
-    localStorage.setItem(childKey(LS_PROFILE), e.target.value);
+    const next = e.target.value;
+    // Custom starts as a copy of the stage the parent was on.
+    if (next === 'custom' && !homeGames().length && !moreGames().length) {
+      const start = stageGroups();
+      setHomeGames(start.home);
+      setMoreGames(start.more);
+    }
+    localStorage.setItem(childKey(LS_PROFILE), next);
+    if (groups) groups.refresh();
   });
-  panel.querySelector('#set-mix').addEventListener('change', e =>
-    localStorage.setItem(LS_MIX, e.target.checked ? '1' : '0'));
   panel.querySelector('#set-tap-place').addEventListener('change', e => setTapPlace(e.target.checked));
   setupChildren(panel, focusId => {
     overlay.remove();
@@ -821,14 +861,17 @@ function showSettings(focusChildId = null) {
       else status.textContent = 'Nothing recorded yet';
     });
 
-    delBtn.addEventListener('pointerdown', async () => {
+    delBtn.addEventListener('click', async () => {
+      if (!audio.hasBuffer('rec:' + item.key)) { status.textContent = 'Nothing recorded yet'; return; }
+      if (!window.confirm(`Delete your ${item.label.toLowerCase()} recording? The games stop playing it.`)) return;
       await recordings.remove(item.key);
       speech.setRecordedCategory(item.key, null);
-      status.textContent = 'Cleared';
+      audio.forget('rec:' + item.key);
+      status.textContent = 'Deleted';
     });
   });
 
-  setupGameGroups(panel);
+  groups = setupGameGroups(panel);
   if (focusChildId) {
     const input = panel.querySelector(`.kid-row[data-id="${focusChildId}"] .kid-name`);
     if (input) input.focus();
@@ -923,7 +966,7 @@ function makeMuteButton(parent) {
 
 let lastStart = 0;
 
-function startGame(game, mix = false) {
+function startGame(game) {
   // Toddlers tap with several fingers at once — don't start a game twice.
   const now = performance.now();
   if (now - lastStart < 600) return;
@@ -951,14 +994,6 @@ function startGame(game, mix = false) {
     recordOutcome: (correct, detail) => progress.outcome(game.id, correct, detail),
   };
   currentCleanup = game.start(ctx) || null;
-  if (mix) {
-    const mixTimer = setTimeout(() => {
-      const pool = mixPool(game.id);
-      if (pool.length) startGame(pool[Math.floor(Math.random() * pool.length)], true);
-    }, 90000);
-    const cleanup = currentCleanup;
-    currentCleanup = () => { clearTimeout(mixTimer); if (cleanup) cleanup(); };
-  }
 }
 
 /* ---------------- goodnight (bedtime timer) ---------------- */

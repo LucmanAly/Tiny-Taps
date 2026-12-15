@@ -6,7 +6,6 @@ import { animal, food, DIET, FOODS, displayArt } from '../data/animals.js';
 import { shuffle, pickN, cycler } from '../engine/rand.js';
 import { makeDraggable } from '../engine/drag.js';
 import { fadeSwap } from '../engine/ui.js';
-import { S } from '../data/strings.js';
 
 const PAIR_IDS = Object.keys(DIET);
 
@@ -43,10 +42,6 @@ function start(ctx) {
   tray.className = 'food-tray';
   stage.appendChild(arena);
   stage.appendChild(tray);
-
-  function say(first) {
-    if (current) speech.speak(S.feedHungry(current.name), { interrupt: false });
-  }
 
   function fillTray() {
     tray.innerHTML = '';
@@ -107,15 +102,12 @@ function start(ctx) {
       });
     }
     fillTray();
-    say(first);
     };
     if (first) build();
     else fadeSwap(tray, build);
   }
 
-  setReprompt(() => {
-    if (current) speech.speak(S.feedReprompt(current.name));
-  });
+  setReprompt(null);
   newRound(true);
   return () => { alive = false; };
 }

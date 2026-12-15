@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.32';
+const VERSION = 'tiny-taps-v5.33';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -85,7 +85,6 @@ const ASSETS = [
   'assets/animal-art/toy-teddy.webp',
   'assets/animal-art/toy-duck.webp',
   'js/data/builds.js',
-  'js/data/strings.js',
   'js/data/trace-items.js',
   'js/data/version.js',
   'js/engine/audio.js',
@@ -273,9 +272,6 @@ const ASSETS = [
   'assets/moment_rattle.PNG', 'assets/moment_peekaboo.PNG', 'assets/moment_clap.PNG',
   'assets/moment_duck.PNG', 'assets/moment_bubbles.PNG', 'assets/moment_ride.PNG',
   'assets/moment_lift.PNG',
-  // Animals: one photo per animal, sliced from four uploaded grid sheets
-  // (the originals are archived, unsliced, in assets/new-assets/).
-
   // My First Words: everyday-word photos beyond the animal kingdom, sliced
   // from four more uploaded grid sheets.
 

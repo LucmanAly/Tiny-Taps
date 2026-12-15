@@ -59,7 +59,7 @@ animal library, original SVG scenery, and supplied character illustrations.
 The Play House scenery (house, garden, furniture, pram, tree, sky) is
 original SVG drawn in `js/games/playhouse/art.js`. The poses, remaining toys, toy box
 and bushes in `assets/playhouse/` were sliced from the developer-supplied
-sheets in `assets/` (`playhouse_*_sheet.png`) by
+sheets in `source/playhouse-sheets/` by
 `scripts/slice-playhouse-art.py`; the sheets are kept for provenance.
 
 # Storybook Animal Artwork (v5.25)
@@ -77,7 +77,8 @@ AI-generated illustration supplied by the developer, is recovered unchanged
 as `assets/art/shark-original.jpg`. Everyday object flashcards and
 the sibling photo scenes keep their original supplied artwork.
 
-The old unsliced animal sheets in `assets/new-assets/` remain archival source
+The old unsliced animal sheets in `source/animal-sheets/` and the generated
+coloring alternatives in `source/animal-coloring/` remain archival source
 material only and are not loaded or cached by the game.
 
 # Parrot Coloring Artwork

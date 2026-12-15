@@ -16,8 +16,8 @@ export function makeRoundGame(config) {
     nextRound,      // () => target (any shape you like)
     renderPrompt,   // (promptEl, target, ctx) => void
     options,        // (target, ctx) => [{ correct, render(btn, ctx) }]
-    speakPrompt,     // (target, first, ctx) => void
-    reprompt,        // (target, ctx) => void
+    speakPrompt,     // optional (target, first, ctx) => void, as a round starts
+    reprompt,        // optional (target, ctx) => void, if the child goes quiet
     onWin,           // optional async ({ target, opt, btn, event, ctx }) => void, before burst+praise
     nextAnimalId,    // optional (target) => animal id, so a sticker earned this
                      // round previews the animal coming up next
@@ -78,13 +78,13 @@ export function makeRoundGame(config) {
           });
           row.appendChild(b);
         });
-        speakPrompt(target, first, ctx);
+        if (speakPrompt) speakPrompt(target, first, ctx);
       };
       if (first) build();
       else fadeSwap(row, build);
     }
 
-    setReprompt(() => reprompt(target, ctx));
+    setReprompt(reprompt ? () => reprompt(target, ctx) : null);
     newRound(true);
     return () => { alive = false; };
   }

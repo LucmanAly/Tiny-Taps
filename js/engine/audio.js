@@ -187,6 +187,11 @@ export function hasBuffer(name) {
   return buffers.has(name);
 }
 
+// Drop a decoded buffer, e.g. a parent recording that was just deleted.
+export function forget(name) {
+  buffers.delete(name);
+}
+
 // A character's recorded vocalisation (a giggle, a coo) played over whatever
 // else is sounding, rather than taking turns with it as play() does: one at a
 // time per `channel` (a new giggle replaces her last one), and softer while a
@@ -493,10 +498,6 @@ export function setWeatherBed(kind) {
 export function stopWeatherBed() {
   tearDownBed(bed);
   bed = null;
-}
-
-export function weatherBed() {
-  return bed ? bed.kind : null;
 }
 
 /* ---------------- sibling-moment earcons ----------------

@@ -2,7 +2,7 @@
 
 import { shuffle, pickN, cycler } from '../engine/rand.js';
 import { fadeSwap } from '../engine/ui.js';
-import { S } from '../data/strings.js';
+import * as stickers from '../engine/stickers.js';
 
 const SHAPES = [
   { id: 'circle',   name: 'circle',   d: 'M50 8 A42 42 0 1 1 49.9 8 Z', c: ['#ff9c8a', '#f04e3e'] },
@@ -65,10 +65,6 @@ function start(ctx) {
   stage.appendChild(promptArea);
   stage.appendChild(row);
 
-  function say(first) {
-    if (target) speech.speak(S.shapesPrompt(target.name), { interrupt: false });
-  }
-
   function newRound(first) {
     const build = () => {
     if (!alive) return;
@@ -113,6 +109,9 @@ function start(ctx) {
             clone.remove();
             celebrate.burst(to.left + to.width / 2, to.top + to.height / 2, { count: 30 });
             speech.praise();
+            // Every round counts toward the shared sticker schedule.
+            const won = stickers.recordWin();
+            if (won) setTimeout(() => stickers.showToast(won), 900);
             setTimeout(() => newRound(false), 900);
           }, 650);
         } else {
@@ -126,13 +125,12 @@ function start(ctx) {
       });
       row.appendChild(b);
     });
-    say(first);
     };
     if (first) build();
     else fadeSwap(row, build);
   }
 
-  setReprompt(() => say(false));
+  setReprompt(null);
   newRound(true);
   return () => { alive = false; };
 }

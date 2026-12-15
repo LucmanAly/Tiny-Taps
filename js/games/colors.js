@@ -2,7 +2,7 @@
 
 import { shuffle, pickN, cycler } from '../engine/rand.js';
 import { fadeSwap } from '../engine/ui.js';
-import { S } from '../data/strings.js';
+import * as stickers from '../engine/stickers.js';
 
 const COLORS = [
   { id: 'red',    name: 'red',    main: '#f04e3e', light: '#ff9c8a', dark: '#c02a1e' },
@@ -61,10 +61,6 @@ function start(ctx) {
   stage.appendChild(promptArea);
   stage.appendChild(row);
 
-  function say(first) {
-    if (target) speech.speak(S.colorsPrompt(target.name), { interrupt: false });
-  }
-
   function newRound(first) {
     const build = () => {
     if (!alive) return;
@@ -88,6 +84,9 @@ function start(ctx) {
           audio.pop();
           celebrate.burst(e.clientX, e.clientY, { count: 30 });
           speech.praise();
+          // Every round counts toward the shared sticker schedule.
+          const won = stickers.recordWin();
+          if (won) setTimeout(() => stickers.showToast(won), 900);
           setTimeout(() => newRound(false), 900);
         } else {
           if (recordOutcome) recordOutcome(false, target.name);
@@ -100,13 +99,12 @@ function start(ctx) {
       });
       row.appendChild(b);
     });
-    say(first);
     };
     if (first) build();
     else fadeSwap(row, build);
   }
 
-  setReprompt(() => say(false));
+  setReprompt(null);
   newRound(true);
   return () => { alive = false; };
 }

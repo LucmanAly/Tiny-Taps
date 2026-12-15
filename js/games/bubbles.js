@@ -1,7 +1,6 @@
 // Bubbles: pure free play. Bubbles float up; tap to pop them.
 
 import { randFloat, randInt, pick } from '../engine/rand.js';
-import { S } from '../data/strings.js';
 
 const HUES = [200, 280, 330, 150, 45, 190, 260];
 
@@ -22,7 +21,7 @@ const ICON = `
 </svg>`;
 
 function start(ctx) {
-  const { stage, audio, celebrate, speech, setReprompt } = ctx;
+  const { stage, audio, celebrate, setReprompt } = ctx;
   let alive = true;
   let bubbles = [];
   let raf = 0;
@@ -125,7 +124,6 @@ function start(ctx) {
 
   for (let i = 0; i < 5; i++) { spawn(); bubbles[i].y = randFloat(0, canvas.clientHeight); }
   raf = requestAnimationFrame(tick);
-  speech.speak(S.bubblesIntro, { interrupt: false });
   setReprompt(null);
 
   return () => {

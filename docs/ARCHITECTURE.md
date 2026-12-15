@@ -19,7 +19,7 @@ art, preserves its movement and feeding logic, and tints garden birds at draw ti
 
 Coloring retains its original twelve inline animal sketches in
 `js/games/coloring.js`, plus the supplied parrot and Daddy Shark SVG pages in
-`assets/art/`. The generated alternatives in `assets/animal-art/coloring/`
+`assets/art/`. The generated alternatives in `source/animal-coloring/`
 are archival files only and are neither loaded nor precached. Saved child
 pictures remain their own snapshots. The original shark SVG and card picture
 are preserved in `assets/art/shark.svg` and `assets/art/shark-original.jpg`;
@@ -50,17 +50,17 @@ these services rather than reaching into the app shell.
 
 ### Computer voice boundary
 
-`js/engine/speech.js` deliberately separates active single-value synthesis from
-legacy narration. `speak()` returns a resolved promise without producing audio;
-old calls remain harmless so unrelated games do not need invasive rewrites.
-`speakWord()` is the only active computer-speech function during gameplay.
+`js/engine/speech.js` has no general narration. The old silent `speak()` entry
+point, its phrase table (`js/data/strings.js`) and every call to it were removed
+in v5.33, and `scripts/check.mjs` rejects any `speech.speak(` call, which would
+now throw. `speakWord()` is the only computer-speech function during gameplay.
 
 There are exactly four gameplay modules:
 
 1. `js/games/counting.js` calls `speakWord(WORDS[counted])` when an uncounted
    animal is tapped. The utterance is only `one` through `ten`.
 2. `js/games/bigsmall.js` calls `speakWord` after rendering each new round. The
-   utterance is only `Big` or `Small`; idle reprompting does not repeat it.
+   utterance is only `Big` or `Small`; it sets no idle reprompt.
 3. `js/games/trace.js` awaits `speakWord(current.spoken)` after the final valid
    stroke. The utterance is only the completed letter, number word, shape, or animal.
    In the My Name set each letter says itself and the last letter says the
@@ -92,7 +92,8 @@ Parent praise and encouragement are independent of computer speech. Settings
 records blobs with `MediaRecorder`; `js/engine/recordings.js` stores the `praise`
 and `encourage` categories in IndexedDB. At boot, `js/app.js` loads and decodes
 them through `js/engine/audio.js`, then registers their buffer names with
-`speech.setRecordedCategory()`.
+`speech.setRecordedCategory()`. Deleting a recording in Settings asks first,
+then removes the blob, the category and the decoded buffer (`audio.forget()`).
 
 `speech.praise()` and `speech.encourage()` play only those saved category clips.
 They never synthesize fallback phrases. Quick games throttle recorded praise;
@@ -132,18 +133,20 @@ when a clip is not loaded so the caller can fall back to the synthesized
 children the menu shows the playing child's avatar chip (top-left; avatar only
 on phones), which returns to that chooser.
 `showMenu()` filters the registry by the selected learning profile and hidden
-games, builds the card grid, and anchors Settings, Mix, and Info controls.
+games, builds the card grid, and anchors the Settings gear. `makeSettingsButton()`
+is a grown-up gate like the goodnight moon: Settings opens only after a
+two-second hold (`SETTINGS_HOLD_MS`) while a ring fills around the gear; a
+shorter press shows a "hold to open" hint. The menu and the who's-playing
+screen both use it.
 Every preset profile includes Baby Boo and the Sticker Book; My First Words, Things That Go
 and Silly Faces are on the younger home screens, Paint Pots and Number Book on
 the older ones. While the bedtime timer is winding down, the menu shows only
-`calm.CALM_GAMES` (title "Wind-down time"), and `mixPool()` applies the same
-filter to Mix. `showGoodnight()` replaces any screen when the timer ends, and
+`calm.CALM_GAMES` (title "Wind-down time"). `showGoodnight()` replaces any screen when the timer ends, and
 boot shows it instead of the splash while the goodnight lock is active.
 
 `startGame()` guards against multi-touch duplicate launches, clears the previous
 screen, creates the game stage and chrome, records a play, constructs `ctx`, and
-stores the cleanup returned by the game. Mix mode wraps cleanup with its own
-90-second switch timer.
+stores the cleanup returned by the game.
 
 `clearScreen()` runs cleanup, cancels reprompts and computer speech, stops active
 buffer playback, and removes the prior DOM. `makeHomeButton()` returns to the
@@ -158,7 +161,11 @@ speech and affects both Web Audio and speech synthesis through engine checks.
 Games with specialized gestures implement their own `start(ctx)`. Simple
 prompt/choice games can use `js/engine/roundgame.js` `makeRoundGame()`, which
 handles target construction, answer buttons, feedback, parent voice, progress,
-stickers, fade transitions, and reprompt registration.
+stickers, fade transitions, and reprompt registration. `speakPrompt` and
+`reprompt` are optional; without `reprompt` no idle timer is set. Games with
+their own round loop record wins themselves: Colors and Shapes call
+`stickers.recordWin()` directly, and games that finish with `celebrate.big()`
+(Animal Sounds, Peekaboo, Matching and others) get it from there.
 
 `js/engine/drag.js` `makeDraggable()` (Feed Me, Sort It, Puzzle Fit Animals,
 Paint Pots) also provides tap-to-place: a press that moves less than 10 px in
@@ -183,12 +190,14 @@ listen button, and builds adaptive two- or three-animal choices.
 ### Colors
 
 `js/games/colors.js` shows a target swatch and balloon choices. Difficulty controls
-choice count. Legacy narration calls are silent; visual prompting drives play.
+choice count. There is no spoken prompt; the swatch drives play. Each correct
+balloon counts toward stickers.
 
 ### Shapes
 
 `js/games/shapes.js` shows a dashed target outline and filled shape options.
-Correct selection fills the target and advances; difficulty controls choices.
+Correct selection fills the target, counts toward stickers and advances;
+difficulty controls choices.
 
 ### Counting
 
@@ -333,7 +342,7 @@ as the target and adaptive animal choices, revealing the art on success.
 
 `js/games/bigsmall.js` configures `makeRoundGame()` with large and small copies
 of the same animal. `speakPrompt()` says only the requested size at the start
-of every round. `reprompt()` is intentionally silent.
+of every round and sets no reprompt.
 
 ### Patterns
 
@@ -661,8 +670,7 @@ swipes move only within the selected category.
 Find it plays the target's Piper clip and shows two pictures (three from level
 2) from the selected deck; the speaker button and the idle reprompt replay
 only that word. A right tap records a win, bursts, plays parent praise and
-counts toward stickers (the sticker engine is imported lazily because the
-release check imports this module under Node). A wrong tap wiggles, plays
+counts toward stickers. A wrong tap wiggles, plays
 parent encouragement, records a miss against the target word and replays the
 word. Targets are weighted by `progress.details('animals')`: a word with more
 misses than wins is drawn up to four times as often. Settings → progress lists
@@ -705,10 +713,19 @@ builds a surprise face; the face button changes the base. The face persists in
 
 ## Settings and local state
 
-`js/app.js` `showSettings()` creates the modal dynamically. Its red sticky Close
-button is the first control. Settings includes learning profile, volume, voice
-speed/voice selection, optional Mix, local progress, offline/install status,
-parent recordings, and per-game menu visibility.
+`js/app.js` `showSettings()` creates the modal dynamically, after the gear's
+two-second hold. Its red sticky Close button is the first control. Settings
+includes learning profile, volume, voice speed/voice selection, local progress,
+offline/install status, parent recordings, per-game menu visibility, and an
+About & credits section at the end (`ABOUT_HTML`, built from
+`ANIMAL_SOUND_CREDITS` and `VOICE_CREDITS`). Keep it in step with
+`assets/CREDITS.md`, which also has every source link.
+
+The menu editor starts from the learning stage the child is on
+(`stageGroups()`): a preset stage lists its own Home and More games. Unticking
+a game only hides it and keeps the stage; dragging a row to a new place or
+group copies the arrangement into the custom lists and switches the stage to
+Custom. Choosing Custom with no saved lists starts from the current stage.
 
 Settings opens with Children, then holds tap-to-place, the Trace It path
 width, and the Calm & bedtime section (celebrations, keep mute, bedtime timer).
@@ -733,7 +750,7 @@ tunes and instrument, Silly Faces, Play House photos, outfit and garden, learnin
 stage, hidden games and the custom menu groups, and each game's mode choice
 (My First Words, Puzzle Fit, Trace It category and width, Things That Go,
 Paint Pots, Number Book mode, Counting max). Shared keys: volume, voice and
-rate, Mix, tap-to-place, calm and bedtime, offline status, Number Book page
+rate, tap-to-place, calm and bedtime, offline status, Number Book page
 delay, and the IndexedDB parent recordings.
 
 Settings → Children lists every child with a tap-to-change avatar, a name
@@ -771,8 +788,8 @@ fallback; immutable media is cache-first. Release changes must bump both
 Mobile Safari and standalone iOS PWAs report viewport and safe-area geometry
 differently. `css/main.css` therefore gives `html`, `body`, `#app`, and `#screen`
 both `100%` and `100dvh` sizing. Menu/chrome positions include
-`env(safe-area-inset-top/right/bottom/left)`. Settings, Mix, and Info are fixed
-to safe corners/edges; standalone mode adds menu breathing room. Screen entry
+`env(safe-area-inset-top/right/bottom/left)`. The Settings gear is fixed
+to a safe corner; standalone mode adds menu breathing room. Screen entry
 animation changes opacity only so it does not create a transformed containing
 block that would displace fixed controls.
 
@@ -782,11 +799,14 @@ Screen launch, in both orientations where the game supports them.
 
 ## Validation
 
-Run `npm run check` after every change (it normalizes Windows path separators
+Run `npm run check` after every change; `.github/workflows/check.yml` runs it,
+with a syntax check of every script, on each push and pull request. (It normalizes Windows path separators
 and CRLF line endings, so it runs the same on every OS). It verifies relative JS imports, service
 worker assets, animal media references, manifest icons, the four-game
-computer-speech boundary, the exact My First Words category partition, and that
-every Play House voice clip exists and is precached. Also
+computer-speech boundary (and that nothing calls the removed `speech.speak()`),
+the exact My First Words category partition, that every Play House voice clip
+exists and is precached, that the `index.html` cache keys match the version,
+and that no runtime file loads from `source/`. Also
 run JavaScript syntax checks and `git diff --check`. `npm run check` also runs
 Baby Boo item ownership, replay, save recovery, layer-anchor and offline-asset
 checks. Optional `node scripts/test-babyboo-browser.mjs` uses Playwright and a

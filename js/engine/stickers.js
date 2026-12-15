@@ -9,7 +9,6 @@
 
 import { ANIMALS, FOODS, displayArt } from '../data/animals.js';
 import { BUILDS, buildSvg } from '../data/builds.js';
-import * as speech from './speech.js';
 import { childKey } from './children.js';
 
 const KEY = 'tinytaps-stickers';
@@ -111,5 +110,4 @@ export function showToast(s) {
   t.innerHTML = `${stickerArt(s)}<div class="sticker-toast-star">★</div>`;
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 2200);
-  if (s.bookComplete) speech.speak('You collected every sticker! Amazing!');
 }

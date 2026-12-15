@@ -2,7 +2,6 @@
 // previews, and saved parent praise/encouragement clips. Number Book and My
 // First Words use bundled Piper recordings instead.
 
-import { pick } from './rand.js';
 import * as audio from './audio.js';
 
 const synth = window.speechSynthesis || null;
@@ -13,8 +12,6 @@ let voicesReady = false;
 // which installed voice actually sounds best, so Settings lets them choose.
 let voiceOverride = localStorage.getItem('tinytaps-voice') || '';
 
-// Map of exact phrase -> audio buffer name, for optional parent recordings.
-const recordings = new Map();
 // Category ('praise' | 'encourage') -> audio buffer name of a parent recording.
 const recordedCats = new Map();
 // Parent-adjustable speaking speed multiplier.
@@ -96,23 +93,10 @@ export function init() {
   if (!voicesReady) synth.addEventListener('voiceschanged', pickVoice, { once: true });
 }
 
-export function registerRecording(phrase, bufferName) {
-  recordings.set(phrase.toLowerCase(), bufferName);
-}
-
-// General gameplay narration is intentionally disabled. Keep this legacy
-// entrypoint as a silent resolved promise so older games can retain their
-// sequencing/await logic without ever producing computer speech.
-export function speak() {
-  return Promise.resolve();
-}
-
 // The only computer-speech channel used during play. It handles a single
 // number/name value at an intentional interaction point; Settings also uses it
 // for parent-facing previews.
 export function speakWord(text, { interrupt = true, rate = 0.92, pitch = 1.08 } = {}) {
-  const rec = recordings.get(text.toLowerCase());
-  if (rec) return audio.play(rec);
   if (!synth || audio.isMuted()) return Promise.resolve();
   if (interrupt) synth.cancel();
   if (!voice) pickVoice();
@@ -150,9 +134,6 @@ export function speakWord(text, { interrupt = true, rate = 0.92, pitch = 1.08 } 
 export function stop() {
   if (synth) synth.cancel();
 }
-
-const PRAISE = ['Great job!', 'Yay! You did it!', 'Hooray!', 'Wonderful!', 'Amazing!', 'Way to go!', 'Super!'];
-const ENCOURAGE = ['Try again!', 'Almost! Try again!', 'You can do it!', 'Oops! One more try!'];
 
 // `quick` (fast, frequently repeating games) throttles a saved parent praise
 // clip to roughly every 3rd win so it stays a periodic treat. Pass

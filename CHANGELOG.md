@@ -1,0 +1,282 @@
+# Changelog
+
+Newest first. The installed version is shown at the bottom of Parent
+Settings. Entries from v5.2 on follow the git history; earlier releases were
+written up only for the versions listed.
+
+- **v5.33** — a clean-up release from a review of the whole app. Fixes: the
+  release check passes again (`index.html` still used the 5.31 cache keys) and
+  now runs on every push; editing the menu in Settings keeps the chosen
+  learning stage instead of turning it into a 24-game Custom menu; Peekaboo's
+  tiles stay clear of Home and mute on tablets; Colors and Shapes rounds count
+  toward stickers. Grown-up gates: the Settings gear opens after a two-second
+  hold, and deleting a parent recording asks first. Settings ends with an
+  About & credits section that also credits the Play House children's
+  recordings, replacing the hidden ⓘ button. Removed: Play Mix, the silent
+  narration code, and 12 MB of never-loaded source art (now in `source/`).
+
+- **v5.32** — Coloring adds a man's portrait, with hair and beard to fill, to
+  the Characters pictures.
+
+- **v5.31** — Baby Boo adds Firefly Grove, reached by the firefly sign on the
+  jungle path: three chunky logs play low, middle and high notes in any order,
+  fireflies brighten and Monster sways along. No tune to copy, score or time
+  limit, and it works muted.
+
+- **v5.30** — Baby Boo adds Pumpkin Patch, reached by the pumpkin sign on the
+  jungle path: Boo hides behind one of three smiling pumpkins with his curl
+  peeking out. Every tap gets a gentle answer, with no failing or time limit.
+
+- **v5.29** — Baby Boo phase one: a connected three-place jungle adventure using the approved family and Purple Monster drawings. Includes touch movement, carrying and dropping props, Boo’s warm glow, candy sharing, a repeatable leaf-boat gift, a family homecoming, per-child saves, quiet-motion support and offline art.
+
+- **v5.28** — Play House: a Halloween festival banner outside the house.
+  Tapping it turns on Halloween mode, with glowing jack-o'-lanterns, fence
+  bunting, porch cobwebs, and storybook ghosts, zombies, skeletons and
+  vampires roaming outside the house; touching one sends it running off
+  toward the windmill.
+
+- **v5.27** — Coloring returns to its original 14 animal sketches, including
+  the supplied parrot and Daddy Shark pages. The new colored animal artwork
+  stays in the other games. Original shark files are available separately;
+  saved pictures, draft fills, Undo, and offline access are preserved.
+
+- **v5.26** — Play House: the garden birds draw outdoors again, and the
+  release check now guards against losing them.
+
+- **v5.25** — a complete animal-art refresh: 60 painted cutouts and 14 new
+  editable coloring pictures. The shared games, animal and Shark Family
+  flashcards, child avatars, stickers, Play House birds and animal toys, and
+  Paint Pots animal targets now use the new artwork. Retired animal assets
+  are removed, every new asset works offline, and coloring ignores obsolete
+  region names in drafts while preserving saved pictures.
+
+- **v5.24** — Play House: a pet budgie in a cage beside the trampoline. Tap the
+  cage to open it or call the bird back, tap the seed bowl and the baby
+  crawls over to feed it from her hand, tap the bird for short flights.
+  Storybook zombies and skeletons stroll on a path outside the fence and wave
+  when touched.
+
+- **v5.23** — Play House: the baby and her brother giggle, coo, babble, gulp,
+  yawn and sneeze with real children's recordings (38 short wordless clips
+  from Wikimedia Commons), and her rattle is a real rattle. Also: the bottle
+  is held the right way up, the brother's outfit wish lasts longer, the
+  rainbow fades at dusk, and food carried to a bush after dark still brings
+  out a hungry animal.
+
+- **v5.22** — Play House: the sun and moon now stay in the sky as you pan, so
+  day and night can be changed from anywhere in the garden, including the
+  vegetable patch; they glide out from behind the apple tree, and ride higher
+  on tall phone screens. Rain falls over the whole garden (greyer sky, every
+  puddle and plot filling, rain on the bedroom window), the rainbow appears
+  where you are looking, and the weather cloud floats over when left behind.
+  The brother runs over from anywhere to help plant and to pick up and deliver
+  the harvest, and joins you at the patch. Carry produce near a bush and a
+  hungry animal pops out to eat it (the bunny loves carrots). Bees and
+  butterflies visit the flowers; the apple tree holds eight apples that grow
+  back while you are away; little flocks of colourful birds perch on the
+  fence, the seed stand and the basket. The lamp now clearly switches on and
+  off, and the baby has her own cot with a music-box mobile: lay her in it (or
+  tap it to call her) and she drifts off; at bedtime she goes to it herself.
+
+- **v5.21** — Play House grows a vegetable patch past the apple tree. Drag a
+  seed packet (carrot, tomato, strawberry, sunflower, tulip, pumpkin) onto one
+  of four plots, or tap a packet and then the soil. Plants need water — rain
+  from the weather cloud wherever it is, or the watering can, carried over a
+  plot or tapped to fly to the thirstiest one — and daylight: nothing grows at
+  night, but watered plants shoot up at sunrise. A ripe plant is picked with a
+  tap; the brother kneels to pull it up and carries it to his sister, who eats
+  it, waves the flower or claps at the pumpkin, and she now wishes for ripe
+  produce too. Otherwise it goes in the harvest basket. Each child keeps their
+  own garden.
+
+- **v5.17–5.20** — tap-to-place for every drag game (tap an item, then where
+  it goes; a parent can turn it off); Coloring Undo, drafts that persist and
+  PNG export from the gallery; Music remembers up to six tunes; a Sticker Book
+  with three sets and Farm, Jungle and Ocean scenes; Trace It's demo dot, My
+  Name set and path width; My First Words' Find it mode; calm mode and the
+  bedtime timer; three new games (Things That Go, Paint Pots, Silly Faces);
+  and child profiles with a "Who's playing?" screen.
+
+- **v5.16** — Puzzle Fit's Shapes mode reinvented as a Shape Builder. The old
+  mode was a single three-choice drag per round (the same task as the Shapes
+  game) whose piece vanished into a recoloured hole, on a picture that never
+  did anything. Now each round is a toy — car, boat, fish, snowman, duck,
+  turtle, house, ladybug, rocket, robot, butterfly, plane or train — drawn as
+  dashed outlines; the child drags 3–6 chunky shape pieces into place, each
+  landing with a thud and a rising note, then the finished toy comes alive: the
+  car honks and drives off, the rocket launches, the train chugs away puffing
+  smoke, the house opens its door and a farm animal pops out with its real
+  sound. Size matters as well as shape, identical pieces are interchangeable,
+  wrong drops gently show where the piece belongs, idle play gets a silent
+  wiggle hint, and difficulty adapts (colour-tinted outlines and smaller builds
+  first).
+
+- **v5.15** — Play House rebuilt from scratch. The flat, single-screen world is
+  now a hand-drawn dollhouse and garden (painted SVG scenery with a pencil
+  wobble and paper grain, so it sits with the painted characters) that the child
+  swipes between, in landscape or portrait. Every object reacts to a touch;
+  toys, the pram, the brother and the baby can be picked up, carried and
+  thrown. The baby asks for things with picture bubbles, and the ten sibling
+  illustrations became photos earned through play and kept on a photo wall.
+  New: bedtime brings the night, a draggable sun and moon, a weather cloud with
+  rain puddles, snow, a snowman and a rainbow, outfit wishes for the weather,
+  animals hiding in bushes (with their real sounds), an apple tree with an owl,
+  a trampoline that bounces higher with each tap, pram rides, peekaboo, and
+  idle hints that wiggle something to touch next.
+
+- **v5.14** — Coloring moves on to the next sketch after Done.
+
+- **v5.13** — Coloring's picture picker closes as soon as a picture is chosen.
+
+- **v5.12** — Coloring gives phones a full-width canvas and a collapsible
+  picture picker.
+
+- **v5.11** — Coloring adds the parrot, a picture sidebar and a separate Done
+  button.
+
+- **v5.10** — a new app icon.
+
+- **v5.9** — Number Book's page-turn timing can be adjusted.
+
+- **v5.8** — replaced Number Book’s unreliable browser speech with 111 bundled
+  Piper recordings using the same natural `en_US-amy-medium` voice as My First
+  Words. Every value from 0–100 and every large place value through one
+  trillion now speaks consistently on iPhone and works offline.
+
+- **v5.7** — Number Book correction: renamed the second mode to **10s & Big
+  Numbers**, added five responsive size tiers so every comma-separated value
+  through one trillion fits its page, synchronized page turns with the spoken
+  value, and forced English pronunciation when device voices are still loading
+  or the device uses another system language.
+
+- **v5.6** — Number Book adds a polished page-turn counting game with one
+  giant tappable number, natural spoken number names, a complete 0–100 deck,
+  a second tens-and-place-values deck through one trillion, and a visible
+  reset control. Both modes work fully offline after the app is cached.
+
+- **v5.5** — five more character coloring pages, an All / Characters filter
+  in Coloring, and four new paint colors.
+
+- **v5.4** — more parts of two character coloring pages can be painted.
+
+- **v5.3** — refreshed the offline cache and the app's file cache keys.
+
+- **v5.2** — Coloring adds character pages.
+
+- **v4.7** — a safe-corner category button in My First Words switches between
+  Animals, Shark Family, and Objects and remembers the selected deck. The
+  generic shark stays in Animals; Shark Family contains only the five colored
+  family characters.
+
+- **v4.6** — one consistent bundled Piper voice for every My First Words card,
+  including everyday words and the shark family. Removed the device-dependent
+  Safari speech fallback and explicitly unlocks recorded playback on the card
+  tap so animal-photo names and word-photo names follow the same audio path.
+
+- **v3.7** — "Play Together" sibling moments: tapping the playpen now opens
+  one of ten illustrated moments of brother and sister playing together —
+  sharing a teddy bear, crawling face to face, a hug, a rattle, peekaboo
+  through a cardboard house, clapping, a rubber duck, bubbles, a ride-on car,
+  and being lifted up for a cuddle — modelling gentle ways to play with a
+  baby sibling. Shown in shuffled order so all ten are seen before any
+  repeat, each with a one-word spoken cue and a matching sound, then fades
+  back to the sandbox on its own. Sliced from a 3x3 grid plus one standalone
+  image; despeckled per-cell so a stray fragment from a neighbouring scene
+  never survives into the wrong one. Four new earcons (`gentleGift`,
+  `rattleShake`, `clapClap`, `quack`). Also fixed: `speech.speak()` is a
+  permanent no-op elsewhere in the app (how other games' descriptive
+  narration was silenced); Play House's weather cues and outfit names were
+  silently going through it too and were never actually spoken — they, and
+  the new moment cues, now go through the real `speakWord()` channel.
+
+- **v3.6** — a second character in Play House: a baby sister in a playpen on
+  the grass between the house and the trampoline. She sits, crawls a little
+  every few seconds, sleeps at night with her own drifting Zzz, and laughs
+  when tapped, which also brings her brother over to wave. Her four poses were
+  sliced from a single sprite sheet at import — found by detecting
+  disconnected islands of opaque pixels rather than assuming a grid — and
+  scaled by one common factor so a crawling baby stays lower and longer than a
+  sitting one. Snow settles on the playpen rail. New `babble()` earcon.
+
+- **v3.5** — Play House mascot magic: tapping the mascot now uses the existing
+  wand pose and creates a colorful, no-wrong-answer sparkle burst; other outfits
+  stay on the child instead of switching back to the winter costume.
+
+- **v3.4** — Play House weather and wardrobe: the wardrobe now opens a picker
+  showing the three outfits as garment cards, so the child chooses rather than
+  cycling through them. Added snow as a fourth weather — it falls slowly and
+  settles, covering the grass, both roof slopes, the chimney and the
+  trampoline, then thaws when the weather changes. Rebuilt the house with
+  overhanging eaves, shingle rows, a ridge cap, a chimney that smokes after
+  dark, a window showing the live sky, floorboards, skirting and a stone
+  foundation. Rain and wind now have quiet looping ambience, synthesized from
+  filtered noise so it costs no download and works offline. Tapping furniture
+  now takes priority over tapping the mascot, so the wardrobe he is standing in
+  front of still opens.
+
+- **v3.3** — Play House: a nineteenth game that is a small sandbox
+  rather than a round-based quiz. Tapping the sky cycles sunny/rainy/windy,
+  tapping the sun toggles day and night, and the mascot walks to the bed, the
+  trampoline or the wardrobe on request. The whole world is drawn on canvas;
+  only the mascot is artwork. He now has three outfits — winter coat, rain
+  coat and t-shirt — each with its own stand, walk, jump and sleep pose, cycled
+  by tapping the wardrobe and loaded one outfit at a time with the next one
+  prefetched. The game is landscape-only, with a rotate prompt in portrait,
+  and Parent Settings now reports the app's total on-device size.
+
+- **v3.2** — tracing and spatial-fit correction: made Trace It progress
+  sequential, movement-based, and tolerant of sparse pointer events; added a
+  distinct recognizable trace outline for every animal; replaced Puzzle Fit's
+  Shapes sequence with negative-space picture fitting; restricted Counting and
+  Trace completion speech to the item name; added the one-word Big/Small
+  round-start cue; and documented the current architecture and voice boundary.
+
+- **v3.1** — quiet-play and tracing release: removed general computer
+  narration while preserving recorded parent praise/encouragement; Counting
+  now speaks numbers only; rebuilt Trace It with Alphabet A–Z, Shapes,
+  Numbers 1–10, and the full Animals library plus one-word completion speech;
+  Puzzle Fit now switches between animal silhouettes and an age-appropriate
+  missing-block spatial pattern; restored immediate single-tap Home; moved a
+  prominent red Close control to the top of Settings; and hardened dynamic
+  viewport/safe-area positioning for Safari and standalone iPhone/iPad PWAs.
+
+- **v3.0** — developmental journey release: three age/stage menu presets, a
+  calmer six-game home screen with More Games, adaptive three-level difficulty,
+  private on-device parent observations, optional protected Home button,
+  optional continuous Play Mix, interactive sound-playing stickers, recent
+  variety safeguards, clear iPhone/iPad installation and offline-ready status,
+  resilient per-asset offline caching, automated asset checks, and five new
+  licensed authentic recordings (bear, bee, bunny, monkey and zebra).
+
+- **v2.2** — reliability, voice, and visual polish pass: a per-game mute
+  toggle alongside the global volume setting; a Settings voice picker so a
+  parent can choose the best-sounding installed TTS voice, plus a broader
+  auto-selection heuristic; narration trimmed to essentials app-wide
+  (Counting now speaks only the numbers, no surrounding commentary);
+  parent-voice praise now always plays on the first win after recording
+  instead of being silently caught by the quick-game throttle, with a
+  hardened record→decode pipeline and an audible self-test right in
+  Settings; a real Trace It bug fix — the straight line under-registered
+  fast swipes because its forward-search window was too small, now widened
+  (while still requiring the trace to actually start near the beginning);
+  Sort It shows 2 of its 3 environments per round instead of all 3 at once;
+  and a redesigned splash logo, bolder menu font/contrast, and richer menu
+  card styling.
+
+- **v2.1** — pacing and reliability pass from real play-testing: snappier
+  round transitions, in-sync Counting voice, scroll-safe menu taps, trimmed
+  animal sound clips, more reliable Animal Sounds/parent-voice playback, a
+  friendlier Feed Me chomp sound, a spoken Big/Small prompt, a consistent
+  sticker rule with next-animal previews, Trace It difficulty progression,
+  faster Bubbles, a tighter Big/Small layout, a third Sort It bin (Jungle)
+  with the full animal roster, a redesigned Matching opening peek, and
+  drag-to-target leniency in Feed Me.
+
+- **v2.0** — six new games: Shadow Match, Big or Small, Patterns, Sort It,
+  Wash the Animal, Trace It. Fixed recorded praise/encouragement not playing
+  on task completion in several games. Added a shared quiz-game engine
+  (`js/engine/roundgame.js`) for the tap-the-right-answer games.
+
+- **v1** — initial 12-game release: Peekaboo, Animal Sounds, Colors, Shapes,
+  Counting, Puzzle Fit, Feed Me, Coloring, Matching, Music, Bubbles, Stickers.
+  Parent settings, recorded voice, coloring gallery, offline support.

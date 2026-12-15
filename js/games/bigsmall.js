@@ -43,6 +43,5 @@ export default makeRoundGame({
   speakPrompt(target, first, ctx) {
     ctx.speech.speakWord(target.size === 'big' ? 'Big' : 'Small');
   },
-  reprompt() {},
   nextAnimalId: target => target.animal.id,
 });
