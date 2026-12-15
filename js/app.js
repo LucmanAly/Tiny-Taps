@@ -373,7 +373,7 @@ const ABOUT_HTML = `
     <p class="set-note">Number Book and My First Words play words recorded in advance with the Piper voice “Amy” (en_US-amy-medium). A few one-word cues use this device’s own voice. Pops, chimes, notes and vehicle sounds are made in the app.</p>
   </details>
   <details class="install-help credits-details"><summary>Pictures</summary>
-    <p class="set-note">The storybook animal pictures were generated for Tiny Taps with OpenAI’s image tool, in a style the developer chose; the prompts are kept with the app’s source. Coloring’s animal sketches, the sticker scenes, the Play House house and garden, and most other scenery are drawn in code. The coloring parrot (made with Recraft) and Daddy Shark pages are supplied vectors. The mascot, the everyday-object photos, the Play House children and toys, and the sibling photos are supplied artwork. Baby Boo, Daddy Ghost, Mommy Ghost, Purple Monster and their lavender house are the developer’s own approved drawings.</p>
+    <p class="set-note">The storybook animal pictures were generated for Tiny Taps with OpenAI’s image tool, in a style the developer chose; the prompts are kept with the app’s source. Coloring’s animal sketches, the sticker scenes, the Play House house and garden, and most other scenery are drawn in code. The parrot (made with Recraft), Daddy Shark and character coloring pages come from supplied pictures. The mascot, the everyday-object photos, the Play House children and toys, and the sibling photos are supplied artwork. Baby Boo, Daddy Ghost, Mommy Ghost, Purple Monster and their lavender house are the developer’s own approved drawings.</p>
   </details>`;
 
 /* ---------------- parent settings (hold to open) ---------------- */
