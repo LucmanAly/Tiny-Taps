@@ -85,7 +85,6 @@ const ASSETS = [
   'assets/animal-art/toy-teddy.webp',
   'assets/animal-art/toy-duck.webp',
   'js/data/builds.js',
-  'js/data/strings.js',
   'js/data/trace-items.js',
   'js/data/version.js',
   'js/engine/audio.js',

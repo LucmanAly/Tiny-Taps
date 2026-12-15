@@ -239,6 +239,15 @@ for (const file of files.filter(f => f.includes(`${path.sep}games${path.sep}`)))
   }
 }
 
+// The silent narration entrypoint, speech.speak(), was removed in v5.33; a
+// call copied back from older code would throw when the game reaches it.
+for (const file of files.filter(f => f.endsWith('.js'))) {
+  const source = fs.readFileSync(file, 'utf8');
+  if (/\bspeech\.speak\(/.test(source)) {
+    errors.push(`${path.relative(root, file)} calls speech.speak(), which no longer exists`);
+  }
+}
+
 for (const rel of voiceGames) {
   const source = fs.readFileSync(path.join(root, rel), 'utf8');
   const calls = [...source.matchAll(/\.speakWord\(/g)].length;

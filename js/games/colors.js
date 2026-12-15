@@ -3,7 +3,6 @@
 import { shuffle, pickN, cycler } from '../engine/rand.js';
 import { fadeSwap } from '../engine/ui.js';
 import * as stickers from '../engine/stickers.js';
-import { S } from '../data/strings.js';
 
 const COLORS = [
   { id: 'red',    name: 'red',    main: '#f04e3e', light: '#ff9c8a', dark: '#c02a1e' },
@@ -62,10 +61,6 @@ function start(ctx) {
   stage.appendChild(promptArea);
   stage.appendChild(row);
 
-  function say(first) {
-    if (target) speech.speak(S.colorsPrompt(target.name), { interrupt: false });
-  }
-
   function newRound(first) {
     const build = () => {
     if (!alive) return;
@@ -104,13 +99,12 @@ function start(ctx) {
       });
       row.appendChild(b);
     });
-    say(first);
     };
     if (first) build();
     else fadeSwap(row, build);
   }
 
-  setReprompt(() => say(false));
+  setReprompt(null);
   newRound(true);
   return () => { alive = false; };
 }

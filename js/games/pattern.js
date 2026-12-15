@@ -3,7 +3,6 @@
 
 import { shuffle } from '../engine/rand.js';
 import { makeRoundGame } from '../engine/roundgame.js';
-import { S } from '../data/strings.js';
 
 const PALETTE = [
   { id: 'red', name: 'red', c: '#f04e3e' },
@@ -52,11 +51,5 @@ export default makeRoundGame({
       correct: c.id === target.next.id,
       render(btn) { btn.innerHTML = dot(c.c, 'pattern-opt-dot'); },
     }));
-  },
-  speakPrompt(target, first, ctx) {
-    ctx.speech.speak(S.patternPrompt, { interrupt: false });
-  },
-  reprompt(target, ctx) {
-    ctx.speech.speak(S.patternPrompt);
   },
 });

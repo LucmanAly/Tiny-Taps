@@ -4,7 +4,6 @@
 import { ANIMALS, preloadSounds, displayArt } from '../data/animals.js';
 import { groupCycler } from '../engine/rand.js';
 import { fadeSwap } from '../engine/ui.js';
-import { S } from '../data/strings.js';
 
 const COVER_COLORS = [
   ['#ff8a70', '#e85c40'], ['#ffd54a', '#f0a416'], ['#7ed67e', '#4aa84a'],
@@ -80,7 +79,6 @@ function start(ctx) {
         speech.stop();
         if (a.sound) await audio.play('animal:' + a.id, { maxDuration: 2.2 });
         if (!alive) return;
-        speech.speak(S.reveal(a.name));
         if (done) {
           setTimeout(() => {
             if (!alive) return;
@@ -91,13 +89,12 @@ function start(ctx) {
       });
       grid.appendChild(tile);
     });
-    if (first) speech.speak(S.peekabooIntro, { interrupt: false });
     };
     if (first) build();
     else fadeSwap(grid, build);
   }
 
-  setReprompt(() => speech.speak(S.peekabooReprompt));
+  setReprompt(null);
   newRound(true);
 
   return () => { alive = false; };

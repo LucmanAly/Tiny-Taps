@@ -3,7 +3,6 @@ import * as speech from './engine/speech.js';
 import * as celebrate from './engine/celebrate.js';
 import * as recordings from './engine/recordings.js';
 import { games } from './games/index.js';
-import { S } from './data/strings.js';
 import { addTap } from './engine/ui.js';
 import { IntroScene, preloadMascots } from './engine/intro.js';
 import { VERSION } from './data/version.js';

@@ -500,10 +500,6 @@ export function stopWeatherBed() {
   bed = null;
 }
 
-export function weatherBed() {
-  return bed ? bed.kind : null;
-}
-
 /* ---------------- sibling-moment earcons ----------------
    Four more one-shot sounds, alongside the library above, for the "Play
    Together" moments. Two (the rattle and the claps) want a percussive,

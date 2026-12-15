@@ -3,7 +3,6 @@
 
 import { ANIMALS, preloadSounds, displayArt } from '../data/animals.js';
 import { cycler } from '../engine/rand.js';
-import { S } from '../data/strings.js';
 
 const nextAnimal = cycler(ANIMALS);
 const CLEAR_TARGET = 0.78; // fraction of mud that must be rubbed away to finish
@@ -22,7 +21,7 @@ const ICON = `
 </svg>`;
 
 function start(ctx) {
-  const { stage, audio, speech, celebrate, setReprompt, recordOutcome } = ctx;
+  const { stage, audio, celebrate, setReprompt, recordOutcome } = ctx;
   let alive = true;
   let current = null;
   let done = false;
@@ -109,7 +108,7 @@ function start(ctx) {
       if (!alive) return;
       const upcoming = nextAnimal();
       celebrate.big({ quick: false, nextAnimalId: upcoming.id });
-      setTimeout(() => newRound(false, upcoming), 1000);
+      setTimeout(() => newRound(upcoming), 1000);
     }
   }
 
@@ -138,18 +137,17 @@ function start(ctx) {
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
 
-  function newRound(first, preset) {
+  function newRound(preset) {
     if (!alive) return;
     done = false;
     current = preset || nextAnimal();
     img.src = displayArt(current);
     if (current.sound) preloadSounds(audio, [current.id]);
     resize();
-    if (first) speech.speak(S.washIntro(current.name), { interrupt: false });
   }
 
-  setReprompt(() => speech.speak(S.washReprompt));
-  newRound(true);
+  setReprompt(null);
+  newRound();
 
   return () => {
     alive = false;

@@ -216,32 +216,6 @@ export function preloadMascots(budgetMs = CONFIG.preloadBudgetMs) {
   return preloadImages(MASCOT_SOURCES, budgetMs);
 }
 
-/* ---------------- first-launch gating ----------------
-   Currently always true: the intro plays on every fresh page load. The
-   alternative policies are written out so switching later is a one-line
-   change rather than a redesign. */
-
-export function shouldShowIntro(mode = 'always') {
-  try {
-    if (mode === 'once-per-session') {
-      if (sessionStorage.getItem('tinytaps-intro-seen')) return false;
-      sessionStorage.setItem('tinytaps-intro-seen', '1');
-      return true;
-    }
-    if (mode === 'once-per-install') {
-      if (localStorage.getItem('tinytaps-intro-seen')) return false;
-      localStorage.setItem('tinytaps-intro-seen', '1');
-      return true;
-    }
-    if (mode === 'once-per-version') {
-      // Pass the app VERSION in via `mode` handling at the call site when this
-      // is enabled; kept simple here on purpose.
-      return true;
-    }
-  } catch (e) { /* storage can be unavailable in private mode */ }
-  return true;
-}
-
 /* ---------------- the scene ---------------- */
 
 export class IntroScene {

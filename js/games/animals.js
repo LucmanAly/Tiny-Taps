@@ -13,11 +13,8 @@ import { shuffle, pickN } from '../engine/rand.js';
 import { fadeSwap } from '../engine/ui.js';
 import { details as practiceDetails } from '../engine/progress.js';
 import { childKey } from '../engine/children.js';
+import * as stickers from '../engine/stickers.js';
 
-// Loaded on first use: the release check imports this module under Node,
-// where the sticker engine's browser speech module cannot load.
-let stickerEngine = null;
-const stickers = () => (stickerEngine ||= import('../engine/stickers.js'));
 
 function voiceSlug(name) {
   return name
@@ -482,10 +479,8 @@ function start(ctx) {
       audio.chime();
       celebrate.burst(e.clientX, e.clientY, { count: 26 });
       speech.praise({ quick: true });
-      stickers().then(m => {
-        const won = m.recordWin(null);
-        if (won) setTimeout(() => m.showToast(won), 700);
-      });
+      const won = stickers.recordWin(null);
+      if (won) setTimeout(() => stickers.showToast(won), 700);
       roundTimer = setTimeout(() => { if (alive && mode === 'find') newFindRound(); }, 1300);
     } else {
       if (recordOutcome) recordOutcome(false, target.name);
