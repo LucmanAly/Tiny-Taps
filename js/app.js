@@ -92,6 +92,19 @@ function reconcileGameGroups() {
   return { home, more };
 }
 
+// The Home / More Games grouping a learning stage shows: a preset's own games
+// on Home (in menu order) and the rest under More Games, or the parent's saved
+// lists for Custom. The Settings editor starts from this, so it always matches
+// the menu the child sees.
+function stageGroups(id = profileId()) {
+  if (id === 'custom') return reconcileGameGroups();
+  const featured = new Set((PROFILES[id] || PROFILES.little).games);
+  return {
+    home: games.filter(g => featured.has(g.id)).map(g => g.id),
+    more: games.filter(g => !featured.has(g.id)).map(g => g.id),
+  };
+}
+
 // Per-game accent tints so a pre-reader can navigate by color.
 const ACCENTS = {
   babyboo: '#e6daf2', peekaboo: '#f1e6ff', sounds: '#dff5f3', colors: '#ffe7e1', shapes: '#e4efff',
@@ -448,7 +461,10 @@ async function appSize() {
   } catch (e) { return null; }
 }
 
-// Drag-and-drop editor for the two "custom" game groups (Home / More Games).
+// Drag-and-drop editor for the two game groups (Home / More Games). It shows
+// the grouping the menu is using now; ticking a game on or off only hides or
+// shows it (every stage honours hidden games), while dragging a game turns
+// the arrangement into the Custom stage.
 // Built with Pointer Events rather than native HTML5 drag-and-drop, which
 // doesn't work reliably for touch on iOS Safari — matching how every other
 // gesture in this app is handled (see addTap() in engine/ui.js).
@@ -456,13 +472,15 @@ function setupGameGroups(panel) {
   const homeList = panel.querySelector('#set-home-list');
   const moreList = panel.querySelector('#set-more-list');
   const byId = new Map(games.map(g => [g.id, g]));
-  let { home, more } = reconcileGameGroups();
+  let { home, more } = stageGroups();
   let dragState = null;
 
   function persist() {
     setHomeGames(home);
     setMoreGames(more);
     localStorage.setItem(childKey(LS_PROFILE), 'custom');
+    const stage = panel.querySelector('#set-profile');
+    if (stage) stage.value = 'custom';
   }
 
   function renderRow(id, listEl) {
@@ -480,10 +498,9 @@ function setupGameGroups(panel) {
       const h = hiddenGames();
       if (e.target.checked) h.delete(id);
       else h.add(id);
-      // Never allow hiding every game.
-      if (h.size >= games.length) { h.delete(id); e.target.checked = true; }
+      // Never hide the last game left on the Home Screen.
+      if (!home.some(gameId => !h.has(gameId))) { h.delete(id); e.target.checked = true; }
       setHiddenGames(h);
-      localStorage.setItem(childKey(LS_PROFILE), 'custom');
     });
     row.querySelector('.set-drag-handle').addEventListener('pointerdown', e => startDrag(e, row, id));
   }
@@ -592,14 +609,26 @@ function setupGameGroups(panel) {
       newMore = newMore.filter(x => x !== id);
     }
 
+    // A press on the handle that moved nothing must not turn a learning
+    // stage into Custom.
+    const changed = newHome.join() !== home.join() || newMore.join() !== more.join();
     endDrag();
-    home = newHome;
-    more = newMore;
-    persist();
+    if (changed) {
+      home = newHome;
+      more = newMore;
+      persist();
+    }
     renderAll();
   }
 
   renderAll();
+  return {
+    // Show another stage's grouping after the stage select changes.
+    refresh() {
+      ({ home, more } = stageGroups());
+      renderAll();
+    },
+  };
 }
 
 // The Children rows: picture (tap to change), name, who is playing, remove.
@@ -705,7 +734,7 @@ function showSettings(focusChildId = null) {
     active even though general computer narration is off.${canRecord ? '' : ' (Not supported on this browser.)'}</p>
     <div id="rec-rows"></div>
     <h3>Games on the menu${whose}</h3>
-    <p class="set-games-hint">Drag ☰ to reorder a game, or move it between the two groups.</p>
+    <p class="set-games-hint">Untick a game to hide it. Drag ☰ to reorder a game or move it between the two groups; that makes a Custom menu.</p>
     <div class="set-group-label">On Home Screen</div>
     <div class="set-game-list" id="set-home-list"></div>
     <div class="set-group-label">More Games</div>
@@ -723,8 +752,17 @@ function showSettings(focusChildId = null) {
     localStorage.setItem(LS_VOLUME, String(v));
     audio.setVolume(v);
   });
+  let groups = null;
   panel.querySelector('#set-profile').addEventListener('change', e => {
-    localStorage.setItem(childKey(LS_PROFILE), e.target.value);
+    const next = e.target.value;
+    // Custom starts as a copy of the stage the parent was on.
+    if (next === 'custom' && !homeGames().length && !moreGames().length) {
+      const start = stageGroups();
+      setHomeGames(start.home);
+      setMoreGames(start.more);
+    }
+    localStorage.setItem(childKey(LS_PROFILE), next);
+    if (groups) groups.refresh();
   });
   panel.querySelector('#set-mix').addEventListener('change', e =>
     localStorage.setItem(LS_MIX, e.target.checked ? '1' : '0'));
@@ -828,7 +866,7 @@ function showSettings(focusChildId = null) {
     });
   });
 
-  setupGameGroups(panel);
+  groups = setupGameGroups(panel);
   if (focusChildId) {
     const input = panel.querySelector(`.kid-row[data-id="${focusChildId}"] .kid-name`);
     if (input) input.focus();
