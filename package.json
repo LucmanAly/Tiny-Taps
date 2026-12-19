@@ -7,6 +7,7 @@
   "scripts": {
     "check": "node scripts/check.mjs && node scripts/check-babyboo.mjs",
     "generate:animal-audio": "node scripts/generate-animal-audio.mjs",
+    "generate:boocrew-audio": "python3 scripts/generate-boocrew-audio.py",
     "generate:number-audio": "node scripts/generate-number-audio.mjs",
     "test:babyboo:browser": "node scripts/test-babyboo-browser.mjs"
   }
