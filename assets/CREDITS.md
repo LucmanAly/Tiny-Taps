@@ -56,11 +56,12 @@ Selected one-word cues use device speech; Number Book and My First Words
 use bundled Piper recordings. Runtime artwork combines the new storybook
 animal library, original SVG scenery, and supplied character illustrations.
 
-The Play House scenery (house, garden, furniture, pram, tree, sky) is
-original SVG drawn in `js/games/playhouse/art.js`. The poses, remaining toys, toy box
-and bushes in `assets/playhouse/` were sliced from the developer-supplied
-sheets in `assets/` (`playhouse_*_sheet.png`) by
-`scripts/slice-playhouse-art.py`; the sheets are kept for provenance.
+Play House uses original illustrated backgrounds, a rug, sibling poses and
+toy atlases generated with OpenAI image generation for this project and
+prepared as WebP game assets in `assets/cottage/`. The shared animal cutouts
+and licensed recordings retain their credits here. The earlier Play House
+sheets and the cutouts in `assets/playhouse/` are archival artwork supplied
+by the developer.
 
 # Storybook Animal Artwork (v5.25)
 

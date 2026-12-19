@@ -1109,13 +1109,28 @@
 }
 
 /* ---------- play house ---------- */
-.playhouse-canvas {
-  position: absolute;
-  inset: 0;
+.game-stage:has(.cottage) {
+  background: repeating-linear-gradient(90deg, #639f97 0 23px, #73b0a1 23px 46px);
+}
+.cottage {
+  position: relative;
   width: 100%;
+  max-width: 180vh;
+  max-width: 180dvh;
   height: 100%;
-  display: block;
+  overflow: hidden;
+  background: #ffe5b6;
+  box-shadow: 0 0 0 5px #fff0bf, 0 0 30px #52281477;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   touch-action: none;
+}
+.cottage canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:pointer; }
+.cottage button { position:absolute; pointer-events:none; border:0; background:none; border-radius:40%; }
+.cottage button:focus-visible { outline:4px solid white; box-shadow:0 0 0 7px #27596d; }
+.game-screen:has(.cottage) :is(.home-btn,.mute-btn) {
+  background:#fff8de;
+  border:2px solid #ffedb6;
+  box-shadow:0 3px 0 #bd7647,0 6px 12px #48210930;
 }
 
 /* ---------- animals ---------- */

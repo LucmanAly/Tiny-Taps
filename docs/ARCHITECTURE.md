@@ -15,7 +15,7 @@ alpha. My First Words keeps its existing card IDs, bundled recordings, filters
 and practice history, with animal cards resolved to this library and everyday
 object photographs retained. Paint Pots colors the new frog and pig with an SVG
 filter that retains their shading. Play House uses matching perched/flight bird
-art, preserves its movement and feeding logic, and tints garden birds at draw time.
+art when the birdhouse is tapped.
 
 Coloring retains its original twelve inline animal sketches in
 `js/games/coloring.js`, plus the supplied parrot and Daddy Shark SVG pages in
@@ -65,13 +65,9 @@ There are exactly four gameplay modules:
    stroke. The utterance is only the completed letter, number word, shape, or animal.
    In the My Name set each letter says itself and the last letter says the
    whole name (one name value).
-4. `js/games/playhouse.js` routes every Play House cue through one `W.say(word)`
-   helper wrapping a single `speakWord(word)` call. Each cue is one name: a
-   weather word, an outfit, a toy, an animal (including a fed bush animal, a
-   "Bee" or a "Butterfly"), a photo's name, a crop from the
-   vegetable patch (its toy's word), or "Water" from the watering can. Repeated words
-   are suppressed for 1.6 s. The modules in `js/games/playhouse/` call `W.say`
-   and never `speakWord`.
+4. `js/games/playhouse.js` sends a single name for a toy, family member, food,
+   animal or weather change through `say(word)`. The same name is suppressed
+   for 1.6 seconds. Only the entry point calls `speech.speakWord`.
 
 `js/games/animals.js` and `js/games/numberbook.js` do not use browser speech.
 My First Words loads Piper MP3s from `assets/audio/animals/` (its Find it mode plays the same
@@ -108,8 +104,7 @@ per-game mute state. Things That Go adds one effect per vehicle (`siren`,
 existing `honk` and `toot`); Things That Go, Paint Pots and Silly Faces use
 effects only. The Play House vegetable patch adds `trickle` (pouring water),
 `sprout` (a plant growing a stage) and `pluck` (pulling up a harvest); its
-garden and house add `chirp` (a bird's tweet) and `click` (the lamp's pull
-cord). Authentic animal sounds and the bundled My First Words
+garden adds `chirp` for the birdhouse. Authentic animal sounds and the bundled My First Words
 Piper MP3s are data/media sounds, not browser narration. `js/data/animals.js`
 records which animals have authentic sound files.
 
@@ -381,204 +376,37 @@ value is the whole name.
 
 ### Play House
 
-`js/games/playhouse.js` builds the world and owns the voice helper; the world
-lives in `js/games/playhouse/`:
+`js/games/playhouse.js` mounts the cottage in the regular game stage. Home,
+mute, profiles, parent praise and quiet motion come from the shared shell.
+The game starts in the playroom, already at night during wind-down. Its
+picture dock opens four rooms and a family album. There is no round timer.
 
-- `layout.js` — world geometry in world units (wu). The design band is 800 wu
-  tall with y = 800 at the screen bottom; taller screens reveal sky and roof.
-  The strip is 4720 wu wide: house interior 44–1600, doorway at 1630, garden
-  1660–4720, with the vegetable patch (`PLACES.seeds`, `veg`, `can`, `basket`)
-  past the apple tree from about 3420, and the baby's cot (`PLACES.cot`) against the
-  back wall under the photo frames. Feet, toys and pram rest in a floor band (y 650–786); furniture
-  sits behind it, so moving things are always drawn in front of furniture.
-  `depthAt(y)` scales things further back.
-- `world.js` — canvas, camera and frame loop. Landscape fits a 1600 wu view,
-  portrait a 620 wu view; the child pans by swiping empty space, by carrying
-  something to a screen edge, or with the round edge arrows. Drawing order:
-  sky (gradient, stars, sun, moon, weather cloud), then the world (parallax
-  hills, outside-fence path and visitors (`outside` layer), garden backdrop
-  including the fence, ground decals, house backdrop, house decals, things
-  sorted by base y, then held things), weather particles, effects, world-space
-  UI (thought bubbles, polaroids) and screen-space UI (arrows, photo zoom,
-  camera flash). After dusk the world is drawn on a second canvas, tinted with
-  `source-atop` and lit with additive glows, so the sky behind is not darkened.
-  Touches go to screen UI, soap bubbles, then the front-most thing. A press on
-  a draggable gives instant feedback and becomes a tap on release or a drag
-  after 10 px; a press elsewhere taps at once and becomes a pan after 14 px;
-  empty space emits `tapEmpty`. The frame callback is scheduled before work
-  and wrapped in try/catch so one error can never freeze the screen.
-- `art.js` — the scenery as SVG strings (house, garden, hills, furniture,
-  pram, tree, clouds, sun, moon, props) wrapped in a displacement "wobble" and
-  a grain pass, rasterized once per pixel density (backdrops capped at 1.5×).
-- `assets.js` — outfit pose tables (stand, walk, jump, sleep, magic, push,
-  carry, kneel), baby poses, toys, scene art, moments, bush animals.
-  `boundsOf` measures visible pixels so poses are drawn by figure height.
-- `kids.js` — the brother (walk, hop, held/dangle, fall, sleep in bed,
-  trampoline bounce with tap boosts, kneel, push, outfit changes and weather
-  outfit wishes) and the baby (sit/look idle, crawl, wishes every 11–17 s
-  preferring things in her room, toy reactions, peekaboo under the blanket,
-  sleep, brother visits). She is carried around her middle, floats down
-  softly when let go and stays put for 25 s before crawling off. Tapping the
-  brother while he is within 330 wu of his awake sister plays a lullaby: he
-  kneels beside her (or rocks her pram) and she yawns and falls asleep;
-  tapping her wakes her, so it repeats on demand. Waking or lifting her
-  always returns the blanket toy to the floor. In her cot (state `'cot'`,
-  `baby.cot`, with the pram's `nap` flag meaning asleep) the cot draws her;
-  touching her wakes her, lifting her takes her out, the brother's lullaby
-  works there too (he kneels beside it), and she climbs out by herself after
-  about 10 s awake. At bedtime (`boySleep`), when sleepy, or late at night in
-  the house she crawls to the cot instead of sleeping on the floor (`toCot`).
-  `W.kids.hum` is the shared music-box tune. Fulfilled wishes call
-  `celebrate`, which plays parent praise only (`speech.praise`), the wisher's
-  recorded delight (see `voices.js`) and records an outcome. The brother's
-  weather outfit wish lasts 20 s, and tapping his thought bubble puts those
-  clothes on where he stands (the wardrobe may be a whole garden away). When
-  she drinks, the bottle's teat is at her lips and the bottle tips up and
-  away from her face (`drawBottle`). The brother can carry a toy in his arms (`carry`/`putDown`,
-  drawn in his carry and kneel poses); sent to do something else, picked up,
-  or left standing for 2.5 s, he puts it down.  The baby eats food (apple, carrot, tomato, strawberry: it shrinks at her
-  mouth and is gone), waves a flower in her raised hand, and claps at the
-  pumpkin; dropping edible produce onto the brother (`boyEat`) lets him munch
-  it too with chomps, his laugh, parent praise, and a `feed:boy` outcome. The
-  baby can wish for any produce that exists as a toy or is ripe in the patch
-  (`W.patch.ripe`), and tapping her bubble then points at it.
-- `props.js` — toys with simple gravity, bounce, roll and throw physics;
-  dropped toys are offered to `W.dropTargets` (baby/brother, toy box,
-  trampoline, pram, harvest basket, a showing bush animal) in order before
-  falling to the floor. When the rubber duck (`duck`) lands in a filled
-  puddle (`W.sky.puddleAt`), it floats, bobs and drifts on the water with a
-  ripple ring, and splashes + quacks in place when tapped. Produce toys carry a
-  `produce` type (food, flower, big). `drawArt` paints a hidden toy in
-  someone's hands; `W.removeToy` takes an eaten or basketed toy out of the
-  world.
-- `home.js` / `garden.js` — a pull-cord lamp (on, a golden shade, a cone of
-  light and a wall halo by day; it lights the room at night), bed, the baby's
-  cot (`W.cot`: glows while she is carried over it and seats her on release;
-  tapping it spins the mobile and plays the tune, or calls her over from
-  anywhere in the house), wardrobe with in-world outfit cards, curtains with
-  window visitors, toy box spill/tidy (toys only: produce is left out), door;
-  bushes with peekaboo animals (authentic recordings) who are fed from the
-  garden: produce carried within about 260 wu of a bush brings out an animal
-  that eats it (`EATS`, favourite first) and shows a "let go here" ring;
-  dropped on them it is munched away (chomps, its recording and name, parent
-  praise for a favourite, a `feed:<animal>` outcome), while the cat and frog
-  sniff it and hand it back. After dark, when none of the night animals (owl,
-  frog, cat) eats what is carried, a hungry daytime animal pops up instead. The apple tree holds eight apples dropped one per
-  tap; a picked one regrows after 20 s in view, or quickly once the tree has
-  been off screen for 2 s, and more than six loose apples are tidied into the
-  basket (`W.patch.stash`). Night owl, trampoline, pram rides. Birds come in
-  little colourful groups on clear days (`spawnFlock`, more at a rainbow);
-  some land on the fence rail (`decal` layer), the seed-stand roof or the
-  basket handle (sorted just in front of them), hop and peck, and leave after
-  a while, at night or rain, or when tapped (`audio.chirp`). The pram glows with a ground ring while the
-  baby is carried over it (`takes`) and seats her on release; tapping the
-  empty pram has her crawl in (within 600 wu), as does wheeling it up to
-  her. In the pram, `seatHit` (her, the hood and basket top) lifts her out,
-  while the handle and wheels drag the pram from where it was grabbed.
-- `petbird.js` — pet budgie at `PLACES.birdcage` beside the trampoline. Tapping
-  the cage opens the door and sends it on a short flight to the ground;
-  tapping again recalls it and closes the door only after it lands inside.
-  The seed bowl calls the awake, free baby from anywhere: she crawls over,
-  holds seeds out (`feedbird` state, reach pose), the bird lands at her hand
-  and pecks, then she claps and it flutters to the ground. A finished feeding
-  records `feed:petbird` through the shared outcome channel and plays parent
-  praise. Tapping the free bird makes a short flight and the nearby baby
-  claps. Lifting her or starting another activity cancels feeding; callbacks
-  belong to their own crawl and cannot cancel a later one. All timing uses
-  world updates. The bird stays near its cage, shelters at night or in bad
-  weather, and has lower, slower flights with Calm/reduced motion.
-- `visitors.js` — exterior cobblestone country lane, hillside trail to the
-  windmill, and an interactive arched Halloween festival banner (`W.halloween`)
-  outside the house. When tapped on, glowing jack-o'-lantern pumpkins, fence
-  bunting, and porch cobwebs appear, and twelve storybook creatures (ghosts,
-  zombies, skeletons, and vampires) move around the outside of the house.
-  Touching any creature startles it and sends it running away from the house
-  up the hillside trail towards the windmill side (`fleeToWindmill`),
-  returning after a short pause while the banner stays on. Ambient roaming
-  pauses with Calm/reduced motion.
-- `sky.js` — day/night (`W.dayT`), sun/moon tap or drag, weather cloud
-  (rain → snow cover and snowman → rainbow), rain weather bed, fireflies,
-  tappable porch lantern (`sky.porchOn`), and the turning/tappable windmill on
-  the far hills (`W.windmillAngle`, `W.sprites.windmillSails`). Tapping a
-  firefly at night makes it twinkle brightly, chime and dart playfully (paused
-  under `quietMotion()`). The sun and moon are screen-anchored (`anchor(f)`, sun 0.72 and
-  moon 0.3 of the view, never left of x 1900 so they are never behind the
-  house), glide to another spot when the apple tree's canopy would hide them
-  (`placeBodies`), and ride higher on tall screens (`sunTop`). In rain or snow
-  the sun slips behind a little cloud of its own, its eyes peeking over the
-  top (`sky.veil`, `drawVeil`). Rain falls over
-  the whole visible garden (about 170 drops per 1600 wu, none indoors), fills
-  every puddle, greys the sky (`sky.gloom`, mixed in by `skyStops` in
-  world.js) and shows through the bedroom window (`windowWeather`, as does
-  snow). The rainbow is centred on the view (`sky.rainbowX`), emits
-  `rainbow`, and fades with the daylight if the sun is sent down. A tap on
-  snowy lawn starts the snowman there; tapped at the vegetable patch, he is
-  built at the edge of the lawn (x 3240) and the view eases over to show him. The cloud can be dragged over the whole garden; once the view has
-  rested for 2 s with the cloud off screen, behind the tree or in front of the
-  sun or moon, it floats (`cloud.glideTo`, at most 900 wu/s) to the best clear
-  spot in view (`followView`).
-- `patch.js` — the vegetable patch. A seed stand holds six packets (carrot,
-  tomato, strawberry, sunflower, tulip, pumpkin); a raised bed has four plots.
-  A packet dragged onto a plot plants it; a tapped packet is chosen (it lifts,
-  says its name, and empty plots glow for 6 s) and a tapped empty plot then
-  gets it; a packet tapped twice tosses its seeds into the next empty plot; an
-  empty plot tapped with nothing chosen plants the next crop from a shuffled
-  bag. The brother, if free, comes over from anywhere to kneel and help plant.
-  Each plot has `water` (0–1) and growth `g` from 1 (seed) to 5 (ripe):
-  stage 2 sprout, 3 leafy, 4 buds or green fruit, 5 ripe. Plants grow only in
-  daylight with water and no snow (4.5 sunny s per stage, slower in rain),
-  drinking a full plot in 10 s; at sunrise each watered plant grows one stage.
-  Rain waters every plot. The watering can pours while
-  carried over a plot (tipping toward it) and, tapped, flies to the
-  thirstiest plant and pours. Dry plants droop under a big bouncing water
-  drop; tapping one points a sparkle trail at the can. Plants are drawn on canvas; produce, packets' pictures, the
-  can, bed, stand and basket are painted sprites in `art.js`. Tapping a ripe
-  plant tugs it; if the brother is free in the garden within 1300 wu he walks
-  over, kneels and pulls it, otherwise it pops after 0.4 s and he comes over
-  from wherever he is (`fetch`) to pick it up. The produce
-  becomes a toy that arcs onto the path (stars, `pluck`, its name, fanfare,
-  parent praise, `garden:<crop>` outcome, confetti the first time a crop is
-  ever grown); the baby claps if she is within 750 wu. A brother who pulled it
-  picks it up and carries it to his sister if she is free in the garden, who
-  then eats it, waves it or claps; otherwise he puts it in the basket and
-  steps back beside the seed stand, clear of the can and basket. The
-  basket is a drop target for produce (apples too) and keeps a heap of the
-  last 14; dragging from it takes the top one out again. More than six loose
-  crops are tidied into the basket. Plots, the heap and the crops ever grown
-  persist per child in `tinytaps-playhouse-garden` (saved on change, every
-  6 s while growing, and on leaving); on return, watered plants have grown at
-  half pace for the time away until their water ran out. A first visit starts
-  with a nearly ripe strawberry and a carrot seedling. Once the view has
-  rested on the patch for 3 s, an idle brother far away walks over to the
-  seed stand (`tagAlong`, once per visit to the patch). Bees and butterflies
-  (`BEE` / `BUTTERFLY` art, at most two) visit open flowers on sunny days: a
-  ripe sunflower or tulip, or the strawberry's stage-4 blossoms (`bloomsOf`);
-  they settle 4–8 s, move on or leave, and leave at once if the flower is
-  picked or it turns to night, rain or snow. Tapped, a bee leaves with its
-  recording and `Bee`, a butterfly with two shimmers and `Butterfly`.
-- `moments.js` — the ten sibling photos. `snap(id)` is rationed to one per
-  7 s; the polaroid flies to its fixed frame. Collected ids persist in
-  `localStorage` (`tinytaps-playhouse-photos`); the last outfit persists in
-  `tinytaps-playhouse-outfit`.
-- `voices.js` — the children's recorded voices (`W.voice.baby(kind)`,
-  `W.voice.boy('laugh')`, `W.voice.rattle()`; files in
-  `assets/audio/playhouse/`, listed by `VOICE_FILES`). The baby laughs when
-  tapped or lifted and after a toy's own sound, babbles when she wishes for
-  something or points at it, coos when set down, woken or settled, gulps her
-  bottle, yawns as she falls asleep, sneezes now and then at a flower or the
-  first snow, and squeals with delight at a granted wish, peekaboo or the end
-  of a pram ride; the brother laughs when lifted, hopping, waving, splashing,
-  at the top of a big bounce, with his sister, and when he gets his clothes.
-  Each kind has several takes (never the same twice running, pitch varied by
-  ±4%), one sound at a time per child: a bigger moment cuts in over a smaller
-  one, a smaller one is skipped rather than chopping the last off (the rattle
-  always answers). Until a clip loads the old synthesized sound plays.
+- `playhouse/model.js` owns the session. `play` applies an action once and
+  describes its visual response, sound and optional discovery. Switching
+  rooms preserves recipes, bath progress and plants for this visit. Bedtime
+  ends when leaving the playroom. Tapping the cot or mobile toggles sleep.
+- `house.js` owns pointer capture, the keyboard buttons, the animation clock
+  and cleanup. A tap on an object performs its action even without a drag.
+  A tap on open floor moves the nearer sibling. Drag either child onto the
+  other for a hug or use the heart. A picture above the baby offers a
+  tappable suggestion after a pause. Help never speaks instructions.
+- `scenery.js` computes the safe-area layout, draws the cached room, and
+  anchors furniture interactions. `paint.js` renders action frames and
+  returns the same hit targets used by pointer and accessible controls.
+  `art.js` maps source rectangles to the WebP atlases in `assets/cottage/`
+  and uses the shared animal library for living animals.
+- `voices.js` indexes wordless clips. The children share one playback
+  channel and the rattle has its own. Motion preferences suppress ambient
+  animation and show a representative pose for each action.
+- The album stores discovery IDs under `childKey('tinytaps-cottage-album')`.
+  Matching old photo IDs carry forward on first use. Legacy photos, outfits
+  and garden data remain untouched. No camera or network storage is involved.
+  The first collection of a memory records a successful outcome. Opening
+  an album picture takes the child straight into that activity.
 
-After seven seconds without a touch, an on-screen interactive thing wiggles
-with a sparkle every few seconds as a hint (a smaller wiggle and no sparkle
-under `calm.quietMotion()`, which also suppresses the photo camera flash in
-`fx.flash()`). During bedtime wind-down Play House starts at night. Play
-House never sets a reprompt.
+The old scrolling world and its wardrobe, pram, trampoline and Halloween
+visitors are retired. Legacy art remains in the repository for provenance
+and is excluded from the service worker's new precache where unused.
 
 ### Baby Boo
 
@@ -729,7 +557,7 @@ because audio blobs are unsuitable for localStorage.
 before profiles existed keeps its data as child one (and the old Trace It name
 becomes child one's name). Per-child keys: progress, stickers and wins,
 Coloring gallery/drafts/last page/category, sticker scenes and view, Music
-tunes and instrument, Silly Faces, Play House photos, outfit and garden, learning
+tunes and instrument, Silly Faces, Play House album, learning
 stage, hidden games and the custom menu groups, and each game's mode choice
 (My First Words, Puzzle Fit, Trace It category and width, Things That Go,
 Paint Pots, Number Book mode, Counting max). Shared keys: volume, voice and
@@ -786,7 +614,9 @@ Run `npm run check` after every change (it normalizes Windows path separators
 and CRLF line endings, so it runs the same on every OS). It verifies relative JS imports, service
 worker assets, animal media references, manifest icons, the four-game
 computer-speech boundary, the exact My First Words category partition, and that
-every Play House voice clip exists and is precached. Also
+every Play House voice clip exists and is precached. The cottage checks also
+cover recipe permutations, the bath sequence, harvests, bird flight, artwork,
+target placement, motion settings and room changes. Also
 run JavaScript syntax checks and `git diff --check`. `npm run check` also runs
 Baby Boo item ownership, replay, save recovery, layer-anchor and offline-asset
 checks. Optional `node scripts/test-babyboo-browser.mjs` uses Playwright and a

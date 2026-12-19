@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.33';
+const VERSION = 'tiny-taps-v5.34';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -378,11 +378,12 @@ const ASSETS = [
   'assets/babyboo/monster-left-foot.png',
   'assets/babyboo/monster-right-arm.png',
   'assets/babyboo/monster-right-foot.png',
-  'js/games/playhouse/layout.js', 'js/games/playhouse/world.js', 'js/games/playhouse/art.js', 'js/games/playhouse/assets.js',
-  'js/games/playhouse/fx.js', 'js/games/playhouse/sky.js', 'js/games/playhouse/props.js', 'js/games/playhouse/kids.js',
-  'js/games/playhouse/home.js', 'js/games/playhouse/garden.js', 'js/games/playhouse/patch.js', 'js/games/playhouse/moments.js',
+  'js/games/playhouse/art.js',
+  'js/games/playhouse/house.js',
+  'js/games/playhouse/model.js',
+  'js/games/playhouse/paint.js',
+  'js/games/playhouse/scenery.js',
   'js/games/playhouse/voices.js',
-  'js/games/playhouse/petbird.js', 'js/games/playhouse/visitors.js',
   'js/games/animals.js',
   'js/games/vehicles.js',
   'js/games/paintpots.js',
@@ -456,29 +457,17 @@ const ASSETS = [
   // slow or failed mascot download can still never block the PWA installing.
   'assets/mascot_walking.PNG', 'assets/mascot_waving.PNG',
   'assets/mascot_magic.PNG', 'assets/mascot_idle.PNG',
-  // Play House outfits. Winter reuses the four above and adds these two.
-  'assets/mascot_winter_jump.PNG', 'assets/mascot_winter_sleep.PNG',
-  'assets/mascot_rain_stand.PNG', 'assets/mascot_rain_walk.PNG',
-  'assets/mascot_rain_jump.PNG', 'assets/mascot_rain_sleep.PNG',
-  'assets/mascot_summer_stand.PNG', 'assets/mascot_summer_walk.PNG',
-  'assets/mascot_summer_jump.PNG', 'assets/mascot_summer_sleep.PNG',
-  // Flat-lay garment cards for the wardrobe picker.
-  'assets/mascot_outfit_winter.PNG', 'assets/mascot_outfit_rain.PNG',
-  'assets/mascot_outfit_summer.PNG',
-  // The baby's four poses, sliced from one sprite sheet.
-  'assets/baby_sit.PNG', 'assets/baby_happy.PNG',
-  'assets/baby_crawl.PNG', 'assets/baby_sleep.PNG',
-  // Play House poses, toys, toy box and bushes, sliced from the uploaded
-  // sheets by scripts/slice-playhouse-art.py.
-  'assets/playhouse/baby-hug.png', 'assets/playhouse/baby-look.png', 'assets/playhouse/baby-reach.png',
-  'assets/playhouse/baby-sleepy.png', 'assets/playhouse/boy-rain-carry.png', 'assets/playhouse/boy-rain-kneel.png',
-  'assets/playhouse/boy-rain-push-a.png', 'assets/playhouse/boy-rain-push-b.png', 'assets/playhouse/boy-summer-carry.png',
-  'assets/playhouse/boy-summer-kneel.png', 'assets/playhouse/boy-summer-push-a.png', 'assets/playhouse/boy-summer-push-b.png',
-  'assets/playhouse/boy-winter-carry.png', 'assets/playhouse/boy-winter-kneel.png', 'assets/playhouse/boy-winter-push-a.png',
-  'assets/playhouse/boy-winter-push-b.png', 'assets/playhouse/bush-big.png', 'assets/playhouse/bush-medium.png',
-  'assets/playhouse/bush-small.png', 'assets/playhouse/toy-ball.png', 'assets/playhouse/toy-blanket.png',
-   'assets/playhouse/toy-rattle.png',
-  'assets/playhouse/toybox-closed.png', 'assets/playhouse/toybox-empty.png', 'assets/playhouse/toybox-open.png',
+  'assets/mascot_winter_sleep.PNG',
+  'assets/cottage/actions.webp',
+  'assets/cottage/bath.webp',
+  'assets/cottage/extras.webp',
+  'assets/cottage/kids.webp',
+  'assets/cottage/kitchen.webp',
+  'assets/cottage/nest.webp',
+  'assets/cottage/night.webp',
+  'assets/cottage/rug.webp',
+  'assets/cottage/toys.webp',
+  'assets/cottage/yard.webp',
   // Play House children's voices (giggles, coos, babble, yawns, sneezes) and
   // the rattle, cut from Commons recordings by scripts/cut-playhouse-voices.py.
   'assets/audio/playhouse/baby-babble-1.mp3', 'assets/audio/playhouse/baby-babble-10.mp3', 'assets/audio/playhouse/baby-babble-2.mp3',
@@ -494,11 +483,6 @@ const ASSETS = [
   'assets/audio/playhouse/baby-yawn-1.mp3', 'assets/audio/playhouse/boy-laugh-1.mp3', 'assets/audio/playhouse/boy-laugh-2.mp3',
   'assets/audio/playhouse/boy-laugh-3.mp3', 'assets/audio/playhouse/boy-laugh-4.mp3', 'assets/audio/playhouse/boy-laugh-5.mp3',
   'assets/audio/playhouse/rattle-1.mp3', 'assets/audio/playhouse/rattle-2.mp3',
-  // "Play Together" sibling moments.
-  'assets/moment_teddy.PNG', 'assets/moment_crawl.PNG', 'assets/moment_hug.PNG',
-  'assets/moment_rattle.PNG', 'assets/moment_peekaboo.PNG', 'assets/moment_clap.PNG',
-  'assets/moment_duck.PNG', 'assets/moment_bubbles.PNG', 'assets/moment_ride.PNG',
-  'assets/moment_lift.PNG',
   // Animals: one photo per animal, sliced from four uploaded grid sheets
   // (the originals are archived, unsliced, in assets/new-assets/).
 

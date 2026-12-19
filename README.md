@@ -27,7 +27,7 @@ nothing to buy, works offline once loaded:
 17. **Sort It** — drag each animal to its home, the farm or the water
 18. **Wash the Animal** — rub the mud off with a finger until it shines
 19. **Trace It** — choose Alphabet, Shapes, Numbers, or Animals and follow each dotted stroke
-20. **Play House** — a storybook dollhouse and garden to swipe between. Everything answers a touch and almost everything can be picked up and carried: toys, the pram, the big brother, even his baby sister. She asks for things with a picture in a thought bubble (her teddy, her bottle, her brother…); helping her, giving her a ride or playing peekaboo snaps one of ten "Play Together" photos that fill the frames on the wall. Put him to bed to bring the night, drag the sun down or tap the moon for morning, tap the cloud for rain (puddles to jump in), snow (build a snowman) and a rainbow, dress him for the weather, find animals hiding in the bushes (and feed them from the garden), bounce higher with every tap on the trampoline, lay the baby in her cot for a lullaby, and grow carrots, tomatoes, strawberries, pumpkins and flowers in the vegetable patch, then pick them with the brother for his sister
+20. **Play House** — tap a picture to visit the playroom, kitchen, bath or garden. Give the baby Teddy, tap the heart for a hug, bake muffins, wash the duck, or water a seedling for Bunny. The little album saves eight discoveries on this device. Tap any picture to revisit its activity.
 21. **Baby Boo** — explore the lavender house, jungle path and moonlit pond with Boo and Purple Monster; carry objects, glow, share candies, send a candy or flower on a leaf boat, and return to Mommy and Daddy. Tap or drag, with per-child saved adventures and optional sound.
 22. **My First Words** — a flashcard deck with storybook animal illustrations, everyday object photos, and Animals, Shark Family, and Objects filters; tap the pictured object to hear its name in one consistent bundled voice, or swipe anywhere on the game screen to move through the selected deck
 23. **Things That Go** — open garage doors to send vehicles on their way, or listen to a vehicle sound and find its picture
@@ -41,7 +41,7 @@ game shows a single animal, it says hello with its real voice.
 Gameplay is intentionally quiet. Counting and Number Book speak only a tapped
 number, Big or Small speaks only the target size at round start, Trace It
 speaks only the completed letter, shape, number, or animal name, and Play House
-says only a single name (an animal, a toy, an outfit, the weather).
+says only a single name (an animal, a toy, a food, the weather).
 Recorded parent praise and encouragement remain active. The Home button
 responds immediately to one normal tap.
 
@@ -101,6 +101,8 @@ the Creative Commons licenses listed in [assets/CREDITS.md](assets/CREDITS.md),
 and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
+
+- **v5.34** — a new Play House with four rooms, tap or drag controls, original storybook artwork, bedtime lighting and a local family album. The previous garden, wardrobe and photo data stay on the device.
 
 - **v5.29** — Baby Boo phase one: a connected three-place jungle adventure using the approved family and Purple Monster drawings. Includes touch movement, carrying and dropping props, Boo’s warm glow, candy sharing, a repeatable leaf-boat gift, a family homecoming, per-child saves, quiet-motion support and offline art.
 
