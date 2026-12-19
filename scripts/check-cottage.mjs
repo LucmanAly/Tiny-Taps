@@ -10,6 +10,10 @@ const sw=fs.readFileSync('sw.js','utf8');
 for(const url of [...Object.values(sources), ...fs.readdirSync('js/games/playhouse').map(f=>'js/games/playhouse/'+f)]) {
   assert.ok(fs.existsSync(url) && sw.includes("'"+url+"'"),'Missing offline cottage file '+url);
 }
+// Never pass a negative radius to Canvas during transient shell resizes.
+for (const [w,h,safe] of [[0,0],[1,1],[1200,36],[375,48,{bottom:34}],[3,4096],[375,120,{top:60,bottom:30}]]) {
+  assert.equal(layout(w,h,safe),null);
+}
 const s=newHouse(true,['teddy']);
 assert.ok(s.night && s.saved.has('teddy'));
 assert.equal(play(s,'baby','nap').memory,'sleep');
@@ -55,6 +59,8 @@ let frames=0;
 const ops=new Proxy({},{
   get:(_,op)=>(...args)=>{
     assert.ok(args.every(x=>x!==undefined && (typeof x!=='number' || Number.isFinite(x))),String(op));
+    if(op==='createRadialGradient') assert.ok(args[2]>=0 && args[5]>=0);
+    if(op==='ellipse') assert.ok(args[2]>=0 && args[3]>=0);
     if(op==='createRadialGradient'||op==='createLinearGradient')return gradient;
   },
 });

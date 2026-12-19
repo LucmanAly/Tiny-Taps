@@ -33,7 +33,10 @@ export function runHouse(stage, s, loadArt, quiet, services) {
     const style=getComputedStyle(scene);
     const safe=Object.fromEntries(['Top','Left','Right','Bottom'].map(side =>
       [side.toLowerCase(),parseFloat(style['padding'+side])||0]));
-    L=layout(w,h,safe);
+    const next=layout(w,h,safe);
+    // Keep the previous frame until ResizeObserver supplies a drawable size.
+    if(!next) { endGesture(); return; }
+    L=next;
     dpr=ratio;
     for(const c of [layer,canvas]) {
       c.width=Math.round(w*dpr);
@@ -188,7 +191,7 @@ export function runHouse(stage, s, loadArt, quiet, services) {
   }
   function point(e) {
     const rect=canvas.getBoundingClientRect();
-    return [e.clientX-rect.left,e.clientY-rect.top];
+    return [(e.clientX-rect.left)*L.w/rect.width,(e.clientY-rect.top)*L.h/rect.height];
   }
   function endGesture(){pointer=null;view.drag=null;}
   canvas.addEventListener('pointerdown',e=>{

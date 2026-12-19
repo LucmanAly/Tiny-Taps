@@ -9,6 +9,9 @@ export function layout(w, h, safe = {}) {
   const unit = Math.min(w, bottom);
   const margin = Math.max(safe.left || 0, safe.right || 0);
   const safeTop = safe.top || 0;
+  // A shell can briefly collapse during navigation, rotation or an iframe
+  // resize. There must be space for the dock and a positive drawing area.
+  if (w <= 2*margin || bottom <= safeTop) return null;
   const compact = w / bottom < .88;
   const tab = clamp(Math.min((w-2*margin)/6.35, bottom*.127), 44, 98);
   const bar = bottom - tab*.69 - 6;
@@ -17,6 +20,7 @@ export function layout(w, h, safe = {}) {
   const feet = row - item*.8;
   const floor = Math.min(feet - unit*.10, bottom*(compact ? .455 : .58));
   const top = compact ? Math.max(0, floor - w*.649, (safe.top || 0)+20) : -Math.max(0, (w/bottom-1.52)*bottom*.099);
+  if (floor <= Math.max(top,0) || w < tab*5 || bar-tab <= safeTop) return null;
   const scene = (floor-top)/.71;
   const boy = Math.min(w*.516, bottom*.392, (feet-top)*.71);
   const xs = compact ? [.134,.378,.622,.866] : [.133,.305,.695,.867];
