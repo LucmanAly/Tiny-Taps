@@ -35,15 +35,15 @@ const LS_MORE_GAMES = 'tinytaps-more-games';
 const PROFILES = {
   little: {
     label: 'Little Explorer', age: '18–30 months',
-    games: ['babyboo', 'playhouse', 'peekaboo', 'animals', 'vehicles', 'faces', 'bubbles', 'music', 'wash', 'coloring', 'counting', 'stickers'],
+    games: ['boocrew', 'babyboo', 'playhouse', 'peekaboo', 'animals', 'vehicles', 'faces', 'bubbles', 'music', 'wash', 'coloring', 'counting', 'stickers'],
   },
   early: {
     label: 'Early Learner', age: '2½–3½ years',
-    games: ['babyboo', 'playhouse', 'sounds', 'animals', 'vehicles', 'faces', 'paintpots', 'colors', 'shapes', 'feedme', 'puzzle', 'bigsmall', 'memory', 'stickers'],
+    games: ['boocrew', 'babyboo', 'playhouse', 'sounds', 'animals', 'vehicles', 'faces', 'paintpots', 'colors', 'shapes', 'feedme', 'puzzle', 'bigsmall', 'memory', 'stickers'],
   },
   growing: {
     label: 'Growing Thinker', age: '3½–4½ years',
-    games: ['babyboo', 'pattern', 'shadow', 'sort', 'trace', 'paintpots', 'counting', 'numberbook', 'memory', 'stickers'],
+    games: ['boocrew', 'babyboo', 'pattern', 'shadow', 'sort', 'trace', 'paintpots', 'counting', 'numberbook', 'memory', 'stickers'],
   },
   custom: { label: 'Custom', age: 'your choices', games: [] },
 };

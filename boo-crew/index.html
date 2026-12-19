@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#241465">
+<title>Boo Crew! • Knock Knock!</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="nunito.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="monsters.css">
+<link rel="stylesheet" href="quiz/quiz.css">
+<script defer src="art.js"></script>
+<script defer src="door.js"></script>
+<script defer src="music.js"></script>
+<script defer src="game.js"></script>
+<script defer src="monsters.js"></script>
+<script defer src="quiz/clues.js"></script>
+<script defer src="quiz/quiz.js"></script>
+</head>
+<body>
+<main id="game">
+ <button id="sound" class="round" aria-label="Sound" aria-pressed="true">
+ <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+ <path d="M4 12H9L16 6V26L9 20H4Z" fill="currentColor"/>
+ <path class="on" d="M21 11Q25 16 21 21M25 7Q33 16 25 25"/><path class="off" d="M22 13L28 19M28 13L22 19"/>
+ </svg></button>
+ <section id="porch" data-step="ready" aria-label="Knock knock">
+  <div id="house" aria-hidden="true">
+    <div class="lantern left"></div><div class="lantern right"></div>
+    <div id="opening"><div id="door"></div></div>
+  </div>
+  <div id="sparkles" aria-hidden="true"></div>
+  <h1><img alt="Boo Crew!" src="logo.svg" height="164" width="681"></h1>
+  <button id="mainTap" aria-label="Knock on the door"></button>
+  <div id="friend" aria-hidden="true" hidden>
+    <div class="motion"><div class="figure"></div></div>
+  </div>
+  <button class="pet" id="kitten" aria-label="Pet the kitten"><span></span></button>
+  <button class="pet" id="jack" aria-label="Light up the pumpkin"><span></span></button>
+  <div id="caption" aria-hidden="true"></div>
+  <div id="toys" role="group" aria-label="Treats"></div>
+  <div id="cue" aria-hidden="true" hidden></div>
+  <div id="story" class="reader" role="status"></div>
+ </section>
+ <nav id="games" aria-label="More play">
+   <button id="openQuiz" aria-label="Play the picture quiz" aria-controls="quizRoom">
+     <svg viewBox="0 0 64 64" aria-hidden="true">
+       <path d="M10 44C9 35 7 20 17 11C26 2 48 4 52 22Q53 40 60 44C60 50 54 53 50 51Q48 60 39 55Q32 64 24 55Q14 59 13 51C4 53 1 49 6 45Z" fill="#e3dafe" stroke="#3b1c5b" stroke-width="4" stroke-linejoin="round"/>
+       <path d="M11 43C13 35 7 19 21 11Q42 1 49 22C49 34 52 38 53 43C47 50 41 43 38 47Q32 53 26 47Q17 51 11 43Z" fill="#fffdf7"/>
+       <g fill="#381951">
+        <ellipse cx="22" cy="26" rx="3.5" ry="5"/><ellipse cx="40" cy="26" rx="3.5" ry="5"/>
+        <path d="M25 32Q31 34 37 32C36 44 26 44 25 32"/>
+       </g>
+       <path d="M28 38Q31 35 34 38Q31 42 28 38" fill="#f28193"/>
+       <g fill="#ffabaf"><ellipse cx="17" cy="33" rx="5" ry="3"/><ellipse cx="45" cy="33" rx="5" ry="3"/></g>
+     </svg>
+     <span>Quiz</span>
+   </button>
+ </nav>
+ <section id="monsterRoom" aria-label="Meet the Monsters" hidden>
+   <button id="goPlay" class="round" aria-label="Back to the door">
+    <svg viewBox="0 0 36 36" aria-hidden="true" fill="#ffefb5" stroke="#fff0b6" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 16V30H14V22Q18 18 22 22V30H29V16L18 7Z"/>
+      <path fill="none" d="M3 17L18 4L33 17M26 10V6H29V13"/>
+    </svg>
+    <span>Play</span>
+   </button>
+   <div class="monster-title">
+     <h2 id="monsterName" aria-live="polite"></h2>
+     <p id="hint">Tap the stars to look closer!</p>
+   </div>
+   <div id="monsterScene">
+     <div id="stand">
+        <div id="actor"></div>
+        <div id="stars"></div>
+     </div>
+   </div>
+   <nav id="album" aria-label="Choose a monster"></nav>
+   <div id="glass" hidden aria-hidden="true"><div id="magnified"></div><span id="item"></span></div>
+   <span id="announcement" class="reader" role="status"></span>
+ </section>
+ <section id="quizRoom" aria-label="Boo Crew picture quiz" hidden>
+   <button id="quizHome" class="round" aria-label="Back to the door"></button>
+   <div id="quizBoard">
+     <div id="quizStars" role="img"></div>
+     <h2 id="quizQuestion" aria-live="polite" aria-atomic="true"></h2>
+     <div id="quizPairs" role="group" aria-labelledby="quizQuestion"></div>
+     <button id="hearClue" class="quizHoney">
+       <svg viewBox="0 0 38 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 13H11L19 6V30L11 23H5Z" fill="currentColor"/>
+        <path class="nearWave" d="M25 12Q30 18 25 24"/><path class="farWave" d="M30 7Q40 18 30 29"/>
+       </svg>
+       <span>Listen</span>
+     </button>
+     <button id="newQuiz" class="quizHoney" hidden>
+       <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M6 5Q6 1 10 3L28 13Q33 16 28 19L10 29Q6 31 6 27Z"/></svg>
+       Play again
+     </button>
+   </div>
+   <div class="reader" id="quizAnnouncement" role="status"></div>
+ </section>
+ <div id="fx" aria-hidden="true"></div>
+</main>
+</body>
+</html>

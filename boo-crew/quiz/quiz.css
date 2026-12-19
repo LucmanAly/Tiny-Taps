@@ -1,0 +1,325 @@
+@font-face {
+  font-family: Fredoka;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fredoka.woff2") format("woff2");
+}
+/* The two extra activities flank the original porch title. */
+#openQuiz, .quizHoney {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  color: #481954;
+  font: 650 1rem/1 Fredoka,Nunito,ui-rounded,sans-serif;
+  text-shadow: 0 .045em #fff3ad;
+  background: linear-gradient(#ffef8b,#ffce46 54%,#ffa529 100%);
+  border: .11em solid #fff19a;
+  border-radius: 4em;
+  box-shadow: inset 0 .1em #fff9cd8f, inset 0 -.095em .03em #fa8a22,
+    0 .13em #bc5422, 0 .195em 0 .078em #351447, 0 .38em .5em #1c0b5896;
+  transition: transform .15s;
+}
+#openQuiz {
+  --size: clamp(46px,min(12vw,7.65 * var(--h)),78px);
+  position: absolute;
+  z-index: 6;
+  height: var(--size);
+  top: calc(var(--top) + clamp(12px,2.9 * var(--h),36px));
+  left: calc(env(safe-area-inset-left) + clamp(12px,2vw,36px) + var(--size) + clamp(12px,1.2vw,22px));
+  font-size: clamp(1.15rem,3.25 * var(--h),2rem);
+  gap: .22em;
+  padding: 0 .73em 0 .33em;
+}
+#openQuiz svg { height: 85%; width: auto; aspect-ratio:1; transform:rotate(-10deg) }
+#openQuiz:active, .quizHoney:active { transform:translateY(3px) scale(.95) }
+#game.in-quiz > :is(#porch,#games), #quizRoom[hidden], #quizRoom [hidden] { display:none }
+@media(max-aspect-ratio: 1/1), (max-width: 625px) and (max-aspect-ratio: 6/5) {
+  h1 { top:max(calc(var(--top) + 11 * var(--h)), calc(var(--top) + 65px)) }
+  #openQuiz { left: 50%; translate:-50% 0 }
+}
+@media(max-aspect-ratio: 1/1) {
+  #openBook { width:var(--size); padding:0 }
+  #openBook .icon { width:84%; height:74% }
+  #openBook span { display:none }
+}
+@media(max-aspect-ratio: 2/3) {
+  #openQuiz { top:calc(var(--top) + 1.8 * var(--h)); font-size:clamp(1.18rem,5.5vw,2rem) }
+  h1 { top:max(calc(var(--top) + 9.6 * var(--h)), calc(var(--top) + 65px)) }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  #openQuiz { top:calc(var(--top) + 2.65 * var(--h)) }
+}
+
+/* The clearing is a full-screen stage. Its open center is reserved for the clue. */
+#game.in-quiz {
+  --control: clamp(46px,min(12vw,7.65 * var(--h)),78px);
+  --sideSpace: clamp(13px,2.2vw,40px);
+  --ctop: calc(var(--top) + clamp(12px,2.6 * var(--h),36px));
+  background: #311972 url("../glade.webp") center / 100% 100% no-repeat;
+}
+#game.in-quiz #sound, #game.in-quiz #quizHome {
+  top:var(--ctop);
+  width:var(--control);
+  height:var(--control);
+}
+#game.in-quiz #quizHome { left:calc(var(--sideSpace) + env(safe-area-inset-left)) }
+#game.in-quiz #sound { left:auto; right:calc(var(--sideSpace) + env(safe-area-inset-right)) }
+#quizRoom {
+  position:absolute;
+  inset:0;
+  isolation:isolate;
+  background:linear-gradient(#19074b42,transparent 33%,#1f0c4220 66%,#1c093b33);
+  font:650 1rem/1.07 Fredoka,Nunito,ui-rounded,sans-serif;
+}
+#quizBoard {
+  --stage:min(41vw,44.5 * var(--h),570px);
+  --names:min(3.9vw,3.85 * var(--h),3.2rem);
+  --gap:min(3vw,6 * var(--h));
+  position:absolute;
+  inset:var(--top) env(safe-area-inset-right) var(--base) env(safe-area-inset-left);
+  display:grid;
+  grid-template-rows:13% 15% 55% 17%;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  align-items:center;
+}
+#quizStars {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:min(1.05vw,1.1 * var(--h));
+}
+#quizStars svg, .qFly svg {
+  width:min(8.8vw,6.1 * var(--h),76px);
+  fill:#6247afa6;
+  stroke:#c6abff;
+  filter:drop-shadow(0 3px #291157ce);
+}
+#quizStars svg:not(.found) path { opacity:0 }
+#quizStars .found, .qFly svg {
+  stroke:#ffed99;
+  fill:url(#yellow);
+  filter:drop-shadow(0 .21vh #c86718) drop-shadow(0 0 1.2vh #ffb32799);
+}
+#quizStars .found { animation:qStar .44s .48s ease-out both }
+.qFly { position:absolute; translate:-50% -50% }
+@keyframes qStar {
+  0% { fill:#7752be; stroke:#c6abff; filter:none }
+  45% { transform:scale(1.3) rotate(9deg) }
+}
+#quizQuestion, .qName {
+  margin:0;
+  text-align:center;
+  line-height:1.1;
+  font-weight:650;
+  letter-spacing:.002em;
+  color:#fff9e6;
+  -webkit-text-stroke:.105em #361458;
+  paint-order:stroke fill;
+  text-shadow:0 .075em #391456,0 .1em .18em #241056a1;
+}
+#quizQuestion {
+  position:relative;
+  z-index:2;
+  cursor:pointer;
+  font-size:min(6vw,7.55 * var(--h),6rem);
+  width:94%;
+  text-wrap:balance;
+  padding:.08em 0 .2em;
+}
+#quizQuestion.long { font-size:min(4.8vw,6.1 * var(--h),5rem) }
+#quizQuestion span { color:#ffdb58; white-space:nowrap }
+#quizRoom[data-phase="won"] #quizQuestion, #quizRoom[data-phase="party"] #quizQuestion { cursor:default }
+#quizPairs {
+  display:flex; justify-content:center; align-items:stretch;
+  align-self:stretch;
+  width:100%;
+  gap:var(--gap);
+}
+.qFriend {
+  display:grid;
+  place-items:center;
+  flex:0 1 calc(var(--stage) + min(3vw,4 * var(--h)));
+  min-width:0;
+  border-radius:25%;
+  outline-offset:0;
+  isolation:isolate;
+}
+.qStage {
+  position:relative;
+  width:min(100%,var(--stage));
+  display:block;
+  pointer-events:none;
+  animation:qEnter .43s cubic-bezier(.18,.84,.25,1.16) both;
+}
+.qStage:before {
+  content:""; position:absolute; inset:-7% -7% 0;
+  background:radial-gradient(ellipse closest-side,#fffadc55 0%,#ffd0fe25 75%,transparent 100%);
+  z-index:-2;
+}
+.qFigure, .qArt { display:block; width:100%; aspect-ratio:1 }
+.qFigure { transform-origin:50% 95%; transition:transform .2s }
+.qArt {
+  background-size:200% 200%;
+  background-repeat:no-repeat;
+  filter:drop-shadow(0 .6vh .5vh #1c0a5c69);
+  animation:qIdle 4.6s ease-in-out calc(-1.9s * var(--order)) infinite;
+  transform-origin:50% 90%;
+}
+.qFriend:is([data-friend=witch],[data-friend=ghost],[data-friend=bat],[data-friend=fairy],[data-friend=dragon]) .qArt {
+  animation-name:qFloat;
+  filter:drop-shadow(0 1.4vh .65vh #1c0a5c42);
+}
+.qFriend[data-friend=pumpkin] .qArt { scale:.89; transform-origin:50% 100% }
+.qFriend[data-friend=ghost] .qArt { scale:.92 }
+.qFriend[data-friend=spider] .qArt { scale:.94; translate:0 5% }
+.qFriend[data-friend=owl] .qArt { scale:.92; transform-origin:50% 100% }
+.qName {
+  display:block;
+  position:relative;
+  z-index:1;
+  font-size:var(--names);
+  margin-top:.33em;
+  letter-spacing:.017em;
+  text-shadow:0 .1em #301346,0 .14em .25em #0c0542;
+}
+.qPool {
+  position:absolute; z-index:-1;
+  border-radius:50%;
+  left:6%; width:88%; height:14%;
+  bottom:calc(var(--names) * 1.42 - 4%);
+  background:radial-gradient(ellipse,#28144585 2%,#54379e50 38%,#9c8df166 72%);
+  box-shadow:0 0 1.25vh .5vh #b294fd77,inset 0 0 .9vh .25vh #eecaff7d;
+  border:.18vh solid #e2cbff88;
+}
+.qPool:before {
+  content:"";position:absolute;inset:-40% -16%;
+  border-radius:50%;
+  background:radial-gradient(ellipse closest-side,#ebe0ff35,transparent);
+}
+.qPool:after {
+  content:"";position:absolute;inset:32% 18% 24%;
+  background:radial-gradient(ellipse,#27105199,transparent 73%);
+}
+@media (hover:hover) {
+  .qFriend:hover .qFigure { transform:translateY(-2%) scale(1.025) }
+  #openQuiz:hover, .quizHoney:hover { filter:brightness(1.06) }
+}
+.qFriend:active .qFigure { transform:translateY(2%) scale(.96) }
+.qFriend.cueMe .qPool, .qFriend.hooray .qPool {
+  background:radial-gradient(ellipse,#fca428c9,#f9d271 67%,#fff9b1);
+  box-shadow:0 0 2vh 1vh #ffe572aa,inset 0 0 .35em .08em #fffa91;
+  border-color:#fff7c9;
+}
+.cueMe .qPool { animation:qShine 1.7s .2s ease-in-out infinite }
+.cueMe .qName, .hooray .qName { color:#ffde65 }
+.qFriend.hooray .qFigure { animation:qJump .76s cubic-bezier(.33,.04,.42,1) }
+#quizRoom[data-phase="won"] .qFriend { cursor:default }
+#quizRoom[data-phase="won"] .qFriend:not(.hooray) .qStage {
+  transition:scale .25s,filter .25s; scale:.88; filter:saturate(.78) brightness(.79)
+}
+#quizRoom[data-phase="won"] #hearClue { visibility:hidden }
+.quizHoney {
+  z-index:2;
+  font-size:clamp(1.35rem,min(4.1vw,3.7 * var(--h)),2.8rem);
+  min-height:max(50px,2.34em);
+  min-width:8em;
+  padding:.35em .96em .4em;
+  gap:.42em;
+  margin-bottom:1vh;
+}
+.quizHoney svg { width:1.22em; height:1.22em }
+#quizRoom.talking .nearWave, #quizRoom.talking .farWave { animation:qListen .74s infinite alternate }
+#quizRoom.talking .farWave { animation-delay:.25s }
+#quizRoom:not(.talking) #hearClue { animation:qInvite 3.1s 1.7s ease-in-out infinite }
+@keyframes qInvite { 12% { scale:1.05 } 25% { scale:1 } }
+@keyframes qListen { 0%,20% { opacity:.22 } 66%,100% { opacity:1 } }
+@keyframes qEnter { from { opacity:.1; transform:translateY(4%) scale(.9) } }
+@keyframes qIdle { 50% { transform:rotate(1.7deg) } }
+@keyframes qFloat {
+  0%,100% { transform:translateY(-1%) rotate(-1.5deg) }
+  50% { transform:translateY(-5%) rotate(1.5deg) }
+}
+@keyframes qJump {
+  24% { transform:translateY(-12%) rotate(5deg) }
+  53% { transform:translateY(0) }
+  74% { transform:translateY(-5%) rotate(-3deg) }
+}
+@keyframes qShine { 50% { filter:brightness(1.2); scale:1.07 } }
+
+/* All five friends return for the child to explore after the last question. */
+#quizRoom[data-phase="party"] #quizPairs {
+  --stage:min(17.5vw,29 * var(--h),370px);
+  --names:min(2.9vw,3.2 * var(--h),2.4rem);
+  gap:.6vw;
+  width:94%;
+}
+#quizRoom[data-phase="party"] .qStage { animation-delay:calc(.078s * var(--order)) }
+#quizRoom[data-phase="party"] .qFriend:nth-child(even) { translate:0 -7% }
+#quizRoom[data-phase="party"] .qFriend:nth-child(odd) { translate:0 6% }
+@media(max-aspect-ratio:1/1) {
+  #game.in-quiz { background-image:url("../glade-tall.webp") }
+  #quizBoard { --stage:44vw; --names:min(5.2vw,4.6 * var(--h)); --gap:2.5vw; grid-template-rows:14% 19% 49% 18% }
+  #quizQuestion { font-size:7.45vw; max-width:88%; }
+  #quizQuestion.long { font-size:6.3vw }
+  #quizStars { gap:1.5vw }
+  #quizStars svg, .qFly svg { width:8.2vw }
+  .quizHoney { font-size:min(5vw,3.55 * var(--h),2.5rem) }
+  #quizRoom[data-phase="party"] #quizPairs {
+    --stage:min(27.5vw,19 * var(--h));
+    --names:min(4.3vw,2.4 * var(--h));
+    display:flex;
+    flex-wrap:wrap;
+    align-content:center;
+    column-gap:2vw;
+    row-gap:calc(2 * var(--h));
+  }
+  #quizRoom[data-phase="party"] #quizPairs .qFriend { translate:none; flex:0 0 29% }
+}
+@media(max-aspect-ratio:2/3) {
+  #quizBoard {
+    --stage:46vw;
+    --names:6.2vw;
+    --gap:2.8vw;
+    grid-template-rows:13% 24% 39% 24%;
+  }
+  #quizStars { gap:1.6vw }
+  #quizStars svg, .qFly svg { width:9.25vw }
+  #quizQuestion { font-size:10vw; max-width:92%; padding-bottom:0 }
+  #quizQuestion.long { font-size:8vw }
+  #quizRoom[data-phase="party"] #quizBoard { grid-template-rows:13% 21% 45% 21% }
+  #quizRoom[data-phase="party"] #quizPairs {
+    --stage:min(28.3vw,17 * var(--h));
+    --names:min(4.8vw,2.6 * var(--h));
+  }
+  .quizHoney { font-size:clamp(1.25rem,6.65vw,2.7rem); min-height:2.5em; margin-bottom:2vh }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  #game.in-quiz { --ctop:calc(var(--top) + 2.8 * var(--h)) }
+  #quizBoard {
+    --stage:min(37vw,40 * var(--h));
+    --names:min(3.5vw,4.7 * var(--h));
+    grid-template-rows:14% 14% 52% 20%;
+  }
+  #quizStars svg, .qFly svg { width:7.3vh }
+  #quizQuestion { font-size:min(5.4vw,7.5 * var(--h)); padding:0 }
+  #quizQuestion.long { font-size:min(4.3vw,6.35 * var(--h)) }
+  .quizHoney { font-size:max(1rem,4.7 * var(--h)); min-height:44px; margin-bottom:1.7vh }
+  #quizRoom[data-phase="party"] #quizPairs { --names:max(14px,3.85 * var(--h)) }
+}
+@media(prefers-reduced-motion:reduce) {
+  #quizRoom .qStage, #quizRoom .qArt, #quizRoom .qFigure { animation:none }
+}
+/* The row break on sheet 5 is at y=610 of 1254. Keep the entire crown
+   and hat in the lower row and soften the edges of the surrounding glow. */
+.qFriend:is([data-friend=scarecrow],[data-friend=robot]) .qArt {
+  background-position-y:-2.7% !important;
+  mask-image:linear-gradient(transparent 2.5%,black 4%,black 99%,transparent);
+}
+.qFriend:is([data-friend=wizard],[data-friend=frog]) .qArt {
+  background-size:194.7% 194.7%;
+  mask-image:linear-gradient(transparent,black 1.7%,black 98%,transparent);
+}
+.qFriend:is([data-friend=fox],[data-friend=bunny],[data-friend=pirate]) .qArt { translate:0 3% }
+.qFriend[data-friend=frog] .qArt { scale:.93; transform-origin:50% 100% }
+.qFriend[data-friend=scarecrow] .qName { font-size:calc(.9 * var(--names)) }

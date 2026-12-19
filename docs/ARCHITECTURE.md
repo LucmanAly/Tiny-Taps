@@ -794,3 +794,8 @@ local HTTPS server to exercise the complete adventure, four viewport layouts,
 rotation, drag, per-child saves, shared mute, replay and a fresh offline launch.
 For tracing/catalog work, verify all 23 animal IDs have non-empty, unique path
 sets and that pointerdown alone cannot advance or finish a stroke.
+
+
+## Boo Crew
+
+Boo Crew is loaded by `js/games/boocrew.js` into an isolated same-origin frame from `boo-crew/index.html`. It includes the porch, monster gallery, and picture quiz with bundled recordings. The adapter removes the frame on exit. Its audio control is inside the game.

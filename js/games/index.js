@@ -1,5 +1,6 @@
 // Game registry. Each game exports { id, title, icon, start(ctx) -> cleanup }.
 
+import booCrew from './boocrew.js';
 import peekaboo from './peekaboo.js';
 import sounds from './sounds.js';
 import colors from './colors.js';
@@ -27,6 +28,7 @@ import paintpots from './paintpots.js';
 import faces from './faces.js';
 
 export const games = [
+  booCrew,
   babyboo,
   peekaboo,
   sounds,

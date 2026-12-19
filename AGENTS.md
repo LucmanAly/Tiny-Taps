@@ -161,3 +161,6 @@ the archived generated coloring designs. `assets/art/shark.svg` and
 separately; the new storybook shark remains available.
 Generation prompts are recorded in `docs/animal-art-prompts.json`; the preparation
 and vector tracing scripts are development tools, never runtime dependencies.
+
+
+Boo Crew is available as a self-contained game in `boo-crew/`. Its game adapter lives in `js/games/boocrew.js`. The quiz uses bundled neural narration and artwork. Keep all of its runtime files in the offline cache.

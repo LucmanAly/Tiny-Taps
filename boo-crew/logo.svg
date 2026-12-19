@@ -1,0 +1,29 @@
+<svg viewBox="0 0 681 164" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <defs>
+  <linearGradient id="milk" x2=".15" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#fff9eb"/><stop offset=".94" stop-color="#ffeabe"/></linearGradient>
+  <linearGradient id="honey" x2=".08" y2="1"><stop stop-color="#ffe675"/><stop offset=".5" stop-color="#ffb639"/><stop offset="1" stop-color="#ff862e"/></linearGradient>
+  <g id="boo" fill-rule="evenodd">
+   <path transform="rotate(-11,59,80)" d="M15 50Q15 36 30 32C64 24 98 29 98 58Q98 73 85 79C116 84 116 133 72 139Q50 143 30 140Q17 139 17 126ZM49 55L49 73C71 75 72 49 49 55ZM49 93L50 115C79 119 77 89 49 93Z"/>
+   <path id="o" transform="rotate(9,151,90)" d="M150 46C205 42 207 131 150 131C94 134 94 46 150 46ZM151 71C137 70 138 109 151 107C164 105 162 70 151 71Z"/>
+   <use xlink:href="#o" transform="translate(79,-7) rotate(-19,151,89)"/>
+  </g>
+  <g id="crew" fill-rule="evenodd">
+   <path transform="rotate(14 646 86)" d="M630 50Q626 33 646 33Q668 33 665 51L660 92C659 106 636 106 635 92ZM630 124C630 103 664 103 664 124C664 146 630 146 630 124Z"/>
+   <path transform="rotate(-5 332 62)" d="M374 29C381 41 369 64 354 53C338 40 319 46 319 69C319 94 340 94 355 84C369 75 381 98 372 109C354 130 281 132 281 69C281 14 352 1 374 29Z"/>
+   <path transform="rotate(3 414 85)" d="M383 59Q383 44 398 44Q411 42 414 54C422 36 444 38 444 54C444 65 440 74 430 75Q416 76 416 91L417 111Q417 124 398 123Q382 123 382 109Z"/>
+   <path transform="rotate(-5 478 86)" d="M472 94C477 105 492 102 501 98C515 92 521 112 509 120C492 131 440 131 440 87C440 35 514 31 515 76Q516 88 505 90ZM471 78L489 75C490 60 470 62 471 78Z"/>
+   <path transform="rotate(6 564 90)" d="M514 72C509 53 540 45 542 62L548 95L554 68Q555 58 568 58Q580 58 582 70L587 95L593 65C595 51 625 56 620 73L606 121Q603 135 586 134Q573 134 570 122L566 107L560 125Q555 136 540 133Q527 132 525 119Z"/>
+  </g>
+  <g id="word"><use xlink:href="#boo"/><use xlink:href="#crew"/></g>
+ </defs>
+ <g stroke-linejoin="round" stroke-linecap="round">
+  <use xlink:href="#word" transform="translate(0,7)" fill="#24123f" stroke="#24123f" stroke-width="14"/>
+  <use xlink:href="#word" fill="#321849" stroke="#321849" stroke-width="13"/>
+  <use xlink:href="#boo" transform="translate(0,5)" fill="#e39162" stroke="#e39162" stroke-width="2"/>
+  <use xlink:href="#crew" transform="translate(0,5)" fill="#dc4832" stroke="#dc4832" stroke-width="2"/>
+  <use xlink:href="#boo" fill="url(#milk)" stroke="#fff4da" stroke-width="2"/>
+  <use xlink:href="#crew" fill="url(#honey)" stroke="#ffca4c" stroke-width="2"/>
+  <path d="M18 56Q15 46 25 43L39 37M122 70Q128 58 141 56M198 71Q202 56 211 54" stroke="#fff" stroke-width="6" fill="none"/>
+  <path d="M293 51Q301 31 320 26M392 58Q393 51 400 52M453 70Q458 59 473 57M518 67Q519 63 526 62M604 73L605 69" fill="none" stroke="#fff6b2" stroke-width="5.5"/>
+ </g>
+</svg>
