@@ -428,6 +428,26 @@ for (const file of VOICE_FILES) {
   if (!sw.includes(`'${file}'`)) errors.push(`Service worker does not precache ${file}`);
 }
 
+// Boo Crew quiz: every friend has each question, its hint and a cheer, and
+// every line (plus the friend's name) has a recording that works offline.
+const booClues = new Function(fs.readFileSync(path.join(root, 'boo-crew/quiz/clues.js'), 'utf8') + ';return booClues')();
+const booQuiz = fs.readFileSync(path.join(root, 'boo-crew/quiz/quiz.js'), 'utf8');
+const booVersions = [...(booQuiz.match(/const versions = \[([^\]]*)\]/)?.[1] ?? '').matchAll(/'(\w+)'/g)].map(m => m[1]);
+if (!booVersions.length) errors.push('Could not read the Boo Crew question keys from quiz.js');
+for (const [id, row] of Object.entries(booClues)) {
+  for (const key of [...booVersions, ...booVersions.map(v => 'h' + v), 'yes']) {
+    if (!row[key]) errors.push(`Boo Crew ${id} has no ${key} line`);
+  }
+  for (const key of [...Object.keys(row), 'name']) {
+    const clip = `boo-crew/quiz/sounds/${id}-${key}.mp3`;
+    if (!fs.existsSync(path.join(root, clip))) errors.push(`Boo Crew recording missing: ${clip}`);
+    if (!sw.includes(`'${clip}'`)) errors.push(`Service worker does not precache ${clip}`);
+  }
+  for (const [key, text] of Object.entries(row)) {
+    if ((text.match(/\*/g) || []).length % 2) errors.push(`Boo Crew ${id}-${key} has an unpaired * accent mark`);
+  }
+}
+
 // Every storybook cutout must ship offline. Coloring deliberately retains
 // its original sketches; other games continue using the new animal library.
 const { ANIMAL_ART_IDS } = await import('../js/data/animal-art.js');

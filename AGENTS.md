@@ -34,8 +34,8 @@ usable without reading.
   by `scripts/slice-playhouse-art.py`; `assets/audio/playhouse/` holds the
   children's giggles, coos, babble, yawns and sneezes (and a real rattle) cut
   from Commons recordings by `scripts/cut-playhouse-voices.py`.
-- `scripts/check.mjs` — import, offline-asset, manifest, voice-boundary, and
-  Play House voice-clip checks.
+- `scripts/check.mjs` — import, offline-asset, manifest, voice-boundary,
+  Play House voice-clip and Boo Crew quiz-recording checks.
 - `sw.js` — offline precache and network-first code/cache-first media strategy.
 - `docs/ARCHITECTURE.md` — deeper system and game behavior reference.
 
@@ -164,3 +164,4 @@ and vector tracing scripts are development tools, never runtime dependencies.
 
 
 Boo Crew is available as a self-contained game in `boo-crew/`. Its game adapter lives in `js/games/boocrew.js`. The quiz uses bundled neural narration and artwork. Keep all of its runtime files in the offline cache.
+Its questions live in `boo-crew/quiz/clues.js`: five per friend (three picture clues, a “Who am I?” riddle, and a fun fact or pretend question), each with a hint that points at something visible. Keep every new question and hint unambiguous against all of that friend's `canPair` foils in `quiz.js`. Record new lines with `scripts/generate-boocrew-audio.py`, then list the clips in `sw.js`.

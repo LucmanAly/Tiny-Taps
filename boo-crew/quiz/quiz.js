@@ -6,6 +6,8 @@
   const listen = $('#hearClue'), again = $('#newQuiz'), sound = $('#sound');
   const message = $('#quizAnnouncement');
   const friends = Object.keys(booClues);
+  // Question keys in clues.js. Each one has a hint under 'h' + key.
+  const versions = ['a','b','c','d','e'];
   const nameOf = id => id[0].toUpperCase() + id.slice(1);
   const count = 5;
   const shuffle = list => {
@@ -46,12 +48,12 @@
   };
 
   // Interleave familiar and new friends. Each appears once per pass with a
-  // different question each time, so short visits also reach all 72 clues.
+  // different question each time, so short visits also reach all 120 clues.
   const storageKey = new URL(location.href).searchParams.get('child') || 'boo-crew-quiz-v2';
   function makeBag(intro) {
-    const variants = Object.fromEntries(friends.map(id => [id, shuffle(['a','b','c'])]));
+    const variants = Object.fromEntries(friends.map(id => [id, shuffle(versions)]));
     const bag = [];
-    for (let pass = 0; pass < 3; pass++) {
+    for (let pass = 0; pass < versions.length; pass++) {
       const order = (ids, lead) => intro && !pass
         ? [...lead, ...shuffle(ids.filter(id => !lead.includes(id)))] : shuffle(ids);
       const familiar = order(friends.slice(0,12), ['vampire','witch']);
@@ -72,15 +74,20 @@
   function restore() {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
-      if (Array.isArray(saved) && saved.length <= friends.length * 3 &&
-          saved.every(c => friends.includes(c.id) && ['a','b','c'].includes(c.version))) return saved;
+      // A plain list was saved before the d and e questions existed. Start
+      // a new bag so a returning child meets the new questions straight away.
+      if (Array.isArray(saved)) return makeBag(false);
+      const list = saved?.bag;
+      if (saved?.versions === versions.join('') && Array.isArray(list) &&
+          list.length <= friends.length * versions.length &&
+          list.every(c => friends.includes(c.id) && versions.includes(c.version))) return list;
     } catch {}
     return makeBag(true);
   }
   let bag = restore();
   function remember() {
     // Only clue IDs are stored on this device. No names or scores.
-    try { localStorage.setItem(storageKey,JSON.stringify(bag)); } catch {}
+    try { localStorage.setItem(storageKey,JSON.stringify({versions:versions.join(''), bag})); } catch {}
   }
   function deal() {
     const dealt = [], used = new Set();
@@ -149,6 +156,10 @@
     if (seq !== speechId) return;
     try {
       if (buffer && ctx) {
+        // Riddles run longer than the other clips. Give every clip its own
+        // length plus a margin, so loading time never cuts one short.
+        clearTimeout(watchdog);
+        watchdog = setTimeout(done, Math.max(4800, (gap + buffer.duration) * 1000 + 1500));
         const source = ctx.createBufferSource();
         playing = source;
         source.buffer = buffer;
@@ -220,14 +231,17 @@
     if (a) a.onfinish = () => fly.remove(); else fly.remove();
   }
   function heading(text) {
-    // Accent the part a child or a reading partner can point to.
-    const cut = text.match(/(?:orange hair|red bow tie|a curly stem|arms up|at night|whiskers|bony fingers|eight legs|hello|orange shoes|furry paws|orange beak|breathe fire|yellow belly|gold horns|an eye patch|a ship|a telescope|magic wand|pink wings|in her hair|one eye|orange horns|blue fur|a straw hat|birds away|overalls|square head|a red heart|white beard|magic stick|on his hat|a pond|a crown|orange fur|orange tail|warm scarf|a carrot|long ears|the garden|yellow beak|a red hat|rainbow hair|one horn|pink hooves|the dragon|the pirate|the fairy|the monster|a scarecrow|the robot|a wizard|the frog|the fox|a bunny|the raven|a unicorn|a broom|two long teeth|a pointy hat|a red cape|and orange|a glowing smile|“[^”]*”|no feet|purple wings|upside down|a little bell|of bones|a bow tie|a web|a pink bow|wrapped up|bandages|green skin|purple hair|the moon|a red shirt|a green scarf|five stars|the witch|the vampire|the cat|the ghost|the bat|the spider|the mummy|the werewolf|a pumpkin|a skeleton|a zombie|an owl)[?!]$/i);
-    if (cut) {
+    // Accent the part a child or a reading partner can point to. In
+    // clues.js it is written between *asterisks*.
+    const parts = text.split('*');
+    question.replaceChildren(...parts.map((part, i) => {
+      // A riddle wraps before its “Who am I?”, never inside it.
+      if (i % 2 === 0) return part.replace('Who am I?', 'Who\u00a0am\u00a0I?');
       const emphasis = document.createElement('span');
-      emphasis.textContent = cut[0];
-      question.replaceChildren(text.slice(0, cut.index), emphasis);
-    } else question.textContent = text;
-    question.classList.toggle('long', text.length > 25);
+      emphasis.textContent = part;
+      return emphasis;
+    }));
+    question.classList.toggle('long', parts.join('').length > 25);
     anim(question, [{opacity:.4,transform:'translateY(4px)'},{opacity:1,transform:'none'}], 230);
   }
   function makeFriend(id, i) {
@@ -329,7 +343,7 @@
   }
   function celebrate() {
     setPhase('party');
-    heading('You found five stars!');
+    heading('You found *five stars!*');
     listen.hidden = true;
     again.hidden = false;
     draw(deck.map(c => c.id));

@@ -799,3 +799,9 @@ sets and that pointerdown alone cannot advance or finish a stroke.
 ## Boo Crew
 
 Boo Crew is loaded by `js/games/boocrew.js` into an isolated same-origin frame from `boo-crew/index.html`. It includes the porch, monster gallery, and picture quiz with bundled recordings. The adapter removes the frame on exit. Its audio control is inside the game.
+
+The picture quiz asks about 24 friends, five questions each, defined in `boo-crew/quiz/clues.js`. Keys `a`–`c` point at something in the picture, `d` is a “Who am I?” riddle and `e` is a fun fact or a pretend question. Each question has a hint under `h` + key that names something visible, and each friend has one cheer (`yes`). Words between `*asterisks*` are shown in yellow; `heading()` in `quiz.js` turns them into spans and keeps a riddle's “Who am I?” on one line.
+
+Each card pairs the answer with one foil from that friend's `canPair` list. Every question and hint must be unambiguous against every foil in the list. The per-child bag (`childKey('boo-crew-quiz-v2')`, passed in as `?child=`) deals each friend once per pass with a different question, so five passes cover all 120. It stores only `{versions, bag}` of friend and question keys. A bag saved under other question keys (or the older plain list) is replaced, so new questions appear on the next visit.
+
+Recordings are `boo-crew/quiz/sounds/<friend>-<key>.mp3`, plus `<friend>-name`, `finish` and `friends`. The narration is a Kokoro voice. `scripts/generate-boocrew-audio.py` records any line without a clip using Kokoro v1.0 `af_heart`, matched to the original clips' speed, loudness, padding and 24 kHz/96 kbps MP3 format. `npm run check` confirms every line has a recording in the offline cache. `say()` waits for each clip's own length before its watchdog fires, so longer riddles are never cut short.
