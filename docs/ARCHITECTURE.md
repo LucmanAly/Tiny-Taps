@@ -245,9 +245,20 @@ logic in this mode.
 
 ### Feed Me
 
-`js/games/feedme.js` chooses an animal/diet pair from `js/data/animals.js`, shows
-three foods, and uses forgiving drag completion for the correct food. With
-tap-to-place a tapped food goes straight to the animal (its only destination).
+`js/games/feedme.js` starts the café through `js/games/care/stage.js`. The
+picture order uses one of the 18 existing diet pairs. The child chooses from
+two foods at level one or three at higher levels. Tapping the board prepares
+three bites. Each tap or drag serves one bite and animates the guest's mouth.
+A mismatch points back to the order and keeps the same guest. The final bite
+is the only win. The parent's tap-to-place setting applies to food pieces.
+
+Both care games use a shuffled bag, a single captured pointer, focusable
+buttons and illustrated prompts. `care/model.js` owns the rules and coordinates
+on each animal. `layout.js` maps them into the current safe area. A resize
+keeps the round and cancels the gesture. `art.js` and `paint.js` share the
+existing animal cutouts. The two Canvas layers separate the background from
+the moving pieces. Frames run only during feedback, with static poses for
+reduced motion. Neither game waits on an audio promise to advance.
 
 ### Coloring
 
@@ -343,8 +354,12 @@ tap-to-place, tapping the animal lifts it and both homes pulse.
 
 ### Wash the Animal
 
-`js/games/wash.js` draws an opaque mud layer on Canvas above animal art and uses
-destination-out rubbing. Periodic pixel sampling completes near 78% cleared.
+`js/games/wash.js` runs the bath with all 23 animals. A finger or the soap
+can cross multiple dirty patches in one sweep. One tap on the guest, the
+tub or the active tool handles one spot. A shower rinses all the suds,
+then the towel clears three drops. The last drop wins the round. Each
+gesture stops at the current step, so a swipe cannot skip the shower.
+The rubber duck is a toy and does not affect progress.
 
 ### Trace It
 

@@ -668,44 +668,41 @@
   50% { outline-color: rgba(255, 182, 39, 0.35); outline-offset: 10px; }
 }
 
-/* ---------- feed me ---------- */
-.feed-animal {
-  width: 44vmin;
-  min-width: 180px;
-  max-width: 60vw;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+/* ---------- Animal café and bath ---------- */
+.care-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  background: #fff0cc;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-.feed-animal.munch { animation: munch 0.5s ease-in-out; }
-@keyframes munch {
-  0%, 100% { transform: scale(1); }
-  30% { transform: scale(1.08) rotate(-2deg); }
-  60% { transform: scale(1.05) rotate(2deg); }
+.care-stage canvas, .care-controls {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
-.food-tray {
-  flex: none;
-  display: flex;
-  gap: 4vmin;
-  justify-content: center;
-  align-items: center;
-  padding: 2vmin 2vmin max(3vmin, env(safe-area-inset-bottom));
+.care-controls, .care-controls button { pointer-events: none; }
+.care-controls button {
+  position: absolute;
+  appearance: none;
+  border: 0;
+  border-radius: 35%;
+  background: transparent;
+  padding: 0;
 }
-.food-item {
-  width: 20vmin;
-  height: 20vmin;
-  min-width: 84px;
-  min-height: 84px;
-  border-radius: var(--radius);
-  background: var(--card);
-  box-shadow: var(--shadow);
-  padding: 1.6vmin;
-  cursor: grab;
-  position: relative;
+.care-controls button:focus-visible {
+  outline: 5px solid #264070;
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 8px #fffdf1;
 }
-.food-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-.food-item.dragging { box-shadow: 0 12px 30px rgba(58,51,87,0.3); }
-.food-item.eaten { animation: eaten 0.4s ease-in forwards; }
-@keyframes eaten {
-  to { transform: scale(0); opacity: 0; }
+.game-screen:has(.care-stage) :is(.home-btn, .mute-btn) {
+  background: #fffbeb;
+  border: 3px solid #f2bf76;
+  box-shadow: 0 3px 0 #97562477, 0 5px 12px #56392633;
 }
 
 /* ---------- puzzle ---------- */
@@ -1330,15 +1327,8 @@
   opacity: 0;
   transform: scale(0.97);
 }
-.game-stage, .peek-grid, .options-row, .count-field, .food-tray, .memory-grid, .color-pic {
+.game-stage, .peek-grid, .options-row, .count-field, .memory-grid, .color-pic {
   transition: opacity 0.18s ease-out, transform 0.18s ease-out;
-}
-
-/* ---------- feed me: hungry animal slides in ---------- */
-.slide-in { animation: slide-in 0.55s cubic-bezier(0.34, 1.4, 0.64, 1); }
-@keyframes slide-in {
-  from { opacity: 0; transform: translateX(-60vw) scale(0.9); }
-  to   { opacity: 1; transform: translateX(0) scale(1); }
 }
 
 /* ---------- matching pairs ---------- */
@@ -1912,34 +1902,6 @@
   cursor: grab;
 }
 .sort-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-
-/* ---------- wash the animal ---------- */
-.wash-scene {
-  width: min(76vmin, 84vw);
-  max-width: 480px;
-  aspect-ratio: 1;
-  position: relative;
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--card);
-  box-shadow: var(--shadow);
-}
-.wash-animal {
-  position: absolute;
-  inset: 10%;
-  width: 80%;
-  height: 80%;
-  object-fit: contain;
-  pointer-events: none;
-}
-.wash-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  cursor: grab;
-}
 
 /* ---------- trace it ---------- */
 .trace-shell {

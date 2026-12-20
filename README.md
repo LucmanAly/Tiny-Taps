@@ -15,7 +15,7 @@ nothing to buy, works offline once loaded:
 5. **Counting** — tap each animal to count it aloud; badges and a big numeral track the count (1–5 or 1–10 — press-and-hold the corner button)
 6. **Number Book** — tap one giant number to hear it and turn the page; switch between every number from 0–100 and tens/place values through one trillion, with an instant reset
 7. **Puzzle Fit** — choose Animals or Shapes; fit animal silhouettes, or build a toy from chunky shapes (car, rocket, boat, house, train…) and watch it come alive
-8. **Feed Me** — drag the right food to the hungry animal; one happy bite and the next friend arrives
+8. **Feed Me** — match an animal’s picture order, prepare its snack and serve three bites in a sunny café
 9. **Coloring** — choose any sketch from the picture sidebar (including a parrot), fill complete grouped regions, and save with a separate Done button to an in-app gallery
 10. **Matching** — flip four cards, find the two matching friends
 11. **Music** — a rainbow xylophone; pure free play
@@ -25,7 +25,7 @@ nothing to buy, works offline once loaded:
 15. **Big or Small** — tap the big (or little) version of the animal
 16. **Patterns** — a color sequence marches by; tap what comes next
 17. **Sort It** — drag each animal to its home, the farm or the water
-18. **Wash the Animal** — rub the mud off with a finger until it shines
+18. **Wash the Animal** — soap, shower and towel dry a muddy friend in the bathtub. Give the rubber duck a squeeze too!
 19. **Trace It** — choose Alphabet, Shapes, Numbers, or Animals and follow each dotted stroke
 20. **Play House** — tap a picture to visit the playroom, kitchen, bath or garden. Give the baby Teddy, tap the heart for a hug, bake muffins, wash the duck, or water a seedling for Bunny. The little album saves eight discoveries on this device. Tap any picture to revisit its activity.
 21. **Baby Boo** — explore the lavender house, jungle path and moonlit pond with Boo and Purple Monster; carry objects, glow, share candies, send a candy or flower on a leaf boat, and return to Mommy and Daddy. Tap or drag, with per-child saved adventures and optional sound.
@@ -102,6 +102,7 @@ and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
+- **v5.35** — [Phase 1](docs/REDESIGN.md) brings the animal café and bath to phones and tablets. Both games work with taps alone.
 - **v5.34** — a new Play House with four rooms, tap or drag controls, original storybook artwork, bedtime lighting and a local family album. The previous garden, wardrobe and photo data stay on the device.
 
 - **v5.29** — Baby Boo phase one: a connected three-place jungle adventure using the approved family and Purple Monster drawings. Includes touch movement, carrying and dropping props, Boo’s warm glow, candy sharing, a repeatable leaf-boat gift, a family homecoming, per-child saves, quiet-motion support and offline art.

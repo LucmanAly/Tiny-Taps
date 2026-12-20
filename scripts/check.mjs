@@ -452,6 +452,7 @@ if (legacyAnimalPath.test(sw)) errors.push('Legacy animal artwork remains in the
 
 // Exercise all four rooms, including the garden's flying bird, with both motion settings.
 await import('./check-cottage.mjs');
+await import('./check-care.mjs');
 
 if (errors.length) {
   console.error(errors.join('\n'));

@@ -11,6 +11,9 @@ usable without reading.
 - `js/app.js` — boot, menus, game shell, settings, navigation, and shared context.
 - `js/games/` — one module per mini-game plus the registry in `js/games/index.js`.
 - `js/games/babyboo/` — `model.js` owns serializable item/boat/adventure rules; `peekaboo.js` owns interruptible round timing/choices; `grove.js` owns temporary musical-log responses and sound coalescing; `world.js` owns lifecycle, gestures, movement, scene transitions and accessible hit targets; `art.js` draws scenery and animates anchored approved cutouts. `assets/babyboo/manifest.json` records layers, pivots, joints and provenance; `docs/baby-boo/` contains the game brief, combined project bible and asset catalog.
+- `js/games/care/` — Feed Me and Wash the Animal share rules in `model.js`,
+  geometry in `layout.js`, drawing in `art.js` and `paint.js`, and input,
+  accessibility, sound and cleanup in `stage.js`. Art lives in `assets/care/`.
 - `js/games/playhouse/` — cottage rules and activities in `model.js`, gestures,
   keyboard controls and lifecycle in `house.js`, art and layout in `art.js`,
   `scenery.js` and `paint.js`, wordless reactions in `voices.js`. The entry
@@ -49,7 +52,7 @@ The current registry contains 25 games:
 5. Counting — tap animals in order and hear number words; `js/games/counting.js` `start`.
 6. Number Book — page through spoken numbers from 0–100 or tens/place values through one trillion; `js/games/numberbook.js` `start`.
 7. Puzzle Fit — fit animal silhouettes, or Shapes mode's Shape Builder: drag (or tap, then tap an outline) 3–6 chunky shape pieces into a toy's dashed outlines, then the finished toy comes alive (drives, sails, launches, opens its door for an animal); `js/games/puzzle.js` `start`, blueprints in `js/data/builds.js`.
-8. Feed Me — drag (or just tap) the correct food to an animal; `js/games/feedme.js` `start`.
+8. Feed Me — match a picture order, prepare a snack and serve three bites at the café. Entry in `js/games/feedme.js`.
 9. Coloring — pick sketches from a collapsible thumbnail sidebar (All or Characters; an overlay that starts closed on every screen), fill grouped regions including the parrot, Undo fills one at a time, unfinished pictures persist (and reopen) between visits, save with the separate Done button, and grown-ups hold ⤓ in the gallery to export a PNG; `js/games/coloring.js` `start`.
 10. Matching — find the matching animal-card pair; `js/games/memory.js` `start`.
 11. Music — free-play rainbow xylophone that remembers the tune just tapped (replay button lights the bars), keeps up to six tunes as chips, and can swap notes for a pitched animal recording; `js/games/music.js` `start`.
@@ -59,7 +62,7 @@ The current registry contains 25 games:
 15. Big or Small — choose the requested size; `js/games/bigsmall.js` `makeRoundGame` config.
 16. Patterns — select the next color in a sequence; `js/games/pattern.js` `makeRoundGame` config.
 17. Sort It — drag (or tap, then tap a home) animals to their habitat; `js/games/sort.js` `start`.
-18. Wash the Animal — rub a Canvas mud layer away; `js/games/wash.js` `start`.
+18. Wash the Animal — soap muddy spots, rinse and towel dry a guest by tapping or rubbing. Entry in `js/games/wash.js`.
 19. Trace It — trace letters, shapes, numbers, animal-specific paths, and the playing child's own name (from Settings → Children); a glowing dot demonstrates each stroke first and again after a quiet spell; parents choose the path width; `js/games/trace.js` `start`.
 20. Play House — four illustrated rooms, tappable furniture, sharing, baking, washing Ducky, growing produce, and a picture album with eight memories per child. Tapping works throughout. Toys and both siblings can also be dragged.
 21. Baby Boo — connected house/path/pond adventure with optional Pumpkin Patch peekaboo and Firefly Grove musical-log branches, carrying, glow, candy sharing, leaf-boat gifts and homecoming; `js/games/babyboo.js`, modules in `js/games/babyboo/`, approved layered art in `assets/babyboo/`; per-child saves under `childKey('tinytaps-babyboo-v1')`.
