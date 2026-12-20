@@ -105,3 +105,12 @@ The café and bathroom sets in both orientations, the serving board, the
 bathtub and the prop and snack sheets in `assets/care/` are original
 illustrations created for Tiny Taps with OpenAI image generation. Both
 games reuse the shared animal cutouts and the recordings credited above.
+
+## Counting, Matching and Patterns
+
+The nine WebP files in `assets/playpark/` contain original Tiny Taps
+illustrations made with OpenAI image generation, including the scenery,
+orchard tree, basket, nest, door, fruit and toy vehicles. The games use
+the shared storybook animal cutouts and animal recordings credited above.
+The bus, train cars and tracks are drawn in Canvas. Numerals use the bundled
+Fredoka font under the SIL Open Font License in `boo-crew/quiz/fredoka-license.txt`.

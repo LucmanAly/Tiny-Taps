@@ -12,18 +12,18 @@ nothing to buy, works offline once loaded:
 2. **Animal Sounds** — hear an authentic recording, tap the animal that makes it
 3. **Colors** — tap the balloon that matches the color
 4. **Shapes** — tap the shape that fits the dashed outline
-5. **Counting** — tap each animal to count it aloud; badges and a big numeral track the count (1–5 or 1–10 — press-and-hold the corner button)
+5. **Counting** — pick apples, fill a bus and hatch eggs. Hold the range button for two seconds to switch between 1–5 and 1–10.
 6. **Number Book** — tap one giant number to hear it and turn the page; switch between every number from 0–100 and tens/place values through one trillion, with an instant reset
 7. **Puzzle Fit** — choose Animals or Shapes; fit animal silhouettes, or build a toy from chunky shapes (car, rocket, boat, house, train…) and watch it come alive
 8. **Feed Me** — match an animal’s picture order, prepare its snack and serve three bites in a sunny café
 9. **Coloring** — choose any sketch from the picture sidebar (including a parrot), fill complete grouped regions, and save with a separate Done button to an in-app gallery
-10. **Matching** — flip four cards, find the two matching friends
+10. **Matching** — peek behind the wooden doors, then find two, three or four pairs of animals, fruit or vehicles.
 11. **Music** — a rainbow xylophone; pure free play
 12. **Bubbles** — pure free play; pop the bubbles
 13. **Stickers** — big wins award animal stickers into a collection book
 14. **Shadow Match** — tap the animal that matches the silhouette
 15. **Big or Small** — tap the big (or little) version of the animal
-16. **Patterns** — a color sequence marches by; tap what comes next
+16. **Patterns** — tap the train to replay a musical pattern, then choose the picture for the last carriage.
 17. **Sort It** — drag each animal to its home, the farm or the water
 18. **Wash the Animal** — soap, shower and towel dry a muddy friend in the bathtub. Give the rubber duck a squeeze too!
 19. **Trace It** — choose Alphabet, Shapes, Numbers, or Animals and follow each dotted stroke
@@ -38,8 +38,8 @@ The animal library spans 23 friends — from cat and cow to dinosaur, shark,
 giraffe and zebra. Seventeen of them come with authentic recorded sounds; when a
 game shows a single animal, it says hello with its real voice.
 
-Gameplay is intentionally quiet. Counting and Number Book speak only a tapped
-number, Big or Small speaks only the target size at round start, Trace It
+Gameplay is intentionally quiet. Counting says a number when an item lands,
+Number Book speaks only a tapped number, Big or Small speaks only the target size at round start, Trace It
 speaks only the completed letter, shape, number, or animal name, and Play House
 says only a single name (an animal, a toy, a food, the weather).
 Recorded parent praise and encouragement remain active. The Home button
@@ -102,6 +102,7 @@ and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
+- **v5.36** — [Phase 2](docs/REDESIGN.md) adds three counting scenes, wooden matching doors and musical pattern trains. Each game can be played with taps alone.
 - **v5.35** — [Phase 1](docs/REDESIGN.md) brings the animal café and bath to phones and tablets. Both games work with taps alone.
 - **v5.34** — a new Play House with four rooms, tap or drag controls, original storybook artwork, bedtime lighting and a local family album. The previous garden, wardrobe and photo data stay on the device.
 

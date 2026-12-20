@@ -14,6 +14,10 @@ usable without reading.
 - `js/games/care/` — Feed Me and Wash the Animal share rules in `model.js`,
   geometry in `layout.js`, drawing in `art.js` and `paint.js`, and input,
   accessibility, sound and cleanup in `stage.js`. Art lives in `assets/care/`.
+- `js/games/playpark/` — Counting, Matching and Patterns share round rules in
+  `rules.js`, hit targets in `layout.js`, art loading in `art.js` and input and
+  timing in `stage.js`. Each scene has its own painter. Run `scripts/check-park.mjs`
+  to exercise the rules and layouts. New picture sheets live in `assets/playpark/`.
 - `js/games/playhouse/` — cottage rules and activities in `model.js`, gestures,
   keyboard controls and lifecycle in `house.js`, art and layout in `art.js`,
   `scenery.js` and `paint.js`, wordless reactions in `voices.js`. The entry
@@ -49,18 +53,18 @@ The current registry contains 25 games:
 2. Animal Sounds — match a recording to its animal; `js/games/sounds.js` `start`.
 3. Colors — match a displayed color to a balloon; `js/games/colors.js` `start`.
 4. Shapes — match a dotted outline to a filled shape; `js/games/shapes.js` `start`.
-5. Counting — tap animals in order and hear number words; `js/games/counting.js` `start`.
+5. Counting — gather apples, board passengers or fill a nest. The number word plays on arrival in `js/games/counting.js`.
 6. Number Book — page through spoken numbers from 0–100 or tens/place values through one trillion; `js/games/numberbook.js` `start`.
 7. Puzzle Fit — fit animal silhouettes, or Shapes mode's Shape Builder: drag (or tap, then tap an outline) 3–6 chunky shape pieces into a toy's dashed outlines, then the finished toy comes alive (drives, sails, launches, opens its door for an animal); `js/games/puzzle.js` `start`, blueprints in `js/data/builds.js`.
 8. Feed Me — match a picture order, prepare a snack and serve three bites at the café. Entry in `js/games/feedme.js`.
 9. Coloring — pick sketches from a collapsible thumbnail sidebar (All or Characters; an overlay that starts closed on every screen), fill grouped regions including the parrot, Undo fills one at a time, unfinished pictures persist (and reopen) between visits, save with the separate Done button, and grown-ups hold ⤓ in the gallery to export a PNG; `js/games/coloring.js` `start`.
-10. Matching — find the matching animal-card pair; `js/games/memory.js` `start`.
+10. Matching — open wooden doors to find pairs of animals, fruit or vehicles. Entry in `js/games/memory.js`.
 11. Music — free-play rainbow xylophone that remembers the tune just tapped (replay button lights the bars), keeps up to six tunes as chips, and can swap notes for a pitched animal recording; `js/games/music.js` `start`.
 12. Bubbles — free-play Canvas bubble popping; `js/games/bubbles.js` `start`.
 13. Sticker Book — a book of three sticker sets (Animals, Shape Builder Toys, Feed Me Treats) plus Farm, Jungle and Ocean scenes to decorate with earned stickers (tap or drag in, drag around, drag back to the tray to remove); `js/games/stickers.js` `start`, sets in `js/engine/stickers.js`.
 14. Shadow Match — identify an animal silhouette; `js/games/shadow.js` `makeRoundGame` config.
 15. Big or Small — choose the requested size; `js/games/bigsmall.js` `makeRoundGame` config.
-16. Patterns — select the next color in a sequence; `js/games/pattern.js` `makeRoundGame` config.
+16. Patterns — replay a train of pictures and fill the empty car. Entry in `js/games/pattern.js`.
 17. Sort It — drag (or tap, then tap a home) animals to their habitat; `js/games/sort.js` `start`.
 18. Wash the Animal — soap muddy spots, rinse and towel dry a guest by tapping or rubbing. Entry in `js/games/wash.js`.
 19. Trace It — trace letters, shapes, numbers, animal-specific paths, and the playing child's own name (from Settings → Children); a glowing dot demonstrates each stroke first and again after a quiet spell; parents choose the path width; `js/games/trace.js` `start`.
@@ -93,7 +97,7 @@ The current registry contains 25 games:
 - Computer voice and saved parent voice are separate systems.
 - `speech.speak` is intentionally silent legacy compatibility; do not re-enable it.
 - Computer voice uses `speech.speakWord` only in four gameplay modules:
-  Counting tapped numbers, Big/Small round-start target, Trace It completed
+  Counting numbers on landing, Big/Small round-start target, Trace It completed
   item name, and Play House interaction cues (one name each, routed through
   `say` in `js/games/playhouse.js`; `js/games/playhouse/*` must not call
   `speakWord` directly). Number Book and My First Words (including Find it)

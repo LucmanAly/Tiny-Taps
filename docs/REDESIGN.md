@@ -23,16 +23,29 @@ Try the following in the preview.
 
 ## Phase 2 · Counting, Matching and Patterns
 
-- **Counting** starts with one apple and an empty basket. Later, put passengers
-  on a bus or eggs into nests. Say each number once when an object lands.
-- **Matching** starts with two pairs behind wooden doors. Add animals, vehicles
-  and fruit, then expand the board after comfortable wins. Keep the first pair
-  visible long enough for a child to compare.
-- **Patterns** completes a row of train cars, fruit or animals. Start with two
-  alternating pictures, show the gap clearly and animate the finished line.
+**Counting** opens in the orchard. Tap an apple or move it to the basket.
+On the next rounds, board the bus and help the eggs hatch. A child can also
+tap the destination to bring over one item at a time. Hold the range button
+beside the number for two seconds to change the maximum for this child.
 
-Check that a second finger cannot count an item twice or flip a third door.
-Keep shape and silhouette cues for children who cannot distinguish the colors.
+**Matching** shows a quick peek before the wooden doors swing shut. Start
+with two pairs. As the child gets comfortable the board grows to six doors,
+then eight. Animals, fruit and vehicles each have a picture button at the top.
+
+**Patterns** plays a bell for each picture on the train. Tap the train to
+hear it again. Tap or drag the missing picture into the last carriage to
+send it on its way. Look for alternating pictures first, then groups of three.
+
+Try these checks in the preview.
+
+- Tap the same apple twice, then several different passengers quickly. Each
+  piece should arrive once, with its own number. Change scenes during a flight.
+- Open two different doors and immediately try a third. Wait for the doors
+  to close, then match a pair. The two matching pictures should stay visible.
+- Mute the game, replay the train, choose a different picture and try again.
+  Look for the visual cue and check that the puzzle stays the same.
+- Rotate during a round, try the keyboard and leave during a celebration.
+  Check a second child's range separately. Test offline after installing the PWA.
 
 ## Phase 3 · Paint Pots and Stickers
 

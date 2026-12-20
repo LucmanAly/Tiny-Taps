@@ -57,8 +57,8 @@ old calls remain harmless so unrelated games do not need invasive rewrites.
 
 There are exactly four gameplay modules:
 
-1. `js/games/counting.js` calls `speakWord(WORDS[counted])` when an uncounted
-   animal is tapped. The utterance is only `one` through `ten`.
+1. `js/games/counting.js` calls `speakWord(WORDS[counted])` when a counted
+   object lands. The utterance is only `one` through `ten`.
 2. `js/games/bigsmall.js` calls `speakWord` after rendering each new round. The
    utterance is only `Big` or `Small`; idle reprompting does not repeat it.
 3. `js/games/trace.js` awaits `speakWord(current.spoken)` after the final valid
@@ -187,9 +187,19 @@ Correct selection fills the target and advances; difficulty controls choices.
 
 ### Counting
 
-`js/games/counting.js` creates one to ten copies of an animal. Each animal can be
-tapped once, receives an ordinal badge, advances the large numeral, and speaks
-only that number word. A parent-gated control switches the configured maximum.
+The Counting, Matching and Patterns adapters share `js/games/playpark/stage.js`.
+It loads the current pictures before each round, places labelled buttons over
+the canvas using `layout.js`, and uses the same actions for touch and keyboard.
+Each round owns its timers. Switching themes, returning Home and exiting a mix
+cancel the old work. The static scenery is rendered separately from moving
+pieces. Each scene also has a reduced-motion presentation.
+
+`js/games/counting.js` supplies the number words. In `playpark/rules.js`,
+`reserve` assigns a tapped or dragged item to the next slot immediately.
+`land` increments the numeral once per arrival, even if the child picked the
+last egg first. Tapping the basket, bus or nest moves the next available item.
+Holding the range button for two seconds changes the child's existing
+`tinytaps-count-max` setting. Difficulty chooses a range within that limit.
 
 ### Number Book
 
@@ -293,8 +303,12 @@ precached offline.
 
 ### Matching
 
-`js/games/memory.js` creates two pairs of animal cards, locks while resolving a
-pair, leaves matches open, and flips misses back after gentle feedback.
+`js/games/memory.js` starts a board with two, three or four pairs. The
+opening peek begins after loading. While the pictures are hidden, button names
+give only the door number. Two open doors lock input during comparison.
+A match stays open with a check mark. A miss closes both doors after a pause.
+After repeated misses the next matching door glows. The theme changes after
+a completed board. Difficulty is read at the start of the next board.
 
 ### Music
 
@@ -343,8 +357,11 @@ of every round. `reprompt()` is intentionally silent.
 
 ### Patterns
 
-`js/games/pattern.js` generates AB, AAB, or ABC color sequences according to
-adaptive difficulty and asks for the next color visually.
+`js/games/pattern.js` uses fruit, animals and vehicles to build AB, AAB and
+ABC patterns. Each distinct picture gets a bell pitch. Tap the train to
+replay the visible sequence. On a narrow phone each picture is enlarged in
+turn. Select or drag the last picture into the empty carriage to complete
+the pattern. A miss gives a visual hint and keeps the same train.
 
 ### Sort It
 
