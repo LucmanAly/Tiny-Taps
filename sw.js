@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.36';
+const VERSION = 'tiny-taps-v5.37';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -247,6 +247,18 @@ const ASSETS = [
   'manifest.webmanifest',
   'css/main.css',
   'css/games.css',
+  'css/studio.css',
+  'assets/studio/farm.webp',
+  'assets/studio/jungle.webp',
+  'assets/studio/ocean.webp',
+  'assets/studio/pots.webp',
+  'assets/studio/table.webp',
+  'js/games/studio/bowl.js',
+  'js/games/studio/palette.js',
+  'js/games/studio/pictures.js',
+  'js/games/studio/scenes.js',
+  'js/games/studio/show.js',
+  'js/games/studio/tools.js',
   'js/app.js',
   'js/data/animals.js',
   'js/data/animal-art.js',

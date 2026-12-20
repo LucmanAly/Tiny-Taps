@@ -16,11 +16,11 @@ nothing to buy, works offline once loaded:
 6. **Number Book** — tap one giant number to hear it and turn the page; switch between every number from 0–100 and tens/place values through one trillion, with an instant reset
 7. **Puzzle Fit** — choose Animals or Shapes; fit animal silhouettes, or build a toy from chunky shapes (car, rocket, boat, house, train…) and watch it come alive
 8. **Feed Me** — match an animal’s picture order, prepare its snack and serve three bites in a sunny café
-9. **Coloring** — choose any sketch from the picture sidebar (including a parrot), fill complete grouped regions, and save with a separate Done button to an in-app gallery
+9. **Coloring** — fill a sketch with familiar colors or paint mixed in Paint Pots. Pick a picture from the sidebar, undo a fill or save it to the gallery.
 10. **Matching** — peek behind the wooden doors, then find two, three or four pairs of animals, fruit or vehicles.
 11. **Music** — a rainbow xylophone; pure free play
 12. **Bubbles** — pure free play; pop the bubbles
-13. **Stickers** — big wins award animal stickers into a collection book
+13. **Stickers** — decorate a farm, jungle or ocean with nine starter stickers and the ones you earn. Add an animal, a toy and a snack to bring the scene to life.
 14. **Shadow Match** — tap the animal that matches the silhouette
 15. **Big or Small** — tap the big (or little) version of the animal
 16. **Patterns** — tap the train to replay a musical pattern, then choose the picture for the last carriage.
@@ -31,7 +31,7 @@ nothing to buy, works offline once loaded:
 21. **Baby Boo** — explore the lavender house, jungle path and moonlit pond with Boo and Purple Monster; carry objects, glow, share candies, send a candy or flower on a leaf boat, and return to Mommy and Daddy. Tap or drag, with per-child saved adventures and optional sound.
 22. **My First Words** — a flashcard deck with storybook animal illustrations, everyday object photos, and Animals, Shark Family, and Objects filters; tap the pictured object to hear its name in one consistent bundled voice, or swipe anywhere on the game screen to move through the selected deck
 23. **Things That Go** — open garage doors to send vehicles on their way, or listen to a vehicle sound and find its picture
-24. **Paint Pots** — add two paints, stir to mix, and keep the colors made; Make it asks for a picture's color
+24. **Paint Pots** — mix freely or match a color. Paint a car, sailboat, flower, rocket, balloon or cupcake, then use the same shade in Coloring.
 25. **Silly Faces** — dress up a kid, monster, potato, or robot with playful face parts, hats, and extras
 
 The animal library spans 23 friends — from cat and cow to dinosaur, shark,
@@ -102,6 +102,7 @@ and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
+- **v5.37** — [Phase 3](docs/REDESIGN.md) connects Paint Pots to Coloring and gives each child a starter pack, three playable sticker scenes and Undo.
 - **v5.36** — [Phase 2](docs/REDESIGN.md) adds three counting scenes, wooden matching doors and musical pattern trains. Each game can be played with taps alone.
 - **v5.35** — [Phase 1](docs/REDESIGN.md) brings the animal café and bath to phones and tablets. Both games work with taps alone.
 - **v5.34** — a new Play House with four rooms, tap or drag controls, original storybook artwork, bedtime lighting and a local family album. The previous garden, wardrobe and photo data stay on the device.

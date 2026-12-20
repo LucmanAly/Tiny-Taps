@@ -29,7 +29,7 @@ const versionSource = fs.readFileSync(path.join(root, 'js/data/version.js'), 'ut
 const releaseVersion = (versionSource.match(/VERSION = '([^']+)'/) || [])[1];
 if (!releaseVersion) errors.push('Could not read displayed release version');
 else {
-  for (const asset of ['css/main.css', 'css/games.css', 'js/app.js']) {
+  for (const asset of ['css/main.css', 'css/games.css', 'css/studio.css', 'js/app.js']) {
     if (!indexHtml.includes(`${asset}?v=${releaseVersion}`)) {
       errors.push(`index.html does not use the ${releaseVersion} cache key for ${asset}`);
     }
@@ -454,6 +454,7 @@ if (legacyAnimalPath.test(sw)) errors.push('Legacy animal artwork remains in the
 await import('./check-cottage.mjs');
 await import('./check-care.mjs');
 await import('./check-park.mjs');
+await import('./check-studio.mjs');
 
 if (errors.length) {
   console.error(errors.join('\n'));

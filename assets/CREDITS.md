@@ -114,3 +114,11 @@ orchard tree, basket, nest, door, fruit and toy vehicles. The games use
 the shared storybook animal cutouts and animal recordings credited above.
 The bus, train cars and tracks are drawn in Canvas. Numerals use the bundled
 Fredoka font under the SIL Open Font License in `boo-crew/quiz/fredoka-license.txt`.
+
+## Paint Pots and Stickers
+
+The table, paint jars and Farm, Jungle and Ocean backgrounds in
+`assets/studio/` are original Tiny Taps illustrations made with OpenAI
+image generation and packed as WebP. The six pictures, brush, bowl and
+controls are drawn in SVG. Starter stickers reuse the shared animal art
+and the fruit and toy vehicles from Counting, Matching and Patterns.

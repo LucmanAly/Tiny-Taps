@@ -4,6 +4,8 @@
 import { animal } from '../data/animals.js';
 import { S as TXT } from '../data/strings.js';
 import { childKey } from '../engine/children.js';
+import { paletteExtras } from './studio/palette.js';
+import { paletteIcon } from './studio/tools.js';
 
 // Finished pictures, saved as colored SVG snapshots.
 const GALLERY_KEY = 'tinytaps-gallery';
@@ -581,6 +583,7 @@ function start(ctx) {
   sidebarButton.className = 'big-btn coloring-pictures-toggle';
   sidebarButton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Pictures</span>`;
   sidebarButton.setAttribute('aria-controls', sidebar.id);
+  sidebarButton.setAttribute('aria-label', 'Pictures');
   let sidebarOpen = false;
   sidebarButton.addEventListener('click', () => {
     audio.pop();
@@ -603,26 +606,50 @@ function start(ctx) {
   stage.append(sidebarBackdrop, sidebar, workspace);
 
   const dots = [];
-  PALETTE.forEach(({ color, name }) => {
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = 'palette-dot';
-    dot.style.background = `radial-gradient(circle at 35% 30%, ${color}cc, ${color})`;
-    dot.setAttribute('aria-label', name);
-    dot.setAttribute('aria-pressed', String(color === selected));
-    dot.addEventListener('click', () => {
-      selected = color;
-      dots.forEach(button => {
-        const active = button === dot;
-        button.classList.toggle('selected', active);
-        button.setAttribute('aria-pressed', String(active));
+  const extras = paletteExtras();
+  function renderPalette(list) {
+    bar.replaceChildren();
+    bar.classList.toggle('from-pots', list === extras);
+    dots.length = 0;
+    list.forEach(({ color, name }) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'palette-dot';
+      dot.style.background = `radial-gradient(circle at 35% 30%, ${color}cc, ${color})`;
+      dot.setAttribute('aria-label', name);
+      dot.classList.toggle('selected', color === selected);
+      dot.setAttribute('aria-pressed', String(color === selected));
+      dot.addEventListener('click', () => {
+        selected = color;
+        dots.forEach(button => {
+          const active = button === dot;
+          button.classList.toggle('selected', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        audio.pop();
       });
-      audio.pop();
+      bar.appendChild(dot);
+      dots.push(dot);
     });
-    bar.appendChild(dot);
-    dots.push(dot);
-  });
-  dots[3].classList.add('selected');
+  }
+  renderPalette(PALETTE);
+  if (extras.length) {
+    // Swap within the original grid, leaving the whole drawing visible.
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'mixed-palette';
+    toggle.setAttribute('aria-label', 'Colors I mixed in Paint Pots');
+    toggle.setAttribute('aria-pressed', 'false');
+    toggle.innerHTML = paletteIcon + extras.slice(0, 3).map(({ color }) =>
+      '<i style="background:' + color + '"></i>').join('');
+    toggle.addEventListener('click', () => {
+      const active = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(active));
+      renderPalette(active ? extras : PALETTE);
+      audio.pluck();
+    });
+    workspace.insertBefore(toggle, toolbar);
+  }
 
   // Completion is a separate action above the picture, never a palette item.
   const done = document.createElement('button');

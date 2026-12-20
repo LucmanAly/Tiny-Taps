@@ -1,388 +1,285 @@
-import { animalArt } from '../data/animal-art.js';
-// Paint Pots: color mixing. Drop two paints into the pot (drag them, or just
-// tap a jar), then stir — round and round with a finger, or tap the spoon —
-// and watch the swirl turn into a new color.
-//
-// Mix: free play; every color made goes on the shelf.
-// Make it: a picture waits in a color; make that color to paint it. Level 1
-// asks for orange, green and purple; later levels add the white-made tints.
-//
-// No words anywhere: paint splashes, stirring swishes and a chime.
-
-import { makeDraggable } from '../engine/drag.js';
-import { pick } from '../engine/rand.js';
-import { childKey } from '../engine/children.js';
-
-const MODE_KEY = 'tinytaps-paintpots-mode';
-const INK = '#3a3357';
-
-const PAINTS = [
-  { id: 'red', color: '#f0453a' },
-  { id: 'yellow', color: '#ffd23f' },
-  { id: 'blue', color: '#2f7cf0' },
-  { id: 'white', color: '#ffffff' },
-];
-
-// What two paints make. Hand-picked so it looks like real paint (plain RGB
-// averaging would turn yellow and blue grey).
-const MIXES = {
-  'red+yellow': { id: 'orange', color: '#ff8c1a' },
-  'blue+yellow': { id: 'green', color: '#3dbb3d' },
-  'blue+red': { id: 'purple', color: '#8b4fd8' },
-  'red+white': { id: 'pink', color: '#ff8fb8' },
-  'white+yellow': { id: 'light yellow', color: '#fff1a0' },
-  'blue+white': { id: 'light blue', color: '#8fd3ff' },
-};
-
-function mixOf(a, b) {
-  if (a.id === b.id) return { id: a.id, color: a.color };
-  return MIXES[[a.id, b.id].sort().join('+')];
-}
-
-// Make it: a picture for each color to make, drawn with {C} as its paint.
-
-// Keep the new animal's shading and face while making its paint color exact.
-function paintedAnimal(id) {
-  return '<defs><filter id="{K}" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0" result="gray"/><feFlood flood-color="{C}" result="paint"/><feBlend in="gray" in2="paint" mode="multiply" result="colored"/><feComposite in="colored" in2="SourceGraphic" operator="in"/></filter></defs><image href="' + animalArt(id) + '" width="100" height="100" filter="url(#{K})"/>';
-}
-
-const TARGETS = [
-  { id: 'orange', level: 1, art: '<path d="M50 30 C66 30 70 44 64 60 L52 92 Q50 96 48 92 L36 60 C30 44 34 30 50 30 Z" fill="{C}" stroke="#3a3357" stroke-width="3" stroke-linejoin="round"/><path d="M44 42 H54 M42 54 H50 M46 66 H54" stroke="#3a3357" stroke-width="2.5" stroke-linecap="round" opacity=".5"/><path d="M50 30 C46 18 38 12 30 12 C34 20 40 26 48 30 M50 30 C52 16 58 8 66 6 C64 16 58 24 52 30" fill="#4db84d" stroke="#3a3357" stroke-width="3" stroke-linejoin="round"/>' },
-  { id: 'green', level: 1, art: paintedAnimal('frog') },
-  { id: 'purple', level: 1, art: '<path d="M50 20 V10 M50 14 Q60 6 70 12" fill="none" stroke="#4db84d" stroke-width="4" stroke-linecap="round"/>' + [[50, 28], [38, 40], [62, 40], [26, 52], [50, 52], [74, 52], [38, 64], [62, 64], [50, 76]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="{C}" stroke="#3a3357" stroke-width="3"/>`).join('') },
-  { id: 'pink', level: 2, art: paintedAnimal('pig') },
-  { id: 'light blue', level: 2, art: '<path d="M50 10 C62 32 78 46 78 64 A28 28 0 0 1 22 64 C22 46 38 32 50 10 Z" fill="{C}" stroke="#3a3357" stroke-width="3" stroke-linejoin="round"/><path d="M36 64 A14 14 0 0 0 46 80" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>' },
-  { id: 'light yellow', level: 3, art: '<path d="M50 8 L61 36 L91 37 L67 55 L76 84 L50 67 L24 84 L33 55 L9 37 L39 36 Z" fill="{C}" stroke="#3a3357" stroke-width="3" stroke-linejoin="round"/><circle cx="42" cy="48" r="3" fill="#3a3357"/><circle cx="58" cy="48" r="3" fill="#3a3357"/><path d="M43 57 Q50 62 57 57" fill="none" stroke="#3a3357" stroke-width="2.5" stroke-linecap="round"/>' },
-];
-const colorOf = id => (Object.values(MIXES).find(m => m.id === id) || {}).color;
-
-function hexToRgb(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  return [n >> 16, (n >> 8) & 255, n & 255];
-}
-
-function lerpColor(a, b, t) {
-  const A = hexToRgb(a);
-  const B = hexToRgb(b);
-  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`;
-}
-
-const ICON = `
-<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-  <ellipse cx="50" cy="56" rx="38" ry="12" fill="#8b4fd8"/>
-  <path d="M50 56 m-22 0 a22 7 0 1 0 44 0" fill="none" stroke="#2f7cf0" stroke-width="5"/>
-  <path d="M12 56 Q14 88 50 88 Q86 88 88 56" fill="#e9e4f5" stroke="#3a3357" stroke-width="4"/>
-  <ellipse cx="50" cy="56" rx="38" ry="12" fill="none" stroke="#3a3357" stroke-width="4"/>
-  <circle cx="24" cy="22" r="10" fill="#f0453a"/><circle cx="76" cy="20" r="10" fill="#2f7cf0"/>
-  <path d="M60 50 L78 14" stroke="#c98a4b" stroke-width="7" stroke-linecap="round"/>
-</svg>`;
-
-const SPOON = '<svg viewBox="0 0 40 100" aria-hidden="true"><ellipse cx="20" cy="18" rx="14" ry="17" fill="#d9a066" stroke="#3a3357" stroke-width="3"/><rect x="16" y="32" width="8" height="64" rx="4" fill="#d9a066" stroke="#3a3357" stroke-width="3"/></svg>';
-const MIX_TAB = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="5" fill="#f0453a"/><circle cx="16" cy="9" r="5" fill="#ffd23f" opacity=".9"/><circle cx="12" cy="16" r="5" fill="#2f7cf0" opacity=".85"/></svg>';
-const MAKE_TAB = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="#fff" stroke="#8b4fd8" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#8b4fd8"/></svg>';
+import { studio, gestures, element, button, inside, center, paletteIcon } from './studio/tools.js';
+import { jars, pigments, blend, newPot, pour, stir, mode, saveMode,
+  nextGoal, colors, remember } from './studio/palette.js';
+import { sheets, drawing } from './studio/pictures.js';
+import { bowl, potIcon, mixIcon, targetIcon, drop, tintBowl } from './studio/bowl.js';
+import { tapPlaceEnabled } from '../engine/drag.js';
 
 function start(ctx) {
-  const { stage, audio, celebrate, setReprompt, difficulty, recordOutcome } = ctx;
-  let alive = true;
-  let mode = localStorage.getItem(childKey(MODE_KEY)) === 'make' ? 'make' : 'mix';
-  let inPot = [];         // up to two paints
-  let mixT = 0;           // 0 = two swirls, 1 = fully mixed
-  let result = null;
-  let busy = false;
-  let target = null;
-  let lastTarget = null;
-  let made = 0;
-  let stir = null;        // finger-stirring state
-  const shelf = [];
-  const timers = new Set();
-  const later = (ms, fn) => {
-    const id = setTimeout(() => { timers.delete(id); if (alive) fn(); }, ms);
-    timers.add(id);
-  };
+  const {stage,audio,celebrate}=ctx;
+  const ui=studio(stage,'paint-room');
+  const {root}=ui;
+  const shelf=colors();
+  let kind=mode(), sheet=0, pot=newPot(), goal=nextGoal(ctx.difficulty());
+  let locked=false, lastMiss=false, made=0, open=false;
 
-  const shell = document.createElement('div');
-  shell.className = 'pp-shell';
-  shell.innerHTML = `
-    <div class="puzzle-tabs sticker-tabs pp-tabs"></div>
-    <div class="pp-main">
-      <div class="pp-jars"></div>
-      <div class="pp-center">
-        <div class="pp-pot" aria-label="Mixing pot">
-          <svg class="pp-pot-svg" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
-            <defs><clipPath id="pp-surface"><ellipse cx="100" cy="46" rx="84" ry="26"/></clipPath></defs>
-            <path d="M14 46 Q18 140 100 142 Q182 140 186 46" fill="#efeaf8" stroke="${INK}" stroke-width="5"/>
-            <ellipse cx="100" cy="46" rx="86" ry="28" fill="#d8d0ea" stroke="${INK}" stroke-width="5"/>
-            <g clip-path="url(#pp-surface)">
-              <rect class="pp-paint" x="10" y="14" width="180" height="70" fill="transparent"/>
-              <g class="pp-swirl" style="transform-origin:100px 46px">
-                <path class="pp-swirl-path" d="M100 46 m0 0 a6 4 0 0 1 12 0 a14 9 0 0 1 -28 0 a22 14 0 0 1 44 0 a30 19 0 0 1 -60 0 a38 24 0 0 1 76 0 a46 29 0 0 1 -92 0 a54 34 0 0 1 108 0" fill="none" stroke="transparent" stroke-width="10" stroke-linecap="round"/>
-              </g>
-              <ellipse class="pp-shine" cx="70" cy="36" rx="22" ry="5" fill="#fff" opacity="0"/>
-            </g>
-          </svg>
-        </div>
-        <button class="pp-spoon" aria-label="Stir">${SPOON}</button>
-      </div>
-      <div class="pp-side"></div>
-    </div>`;
-  stage.appendChild(shell);
-
-  const tabs = shell.querySelector('.pp-tabs');
-  const jars = shell.querySelector('.pp-jars');
-  const pot = shell.querySelector('.pp-pot');
-  const paintRect = shell.querySelector('.pp-paint');
-  const swirl = shell.querySelector('.pp-swirl');
-  const swirlPath = shell.querySelector('.pp-swirl-path');
-  const shine = shell.querySelector('.pp-shine');
-  const spoon = shell.querySelector('.pp-spoon');
-  const side = shell.querySelector('.pp-side');
-
-  [['mix', 'Mix', MIX_TAB], ['make', 'Make it', MAKE_TAB]].forEach(([id, label, icon]) => {
-    const b = document.createElement('button');
-    b.className = 'puzzle-tab sticker-tab';
-    b.dataset.mode = id;
-    b.innerHTML = `${icon}<span>${label}</span>`;
-    b.addEventListener('pointerdown', e => {
-      e.stopPropagation();
-      if (!alive || mode === id) return;
-      mode = id;
-      try { localStorage.setItem(childKey(MODE_KEY), mode); } catch (err) { /* optional */ }
-      audio.pop();
-      empty(true);
-      renderSide();
-    });
-    tabs.appendChild(b);
+  const nav=element(root,'div','studio-nav');
+  const mix=button(nav,'','Mix freely',mixIcon,()=>change('mix'));
+  const make=button(nav,'','Make a color',targetIcon,()=>change('make'));
+  const paints=button(nav,'','My mixed colors',paletteIcon,()=>toggleColors(!open));
+  const desk=element(root,'div','desk');
+  const page=element(desk,'div','sheet');
+  const art=button(page,'paper','','',paint);
+  const next=button(page,'turn-page','','',()=>{
+    if (locked || hand.busy()) return;
+    audio.rustle();
+    newSheet();
   });
+  const goalChip=button(page,'goal-chip','','',hint);
+  const bench=element(desk,'div','workbench');
+  const well=button(bench,'mixing-bowl','Mixing bowl',bowl);
+  well.dataset.grab='bowl';
+  const row=element(bench,'div','paint-row');
+  const bottles=jars.map(id=>{
+    const b=button(row,'paint-jar',id+' paint',potIcon(id));
+    b.dataset.grab=id;
+    return b;
+  });
+  const box=element(root,'div','color-case');
+  box.hidden=true;
+  const quiet=ui.quiet;
+  const arm=well.querySelector('.brush-arm');
+  const ribbon=well.querySelector('.ribbon');
+  function newSheet() {
+    sheet=(sheet+1)%sheets.length;
+    if (kind==='make') goal=nextGoal(ctx.difficulty(),goal[2]);
+    lastMiss=false;
+    preview();
+    update();
+  }
 
-  /* ---------------- the pot ---------------- */
+  function preview() {
+    art.innerHTML=drawing(sheets[sheet]);
+    art.classList.remove('painted');
+    const following=sheets[(sheet+1)%sheets.length];
+    next.innerHTML=drawing(following,'#ffbf40');
+    next.setAttribute('aria-label','New picture, '+following.name);
+    next.hidden=kind==='make';
+    goalChip.hidden=kind!=='make';
+    goalChip.innerHTML=drop(pigments[goal[2]]);
+    goalChip.setAttribute('aria-label','Make '+goal[2]+'. Show the two colors');
+  }
 
-  function draw() {
-    if (!inPot.length) {
-      paintRect.setAttribute('fill', 'transparent');
-      swirlPath.setAttribute('stroke', 'transparent');
-      shine.setAttribute('opacity', '0');
-      return;
+  function update() {
+    const full=pot.drops.length===2;
+    const ready=!!pot.shade;
+    mix.setAttribute('aria-pressed',kind==='mix');
+    make.setAttribute('aria-pressed',kind==='make');
+    paints.hidden=kind!=='mix' || shelf.length===0;
+    paints.setAttribute('aria-expanded',open);
+    paints.style.setProperty('--latest',pigments[shelf[0]]||'transparent');
+    art.setAttribute('aria-label',ready ? 'Paint the '+sheets[sheet].name+' '+pot.shade : sheets[sheet].name+' picture');
+    well.setAttribute('aria-label',ready ? 'Use '+pot.shade+' paint' : full ? 'Stir paint' :
+      pot.drops.length ? pot.drops[0]+' in the bowl. Add one more color' : 'Mixing bowl. Choose two colors');
+    for (const [i,b] of bottles.entries()) {
+      b.dataset.amount=pot.shade ? 0 : pot.drops.filter(id=>id===jars[i]).length;
+      b.classList.remove('guide');
     }
-    const [a, b] = inPot;
-    shine.setAttribute('opacity', '0.35');
-    if (!b) {
-      paintRect.setAttribute('fill', a.color);
-      swirlPath.setAttribute('stroke', 'transparent');
-      return;
-    }
-    const mixed = mixOf(a, b).color;
-    paintRect.setAttribute('fill', lerpColor(a.color, mixed, mixT));
-    swirlPath.setAttribute('stroke', lerpColor(b.color, mixed, mixT));
-    swirl.style.transform = `rotate(${mixT * 540}deg)`;
+    well.classList.toggle('ready',full && !ready);
+    page.classList.toggle('loaded',ready && !art.classList.contains('painted'));
+    arm.removeAttribute('transform');
+    ribbon.removeAttribute('transform');
+    well.querySelector('.puddle').style.fill='';
+    ribbon.style.opacity='';
+    tintBowl(well,pot);
+    if (lastMiss && !ready && !full) hint();
   }
 
-  function addPaint(p) {
-    if (busy || inPot.length >= 2) return false;
-    inPot.push(p);
-    mixT = 0;
-    draw();
-    audio.splash();
-    pot.classList.remove('pp-plop');
-    void pot.offsetWidth;
-    pot.classList.add('pp-plop');
-    spoon.classList.toggle('ready', inPot.length === 2);
-    return true;
-  }
-
-  // Each bit of stirring blends a little more; a full mix takes about three
-  // turns of a finger, or three taps of the spoon.
-  function stirBy(amount) {
-    if (busy || inPot.length < 2 || result) return;
-    const before = mixT;
-    mixT = Math.min(1, mixT + amount);
-    draw();
-    if (Math.floor(before * 6) !== Math.floor(mixT * 6)) audio.whoosh();
-    if (mixT >= 1) finishMix();
-  }
-
-  function finishMix() {
-    result = mixOf(inPot[0], inPot[1]);
-    busy = true;
-    spoon.classList.remove('ready');
-    audio.chime();
-    const r = pot.getBoundingClientRect();
-    celebrate.burst(r.left + r.width / 2, r.top + r.height * 0.3, { count: 22, sound: false });
-    pot.classList.add('pp-done');
-    later(500, () => (mode === 'make' ? checkTarget() : keepOnShelf()));
-  }
-
-  function empty(now = false) {
-    const go = () => {
-      inPot = [];
-      mixT = 0;
-      result = null;
-      busy = false;
-      pot.classList.remove('pp-done', 'pp-pour');
-      spoon.classList.remove('ready');
-      draw();
-    };
-    if (now) { go(); return; }
-    pot.classList.add('pp-pour');
-    later(450, go);
-  }
-
-  /* ---------------- paint jars (drag or tap into the pot) ---------------- */
-
-  PAINTS.forEach(p => {
-    const jar = document.createElement('div');
-    jar.className = 'pp-jar';
-    jar.innerHTML = `<svg viewBox="0 0 80 90" aria-hidden="true"><rect x="10" y="22" width="60" height="62" rx="14" fill="#fff" stroke="${INK}" stroke-width="4"/><rect x="14" y="40" width="52" height="40" rx="10" fill="${p.color}" stroke="${p.id === 'white' ? '#d8d0ea' : 'none'}" stroke-width="2"/><rect x="16" y="10" width="48" height="16" rx="6" fill="${p.color}" stroke="${INK}" stroke-width="4"/></svg>`;
-    const drop = document.createElement('div');
-    drop.className = 'pp-drop';
-    drop.style.setProperty('--paint', p.color);
-    drop.setAttribute('aria-label', `${p.id} paint`);
-    jar.appendChild(drop);
-    jars.appendChild(jar);
-    makeDraggable(drop, {
-      getTargets: () => [{ el: pot, data: 'pot' }],
-      onDrop: hit => {
-        if (!alive || !hit) return 'reject';
-        if (!addPaint(p)) { audio.boing(); return 'reject'; }
-        // The blob lands in the pot; a fresh one wells up in the jar.
-        later(260, () => {
-          drop.style.transition = 'none';
-          drop.style.transform = 'translate(0, 0) scale(0)';
-          drop.style.zIndex = '';
-          void drop.offsetWidth;
-          drop.style.transition = 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)';
-          drop.style.transform = 'translate(0, 0) scale(1)';
-        });
-        return 'accept';
-      },
-    });
-  });
-
-  /* ---------------- stirring ---------------- */
-
-  spoon.addEventListener('pointerdown', e => {
-    e.stopPropagation();
-    if (inPot.length < 2) { spoon.classList.remove('wiggle'); void spoon.offsetWidth; spoon.classList.add('wiggle'); return; }
-    spoon.classList.remove('stirring');
-    void spoon.offsetWidth;
-    spoon.classList.add('stirring');
-    stirBy(0.34);
-  });
-
-  pot.addEventListener('pointerdown', e => {
-    if (inPot.length < 2 || busy) return;
-    const r = pot.getBoundingClientRect();
-    stir = { id: e.pointerId, cx: r.left + r.width / 2, cy: r.top + r.height * 0.36, a: null };
-    stir.a = Math.atan2(e.clientY - stir.cy, e.clientX - stir.cx);
-    try { pot.setPointerCapture(e.pointerId); } catch (err) { /* best-effort */ }
-  });
-  pot.addEventListener('pointermove', e => {
-    if (!stir || e.pointerId !== stir.id) return;
-    const a = Math.atan2(e.clientY - stir.cy, e.clientX - stir.cx);
-    let d = a - stir.a;
-    if (d > Math.PI) d -= Math.PI * 2;
-    if (d < -Math.PI) d += Math.PI * 2;
-    stir.a = a;
-    stirBy(Math.abs(d) / (Math.PI * 2 * 3));
-  });
-  const endStir = () => { stir = null; };
-  pot.addEventListener('pointerup', endStir);
-  pot.addEventListener('pointercancel', endStir);
-
-  /* ---------------- Mix: the shelf of colors made ---------------- */
-
-  function keepOnShelf() {
-    made++;
-    if (recordOutcome) recordOutcome(true, `mix:${result.id}`);
-    shelf.push(result.color);
-    while (shelf.length > 8) shelf.shift();
-    renderSide(true);
-    if (made % 3 === 0) celebrate.big({ quick: true });
-    later(900, () => empty());
-  }
-
-  /* ---------------- Make it: paint the picture ---------------- */
-
-  function newTarget() {
-    const level = difficulty ? difficulty() : 1;
-    const pool = TARGETS.filter(t => t.level <= level && t !== lastTarget);
-    target = pick(pool.length ? pool : TARGETS);
-    lastTarget = target;
-  }
-
-  function checkTarget() {
-    if (!target) return;
-    const pic = side.querySelector('.pp-target');
-    if (result.id === target.id) {
-      if (recordOutcome) recordOutcome(true, `make:${target.id}`);
-      if (pic) {
-        pic.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${target.art.replaceAll('{C}', targetColor()).replaceAll('{K}', 'pp-result')}</svg>`;
-        pic.classList.add('pp-painted');
+  function hint() {
+    if (locked || open) return;
+    if (pot.shade) { ui.pulse(art); return; }
+    if (pot.drops.length===2) { ui.pulse(well); return; }
+    const choices=kind==='make' ? goal.slice(0,2) : [pot.drops[0]==='red' ? 'yellow' : 'red'];
+    for (const [i,b] of bottles.entries()) {
+      const id=jars[i];
+      if (choices.includes(id) && !pot.drops.includes(id)) {
+        b.classList.add('guide');
+        ui.pulse(b);
       }
-      celebrate.big({ quick: true });
-      later(900, () => empty());
-      later(1900, () => { newTarget(); renderSide(); });
-    } else {
-      if (recordOutcome) recordOutcome(false, `make:${target.id}`);
-      audio.boing();
-      if (pic) { pic.classList.remove('wiggle'); void pic.offsetWidth; pic.classList.add('wiggle'); }
-      later(700, () => empty());
     }
   }
 
-  function targetColor() {
-    return colorOf(target.id);
+  function change(value) {
+    if (hand.busy()) return;
+    toggleColors(false);
+    if (kind===value) { hint();return; }
+    ui.clear();
+    root.querySelectorAll('.paint-flight').forEach(el=>el.remove());
+    locked=false;
+    kind=value;
+    saveMode(kind);
+    pot=newPot();
+    lastMiss=false;
+    goal=nextGoal(ctx.difficulty(),goal[2]);
+    preview();
+    update();
+    audio.pop();
   }
 
-  function renderSide(fresh = false) {
-    tabs.querySelectorAll('.sticker-tab').forEach(b => b.classList.toggle('selected', b.dataset.mode === mode));
-    side.replaceChildren();
-    if (mode === 'make') {
-      if (!target) newTarget();
-      const box = document.createElement('div');
-      box.className = 'pp-target-box';
-      box.innerHTML = `
-        <div class="pp-target pop-in"><svg viewBox="0 0 100 100" aria-hidden="true">${target.art.replaceAll('{C}', '#ffffff').replaceAll('{K}', 'pp-request')}</svg></div>
-        <div class="pp-swatch" style="background:${targetColor()}"></div>`;
-      side.appendChild(box);
-      // An idle child sees the color it needs pulse.
-      setReprompt(() => {
-        const sw = side.querySelector('.pp-swatch');
-        if (sw) { sw.classList.remove('wiggle'); void sw.offsetWidth; sw.classList.add('wiggle'); }
+  function toggleColors(show) {
+    if (hand.busy() || (show && (locked || !shelf.length))) return;
+    box.replaceChildren();
+    box.hidden=!show;
+    desk.inert=show;
+    open=show;
+    paints.setAttribute('aria-expanded',open);
+    if (!show) return;
+    const swatches=element(box,'div','color-samples');
+    for (const id of shelf) {
+      const b=button(swatches,'','Use my '+id+' paint',drop(pigments[id]),()=>{
+        pot={...newPot(),shade:id};
+        toggleColors(false);
+        art.classList.remove('painted');
+        update();
+        audio.pluck();
+        art.focus({preventScroll:true});
       });
-      return;
+      b.setAttribute('aria-pressed',id===pot.shade);
     }
-    setReprompt(null);
-    const shelfEl = document.createElement('div');
-    shelfEl.className = 'pp-shelf';
-    shelf.forEach((c, i) => {
-      const j = document.createElement('button');
-      j.className = 'pp-made' + (fresh && i === shelf.length - 1 ? ' pop-in' : '');
-      j.style.setProperty('--paint', c);
-      j.setAttribute('aria-label', 'A color you made');
-      j.addEventListener('pointerdown', () => { j.classList.remove('wiggle'); void j.offsetWidth; j.classList.add('wiggle'); audio.bell(i); });
-      shelfEl.appendChild(j);
-    });
-    if (!shelf.length) {
-      const hint = document.createElement('div');
-      hint.className = 'pp-shelf-hint';
-      hint.innerHTML = PAINTS.slice(0, 3).map(p => `<span style="background:${p.color}"></span>`).join('+') + '<b>?</b>';
-      shelfEl.appendChild(hint);
-    }
-    side.appendChild(shelfEl);
+    swatches.firstElementChild.focus({preventScroll:true});
+  }
+  box.addEventListener('click',e=>{ if (e.target===box) toggleColors(false); });
+  root.addEventListener('keydown',e=>{
+    if (e.key==='Escape' && open) {toggleColors(false);paints.focus();}
+  });
+
+  function splash(id,from) {
+    if (!pour(pot,id)) { hint();return; }
+    audio.splash();
+    ui.say(id+' paint');
+    update();
+    ui.pulse(well);
+    if (quiet) return;
+    const dot=element(root,'div','paint-flight',drop(pigments[id]));
+    const dest=center(well);
+    const frames=[from,{x:(from.x+dest.x)/2,y:Math.min(from.y,dest.y)-47},dest].map(({x,y})=>
+      ({transform:'translate('+x+'px,'+y+'px) translate(-50%,-50%)'}));
+    ui.motion(dot,frames,310);
+    ui.later(310,()=>dot.remove());
   }
 
-  draw();
-  renderSide();
-  return () => {
-    alive = false;
-    timers.forEach(clearTimeout);
-    timers.clear();
-  };
+  function swirl(progress) {
+    if (quiet) return;
+    const a=progress*Math.PI*4;
+    arm.setAttribute('transform','translate('+(48*Math.sin(a))+' '+(19*Math.cos(a)-14)+')');
+    ribbon.setAttribute('transform','rotate('+(720*progress)+')');
+    ribbon.style.opacity=String(1-progress*.55);
+    well.querySelector('.puddle').style.fill=progress>.55 ? pigments[blend(...pot.drops)] : '';
+  }
+
+  function finish(amount) {
+    const result=stir(pot,amount);
+    swirl(pot.progress);
+    if (!result) return;
+    remember(shelf,result);
+    ui.say(result+' paint');
+    art.classList.remove('painted');
+    update();
+    const {x,y}=center(well);
+    celebrate.burst(x,y,{count:10,sound:false});
+    if (kind==='make') {
+      const match=result===goal[2];
+      ctx.recordOutcome(match,'make:'+goal[2]);
+      if (!match) {
+        lastMiss=true;
+        audio.boing();
+        locked=true;
+        ui.pulse(goalChip);
+        ui.later(810,()=>{
+          locked=false;
+          pot=newPot();
+          update();
+        });
+        return;
+      }
+      applyPaint();
+    } else {
+      ctx.recordOutcome(true,'mix:'+result);
+      audio.chime();
+      ui.pulse(paints);
+      made++;
+      if (made%3===0) celebrate.big({quick:true});
+    }
+  }
+
+  function autoStir() {
+    if (pot.shade) {paint();return;}
+    if (pot.drops.length!==2) { hint();return; }
+    audio.whoosh();
+    if (quiet) { finish(1); return; }
+    locked=true;
+    const initial=pot.progress;
+    let frame=0;
+    function tick() {
+      if (++frame>=22) { locked=false;finish(1);return; }
+      swirl(initial+(1-initial)*frame/22);
+      ui.later(28,tick);
+    }
+    tick();
+  }
+
+  function paint() {
+    if (locked || open || hand.busy()) return;
+    if (!pot.shade) { hint();return; }
+    applyPaint();
+  }
+  function applyPaint() {
+    art.classList.remove('painted');
+    void art.offsetWidth;
+    art.firstElementChild.style.color=pigments[pot.shade];
+    art.classList.add('painted');
+    page.classList.remove('loaded');
+    audio[sheets[sheet].sound]();
+    ui.say(pot.shade+' '+sheets[sheet].name);
+    const {x,y}=center(art);
+    celebrate.burst(x,y,{count:14,sound:false});
+    if (kind==='make') {
+      locked=true;
+      ui.later(560,()=>celebrate.big({quick:true}));
+      ui.later(2210,()=>{ locked=false;pot=newPot();newSheet(); });
+    }
+  }
+
+  const hand=gestures(root,{
+    begin(el) {
+      if (locked || open) return;
+      const id=el.dataset.grab;
+      return {idName:id,stirring:id==='bowl' && !pot.shade && pot.drops.length===2,
+        color:id==='bowl' ? pot.shade : id,lastAngle:null};
+    },
+    move(h,x,y) {
+      if (h.stirring) {
+        if (pot.shade) return;
+        const p=center(well);
+        const a=Math.atan2(y-p.y,x-p.x);
+        if (h.lastAngle!==null) {
+          const delta=a-h.lastAngle;
+          const turns=Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))/(2*Math.PI);
+          if (Math.floor((pot.progress+turns)*3)>Math.floor(pot.progress*3)) audio.whoosh();
+          finish(turns);
+        }
+        h.lastAngle=a;
+      } else if (h.color) {
+        if (!h.ghost) h.ghost=element(root,'div','paint-flight',drop(pigments[h.color]));
+        h.ghost.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)';
+      }
+    },
+    end(h,x,y) {
+      h.ghost?.remove();
+      if (locked) return;
+      if (h.stirring) { if (!pot.shade) autoStir();return; }
+      if (h.idName==='bowl') {
+        if (!h.moved || inside(art,x,y,38)) autoStir();
+      } else if (h.keyboard || (!h.moved && tapPlaceEnabled()) || inside(well,x,y,32)) {
+        splash(h.idName,h.moved ? {x,y} : center(h.el));
+      } else hint();
+    },
+    cancel(h) { h.ghost?.remove(); },
+  });
+  preview();
+  update();
+  ctx.setReprompt(hint);
+  return ()=>{hand.stop();ui.destroy();};
 }
 
-export default {
-  id: 'paintpots',
-  title: 'Paint Pots',
-  icon: ICON,
-  start,
-};
+export default {id:'paintpots',title:'Paint Pots',icon:paletteIcon,start};

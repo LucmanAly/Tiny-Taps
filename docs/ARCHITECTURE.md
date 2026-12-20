@@ -13,9 +13,8 @@ and animal-shaped toys. `js/data/animal-art.js` owns canonical IDs and aliases
 transparent WebP cutouts; Shadow Match applies its black filter to the same
 alpha. My First Words keeps its existing card IDs, bundled recordings, filters
 and practice history, with animal cards resolved to this library and everyday
-object photographs retained. Paint Pots colors the new frog and pig with an SVG
-filter that retains their shading. Play House uses matching perched/flight bird
-art when the birdhouse is tapped.
+object photographs retained. Play House uses matching perched and flying
+bird art when the birdhouse is tapped.
 
 Coloring retains its original twelve inline animal sketches in
 `js/games/coloring.js`, plus the supplied parrot and Daddy Shark SVG pages in
@@ -35,7 +34,7 @@ runtime references to the other retired animal libraries.
 ## Application shell and module boundaries
 
 `index.html` provides `#app`, `#screen`, and the celebration Canvas, loads the
-two CSS files, and starts `js/app.js`. `js/app.js` imports the game registry and
+main, games and studio stylesheets, and starts `js/app.js`. `js/app.js` imports the game registry and
 engine modules, owns screen transitions, and passes a small context object into
 each game's `start(ctx)` function. A game owns everything it adds to `ctx.stage`
 and returns a cleanup callback for timers, animation frames, listeners, or speech.
@@ -155,8 +154,7 @@ prompt/choice games can use `js/engine/roundgame.js` `makeRoundGame()`, which
 handles target construction, answer buttons, feedback, parent voice, progress,
 stickers, fade transitions, and reprompt registration.
 
-`js/engine/drag.js` `makeDraggable()` (Feed Me, Sort It, Puzzle Fit Animals,
-Paint Pots) also provides tap-to-place: a press that moves less than 10 px in
+`js/engine/drag.js` `makeDraggable()` (Sort It and Puzzle Fit Animals) also provides tap-to-place: a press that moves less than 10 px in
 under 600 ms is a tap. With one destination the item glides straight there;
 otherwise it is lifted (`.tap-selected`) and every destination pulses
 (`.tap-target`) until a capture-phase document listener sees the next tap —
@@ -279,8 +277,10 @@ collapsible sidebar displays every page as a thumbnail and filters All Pictures
 or Characters. It starts closed on every screen, overlays the canvas when
 opened from Pictures, and closes immediately on every sketch tap (including
 the selected sketch), before loading any external SVG. Viewport changes never
-reopen the picker or shrink the drawing area. The compact palette has six colors
-per row (two rows), or one row on wide landscape screens. Selecting a page restores its unfinished colors for the current
+reopen the picker or shrink the drawing area. The standard palette has twelve colors.
+Once the active child mixes paint, a palette button swaps the standard colors
+for the exact shades from `studio/palette.js`. Both palettes use the same
+fill, Undo, draft and gallery paths. Selecting a page restores its unfinished colors for the current
 session; stale asynchronous loads cannot replace the latest selection. The animal
 pages use the original chunky sketches. The supplied parrot has six logical fill
 groups, and Daddy Shark has seven, with fixed ink and eye details that pass taps through.
@@ -329,20 +329,28 @@ bubbles, play effects, and update the free-play scene.
 
 ### Sticker Book
 
-`js/engine/stickers.js` defines `STICKER_SETS`: Animals (plain animal ids, so
-older books still count), Toys (`toy:<build>`, drawn by `buildSvg` from
-`js/data/builds.js`) and Treats (`food:<id>`). One sticker is awarded every
-fifth win across all sets until the whole book is complete. Animal stickers
-show the photo in the book and the cut-out cartoon (`cutout`) in scenes.
+`js/engine/stickers.js` keeps the existing collection and awards one sticker
+every fifth win until complete. Animal IDs, `toy:<build>` and `food:<id>`
+still identify earned pieces. The nine `gift:` IDs in `studio/scenes.js`
+belong to a separate starter pack. The album shows them above the child's
+collection. Each tray starts with the local animal, vehicle and fruit, then
+the newest earned stickers and the rest of the starter pack.
 
-`js/games/stickers.js` has a Book tab (each set with earned art or locked
-silhouettes) and three scene tabs — Farm, Jungle, Ocean — with SVG backdrops
-anchored to the bottom (`xMidYMax slice`). The tray under a scene holds every
-earned sticker: a tap drops one at a random spot, a drag (upward on touch, so
-sideways swipes still scroll the tray) places it exactly. Placed stickers move
-by drag, stack by z-index (re-appending would drop pointer capture), play
-their sound on tap, and are removed by dropping them on the tray. Scenes keep
-up to 40 stickers each in `tinytaps-sticker-scenes`.
+`js/games/stickers.js` opens the last scene or Farm. Tap a sticker to add it
+in free space, or drag it up from the tray. Tap a placed sticker to hear and
+select it, then tap open space to move it. Drag it back to the tray to remove
+it. Arrow keys move a focused sticker and Delete removes it. Each scene has
+up to 40 undo steps per visit. A full scene keeps all 40 placements.
+
+`tinytaps-sticker-scenes` keeps the original per-child lists of `{id,x,y}`
+with proportional coordinates. Fit to the current viewport at display time.
+Only edits save a page. Keep the last scene in `tinytaps-sticker-view`.
+
+The second and third kinds of sticker trigger a short performance. The star
+suggests a missing piece or replays the story. `studio/show.js` animates
+the pictures inside the buttons, leaving the saved positions alone. Quiet
+mode highlights the cast in place. Only the first completed trio per scene
+per visit records progress. Editing or leaving interrupts the show.
 
 ### Shadow Match
 
@@ -542,14 +550,20 @@ target sound repeats. Mode is stored in `tinytaps-vehicles-mode`.
 
 ### Paint Pots
 
-`js/games/paintpots.js` has four paint jars (red, yellow, blue, white) whose
-blobs use `makeDraggable` with the pot as the only destination, so a tap pours.
-Two paints show as a swirl; stirring (finger angle travel around the pot, three
-turns, or three spoon taps) blends both layers toward a hand-picked mix
-(`MIXES`, so yellow and blue make green, not grey). Mix mode keeps the last
-eight colors on a shelf and celebrates every third. Make it shows a picture
-(carrot, frog, grapes; pig, raindrop and star at higher levels) and its swatch;
-the right color paints it, the wrong one boings and empties the pot.
+`js/games/paintpots.js` uses the shared pointer and keyboard handlers in
+`studio/tools.js`. A jar pours on tap when tap-to-place is enabled, or on
+drop over the bowl. Make a circle to stir or tap the bowl to finish. Each
+pair produces one result. `studio/palette.js` maps the four jars to ten
+possible shades, including two drops of the same paint. It merges each
+discovery into the active child's `tinytaps-paintpots-colors` list. Only
+known shade IDs can be resolved to fill colors.
+
+Mix freely lets a child tap a picture or drag paint onto it. Turning the page
+keeps the loaded brush. The palette reopens previous discoveries. The six
+drawings in `studio/pictures.js` each have their own response. Make a color
+uses a target droplet and automatically paints a match. Other mixes join the
+palette too. The target stays in place and the two useful jars light up.
+The chosen mode stays in `tinytaps-paintpots-mode` for each child.
 
 ### Silly Faces
 
@@ -588,7 +602,7 @@ because audio blobs are unsuitable for localStorage.
 (`c1`) uses the original key, everyone else `base::<id>`, so a device used
 before profiles existed keeps its data as child one (and the old Trace It name
 becomes child one's name). Per-child keys: progress, stickers and wins,
-Coloring gallery/drafts/last page/category, sticker scenes and view, Music
+Coloring gallery/drafts/last page/category, mixed paint colors, sticker scenes and view, Music
 tunes and instrument, Silly Faces, Play House album, learning
 stage, hidden games and the custom menu groups, and each game's mode choice
 (My First Words, Puzzle Fit, Trace It category and width, Things That Go,

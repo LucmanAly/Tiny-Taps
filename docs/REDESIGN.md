@@ -49,13 +49,27 @@ Try these checks in the preview.
 
 ## Phase 3 · Paint Pots and Stickers
 
-- **Paint Pots** lets a child use a freshly mixed color on an object immediately.
-  Make the discovered swatches available in Coloring for the same child.
-- **Stickers** opens with a small starter pack. Placed animals, toys and treats
-  can react together in a completed scene. Let the child keep rearranging them.
+**Paint Pots** opens with four jars and a car to paint. Tap yellow and blue,
+stir the bowl and tap the car. Turn the page to paint a sailboat with the
+same green. In **Coloring**, tap the palette above the picture to find the
+colors this child has mixed. Tap again for the original twelve colors.
 
-Check fresh and returning profiles. Existing pictures and earned stickers
-must survive the upgrade and stay separate between children.
+**Stickers** opens on a picture a child can play with right away. Try the
+fox, tractor and apple on the farm. Tap the star to play the story again.
+Try the panda, train and banana in the jungle or take the penguin sailing.
+Mix and match across scenes, including stickers from the child's own book.
+
+Try these checks in the preview.
+
+- Choose Make a color. Mix a different shade and look for the two jar hints.
+  Match the target, then check that both discoveries appear in Coloring.
+- Use a new color on an unfinished picture, undo the fill, then leave and
+  return. Check that earlier work and the gallery are still there.
+- Move a sticker by tapping it and then an empty spot. Drag it back to the
+  tray. Undo, switch scenes during a replay and reopen the original scene.
+- Try a fresh profile and a returning one. Check the starter row separately
+  from the earned count. Each child's scenes, colors and pictures stay private
+  to their profile on this device.
 
 ## Phase 4 · Music and Silly Faces
 

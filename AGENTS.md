@@ -18,6 +18,11 @@ usable without reading.
   `rules.js`, hit targets in `layout.js`, art loading in `art.js` and input and
   timing in `stage.js`. Each scene has its own painter. Run `scripts/check-park.mjs`
   to exercise the rules and layouts. New picture sheets live in `assets/playpark/`.
+- `js/games/studio/` — Paint Pots and Coloring share the child palette in
+  `palette.js`. Paint Pots uses `bowl.js` and `pictures.js`. Sticker Book uses
+  `scenes.js` for placements and `show.js` for reactions. Both games share
+  gesture and timer cleanup in `tools.js`. Run `node scripts/check-studio.mjs`
+  to check recipes, saved colors, profiles, scenes and rewards.
 - `js/games/playhouse/` — cottage rules and activities in `model.js`, gestures,
   keyboard controls and lifecycle in `house.js`, art and layout in `art.js`,
   `scenery.js` and `paint.js`, wordless reactions in `voices.js`. The entry
@@ -30,6 +35,8 @@ usable without reading.
   also draws the Sticker Book's toy stickers), and displayed version.
 - `css/main.css` — global screens, chrome, settings, safe areas, and shared controls.
 - `css/games.css` — mini-game layouts and interaction visuals.
+- `css/studio.css` — Paint Pots and Sticker Book layouts, motion and quiet mode.
+  `assets/studio/` holds the table, paint jars and scene backgrounds.
 - `assets/` — generated storybook animal art, editable coloring SVGs, licensed animal audio, and credits.
   `assets/animal-art/` is the single animal-image library; `js/data/animal-art.js`
   resolves shared and flashcard aliases. All animal displays use its transparent WebP cutouts.
@@ -57,11 +64,11 @@ The current registry contains 25 games:
 6. Number Book — page through spoken numbers from 0–100 or tens/place values through one trillion; `js/games/numberbook.js` `start`.
 7. Puzzle Fit — fit animal silhouettes, or Shapes mode's Shape Builder: drag (or tap, then tap an outline) 3–6 chunky shape pieces into a toy's dashed outlines, then the finished toy comes alive (drives, sails, launches, opens its door for an animal); `js/games/puzzle.js` `start`, blueprints in `js/data/builds.js`.
 8. Feed Me — match a picture order, prepare a snack and serve three bites at the café. Entry in `js/games/feedme.js`.
-9. Coloring — pick sketches from a collapsible thumbnail sidebar (All or Characters; an overlay that starts closed on every screen), fill grouped regions including the parrot, Undo fills one at a time, unfinished pictures persist (and reopen) between visits, save with the separate Done button, and grown-ups hold ⤓ in the gallery to export a PNG; `js/games/coloring.js` `start`.
+9. Coloring — use the standard palette or the child’s Paint Pots colors, pick sketches from a collapsible thumbnail sidebar (All or Characters; an overlay that starts closed on every screen), fill grouped regions including the parrot, Undo fills one at a time, unfinished pictures persist (and reopen) between visits, save with the separate Done button, and grown-ups hold ⤓ in the gallery to export a PNG; `js/games/coloring.js` `start`.
 10. Matching — open wooden doors to find pairs of animals, fruit or vehicles. Entry in `js/games/memory.js`.
 11. Music — free-play rainbow xylophone that remembers the tune just tapped (replay button lights the bars), keeps up to six tunes as chips, and can swap notes for a pitched animal recording; `js/games/music.js` `start`.
 12. Bubbles — free-play Canvas bubble popping; `js/games/bubbles.js` `start`.
-13. Sticker Book — a book of three sticker sets (Animals, Shape Builder Toys, Feed Me Treats) plus Farm, Jungle and Ocean scenes to decorate with earned stickers (tap or drag in, drag around, drag back to the tray to remove); `js/games/stickers.js` `start`, sets in `js/engine/stickers.js`.
+13. Sticker Book — decorate Farm, Jungle and Ocean with starter or earned stickers. Put an animal, toy and treat together, replay with the star or undo a change. Entry in `js/games/stickers.js`, earned sets in `js/engine/stickers.js`.
 14. Shadow Match — identify an animal silhouette; `js/games/shadow.js` `makeRoundGame` config.
 15. Big or Small — choose the requested size; `js/games/bigsmall.js` `makeRoundGame` config.
 16. Patterns — replay a train of pictures and fill the empty car. Entry in `js/games/pattern.js`.
@@ -72,7 +79,7 @@ The current registry contains 25 games:
 21. Baby Boo — connected house/path/pond adventure with optional Pumpkin Patch peekaboo and Firefly Grove musical-log branches, carrying, glow, candy sharing, leaf-boat gifts and homecoming; `js/games/babyboo.js`, modules in `js/games/babyboo/`, approved layered art in `assets/babyboo/`; per-child saves under `childKey('tinytaps-babyboo-v1')`.
 22. My First Words — a flashcard deck with storybook animal illustrations and everyday object photos with persistent Animals, Shark Family, and Objects filters; tap the pictured object to hear its name or swipe anywhere on the game screen to change cards, no scoring. An optional Find it mode (same corner panel) plays one bundled word and shows two or three pictures to choose from, bringing missed words back more often; `js/games/animals.js` `start`.
 23. Things That Go — Garage: tap a door and a vehicle drives, flies or sails away with its own sound effect; Listen: hear a vehicle sound and tap the vehicle that makes it; `js/games/vehicles.js` `start`.
-24. Paint Pots — drop two paints (drag or tap) into the pot, stir with a finger or the spoon, and watch them mix; Mix keeps a shelf of colors made, Make it asks for the color of a picture; `js/games/paintpots.js` `start`.
+24. Paint Pots — mix two paints, stir and paint a picture. Match a target in Make a color. Discoveries carry over to Coloring. Entry in `js/games/paintpots.js`.
 25. Silly Faces — dress up a face (kid, monster, potato, robot) with eyes, noses, mouths, hats and extras; tap to pop a part in place or drag it anywhere, tap parts to make them react, dice for a surprise face; `js/games/faces.js` `start`.
 
 ## Core conventions

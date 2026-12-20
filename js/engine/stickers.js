@@ -55,13 +55,13 @@ export function stickerArt(item, { cutout = false } = {}) {
 
 // Plays a sticker's own sound: an animal's real recording, or a toy/treat
 // effect. Recordings are loaded on first use.
-export function playSticker(audio, item) {
+export function playSticker(audio, item, stillHere = () => true) {
   if (item.sound) {
     const name = 'animal:' + item.id;
-    audio.load(name, item.sound).then(() => audio.play(name, { maxDuration: 2.2 }));
+    audio.load(name, item.sound).then(() => stillHere() && audio.play(name, { maxDuration: 2.2 }));
   } else if (item.sfx && item.sfx.startsWith('animal:')) {
     const a = ANIMALS.find(x => x.id === item.sfx.slice(7));
-    if (a && a.sound) audio.load(item.sfx, a.sound).then(() => audio.play(item.sfx, { maxDuration: 2.2 }));
+    if (a && a.sound) audio.load(item.sfx, a.sound).then(() => stillHere() && audio.play(item.sfx, { maxDuration: 2.2 }));
   } else if (item.sfx && typeof audio[item.sfx] === 'function') {
     audio[item.sfx]();
   } else {
