@@ -40,7 +40,7 @@ function cafe(g,art,L,s,view) {
         shadow(g,cx,row+d*.244,d*.464);
         sprite(g,art,order,x,y,d*.911);
       }
-      if (hint) spark(g,cx+d*.44,row-d*.328,d*.119);
+      if (hint || kind!=='choose') spark(g,cx+d*.42,row-d*.295,d*(hint ? .119 : .081));
     } else {
       const prep=kind==='prepare';
       // Turn the selected ingredient into three distinct, movable helpings.

@@ -57,7 +57,7 @@ export function runCare(ctx,mode) {
         button.dataset.key=t.id;
         button.type='button';
         button.addEventListener('click', () => {
-          if (!hand && ready()) act(t.id);
+          if (!hand && ready()) act(button.dataset.key);
         });
         controls.append(button);
       }
@@ -250,10 +250,21 @@ export function runCare(ctx,mode) {
     view.drag=null;
     draw();
     if (round.phase!==phase || cleaned || !ready()) return;
+    // With tap-to-place off, preparing still takes one tap, but serving a
+    // physical bite requires a drag. Keyboard actions remain available.
+    if (feed && phase==='serve' && !tapPlaceEnabled() && (key==='pet' || key==='cue')) {
+      view.hint=true;
+      draw();
+      return;
+    }
     if (feed && key!=='pet' && key!=='cue') {
       const overGuest=Math.abs(end[0]-L.ax)<L.scale*.68 && end[1]<L.rim+L.size*.55;
       if (moved && !overGuest && hitTest(hits,...end)?.id!==key) return;
-      if (phase!=='prepare' && !tapPlaceEnabled() && !(moved && overGuest)) return;
+      if (phase!=='prepare' && !tapPlaceEnabled() && !(moved && overGuest)) {
+        view.hint=true;
+        draw();
+        return;
+      }
       act(key,moved ? end : undefined);
     } else {
       // A single tap handles one patch even if a child's finger overlaps two.

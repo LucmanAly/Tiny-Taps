@@ -879,11 +879,23 @@ const HOME_ICON = `
   <path d="M5.5 10.5V20h13v-9.5" fill="none" stroke="#3a3357" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
+// Keep immediate touch response and accept activation by keyboard or
+// assistive technology without handling the same pointer click twice.
+function onChromePress(btn, activate) {
+  btn.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    activate();
+  });
+  btn.addEventListener('click', e => {
+    if (e.detail === 0) activate();
+  });
+}
+
 function makeHomeButton(parent) {
   const btn = el('button', 'home-btn', parent);
   btn.innerHTML = HOME_ICON;
-  btn.addEventListener('pointerdown', e => {
-    e.stopPropagation();
+  btn.setAttribute('aria-label', 'Home');
+  onChromePress(btn, () => {
     audio.chime();
     showMenu();
   });
@@ -907,10 +919,12 @@ const SOUND_OFF_ICON = `
 // the next game so it never accidentally leaves the whole app silent.
 function makeMuteButton(parent) {
   const btn = el('button', 'mute-btn', parent);
-  const render = () => { btn.innerHTML = audio.isMuted() ? SOUND_OFF_ICON : SOUND_ON_ICON; };
+  const render = () => {
+    btn.innerHTML = audio.isMuted() ? SOUND_OFF_ICON : SOUND_ON_ICON;
+    btn.setAttribute('aria-label', audio.isMuted() ? 'Unmute' : 'Mute');
+  };
   render();
-  btn.addEventListener('pointerdown', e => {
-    e.stopPropagation();
+  onChromePress(btn, () => {
     const next = !audio.isMuted();
     if (next) speech.stop();
     audio.setMuted(next);

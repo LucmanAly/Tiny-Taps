@@ -46,7 +46,8 @@ export function targets(L,s) {
   if (s.phase === 'done') return hits;
   const name = s.id;
   add('pet', L.feed ? 'Feed the '+name : 'Wash the '+name, ax, (ay+rim)/2, scale, rim-ay);
-  const cueName = L.feed ? (s.phase==='choose' ? 'Find '+s.order : s.phase==='prepare' ? 'Prepare '+s.order : 'Feed '+s.order)
+  const order=s.order==='bone' ? 'dog biscuit' : s.order;
+  const cueName = L.feed ? (s.phase==='choose' ? 'Find '+order : s.phase==='prepare' ? 'Prepare '+order : 'Feed '+order)
     : 'Use the '+s.phase;
   add('cue',cueName,qx,qy,cue*1.14,cue);
   if (!L.feed) {

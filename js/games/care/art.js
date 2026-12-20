@@ -10,6 +10,9 @@ function sheet(name, ids) {
 sheet('props', 'bone carrot grass banana corn honey flower leaves lettuce soap shower towel sponge duck plate lid');
 sheet('bites', 'cut-bone cut-carrot cut-grass cut-banana cut-corn cut-honey cut-flower cut-leaves cut-lettuce cut-fish jug heart');
 
+// A café order uses the cooked fillet. The living goldfish is a bath guest.
+frames.fish = frames['cut-fish'];
+
 export function icon(id) {
   const [name,x,y]=frames[id];
   return '<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">'+
