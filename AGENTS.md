@@ -52,9 +52,14 @@ usable without reading.
 - `js/games/words/` — My First Words: `fair.js` (the round: ask, act, board,
   ride), `cast.js` (each word's level, acts and lookalikes, choices per level, the
   four fairs), `layout.js`, `art.js` (dragon, cars, fair, big wheel, tunnel,
-  castle), `pictures.js` (cutouts at two sizes), `waiting.js` (words on balloons),
+  castle), `waiting.js` (words on balloons),
   `acts.js` (what a word does when it comes to life), `dragon.js` (the train as a
   puppet), `ride.js` (track, camera, bouncy castle), `cards.js` (the picture cards).
+- `js/games/vehicles/` — Things That Go: `town.js` (the telephone, the garage, the
+  race through town, the parade), `fleet.js` (13 vehicles as puppets with faces),
+  `cast.js` (which vehicle helps with what, doors per level, who lives in town, the
+  four towns), `layout.js`, `art.js`, and `jobs/`: one file for each of the nine
+  things a finger can do there, `kit.js` with what they share.
 - `js/games/homes/` — Animal Homes: `layout.js` (every position and which home a
   point belongs to, shared by the picture and the game), `art.js` (the whole
   world in one drawing, in three lights), `cast.js` (who lives where).
@@ -68,6 +73,7 @@ usable without reading.
   (`children.js`), merged-game save migration (`migrate.js`), the storybook
   drawing kit shared by scenes drawn in code (`storybook.js`), scene particles
   (`fx.js`), smoke, flames and fireworks on a game's own canvas (`sparks.js`),
+  animal pictures at two sizes for a canvas (`cutouts.js`),
   landscape pieces such as the barn, palms, pines and clouds (`scenery.js`), the
   drawn face of things that come alive (`face.js`), and UI helpers.
 - `js/data/` — animal catalog, trace catalogs (including the My Name
@@ -114,7 +120,7 @@ The current registry contains 20 games: these 19 and Boo Crew (at the end of thi
 13. Play House — a pannable dollhouse and garden: carry toys and both children, the baby's picture-bubble wishes, a brother's lullaby that puts her to sleep on demand, the baby's cot with a music-box mobile (she goes to it at bedtime), a pull-cord lamp, a weather cloud (rain over the whole garden, snow, rainbow) that follows the view, a sun and moon that stay on screen for day-night anywhere outside, bushes with animals that come out to be fed produce, an eight-apple tree that regrows while away, colourful perching birds, trampoline, pram, a persistent ten-photo sibling wall, real children's giggles, coos, babble and yawns for both siblings, and a per-child vegetable patch (plant seed packets, water with rain or the watering can, plants grow in daylight and shoot up at sunrise, bees and butterflies visit the flowers, the brother comes from anywhere to help and carries the harvest to his sister, a harvest basket); `js/games/playhouse.js` `start`, world in `js/games/playhouse/`, patch in `patch.js`.
 14. Baby Boo — connected house/path/pond adventure with optional Pumpkin Patch peekaboo and Firefly Grove musical-log branches, carrying, glow, candy sharing, leaf-boat gifts and homecoming; `js/games/babyboo.js`, modules in `js/games/babyboo/`, approved layered art in `assets/babyboo/`; per-child saves under `childKey('tinytaps-babyboo-v1')`.
 15. My First Words — a funfair with a dragon that is a roller coaster. Words hang from balloons, the dragon says one, and the right one comes to life as big as the screen in one of 24 acts (a lion roars, the sea comes in for a whale, chairs pile up, a bed is a trampoline) before it jumps into a car on the dragon's back; a wrong one says its own name and whizzes off like a leaking balloon. When every car is taken the dragon rides: up the hill, down, loops, a pool, a yawning mountain and off into a bouncy castle, where each word is thrown up and named once more. Level 1 starts with a single word, level 3 shows up to four with lookalikes; missed words come back more often. The picture button opens the quiet picture cards (swipe, tap to hear, decks Animals, Shark Family, Objects or All behind ⚙), which open first near bedtime; `js/games/animals.js` `start`, modules in `js/games/words/`, words in `js/data/words.js`.
-16. Things That Go — Garage: tap a door and a vehicle drives, flies or sails away with its own sound effect; Listen: hear a vehicle sound and tap the vehicle that makes it; `js/games/vehicles.js` `start`.
+16. Things That Go — a rescue town. The telephone rings, a bubble shows what went wrong and the garage opens 1–4 doors (by level); the wrong vehicle races once around the town, the right one bursts out and speeds through the street (a tap is a jump and a turbo). Then a finger does the job, one of nine: hose the naughty flames, dig a sleeping dinosaur out of a heap, hang a chain of friends under the helicopter, tug out a giant vegetable, draw the train's rails, feed litter to the garbage truck until it burps out a robot, swing the wrecking ball, sail through the flooded street and pull the plug, fly the plane through rain clouds until the sun comes out. After three jobs everybody is in the parade. At level 3 one call is only the sound of the vehicle; day, sunset, night and snow; `js/games/vehicles.js` `openTown`, modules in `js/games/vehicles/`.
 17. Paint Pots — drop two paints (drag or tap) into the pot, stir with a finger or the spoon, and watch them mix; Mix keeps a shelf of colors made, Make it asks for the color of a picture; `js/games/paintpots.js` `start`.
 18. Silly Faces — dress up a face (kid, monster, potato, robot) with eyes, noses, mouths, hats and extras; tap to pop a part in place or drag it anywhere, tap parts to make them react, dice for a surprise face; `js/games/faces.js` `start`.
 19. Animal Homes — sort animals into farm, jungle, sea and air: one full-screen world, one animal at a time in the middle, drag it or tap a place; it moves in and lives there. A wrong place is a joke (balloon, bubble, hay bounce, spin) and then a see-through copy shows the way. 4, 6 or 8 animals by level, then everybody dances and the light changes; `js/games/homes.js` `start`, modules in `js/games/homes/`.
@@ -164,8 +170,8 @@ Calm or reduced motion). These are Play House features, not extra games.
   records them on push.
 - Those triggers contain one number/name value only. Do not add instructions or computer praise.
   Trace It's My Name set says each letter, then the whole name on its last letter.
-- Things That Go, Paint Pots and Silly Faces use Web Audio effects only. Animal
-  Homes adds animal recordings; no category names are spoken.
+- Paint Pots and Silly Faces use Web Audio effects only. Things That Go and Animal
+  Homes add animal recordings; no vehicle or category names are spoken.
 - Parent praise/encouragement uses `speech.praise` and `speech.encourage`; preserve it.
 - Authentic animal recordings and Web Audio effects are not computer narration.
   Neither are Play House's recorded children's vocalisations (giggles, coos,
@@ -205,6 +211,7 @@ Avoid transformed ancestors around fixed controls because they change containing
 | Numbers | `docs/ARCHITECTURE.md` Numbers | `js/games/numbers/trip.js` `createTrip`, `setup`; `layout.js` `plan`, `measure`; `book.js` `openBook` |
 | Matching | `docs/ARCHITECTURE.md` Matching | `js/games/memory.js` `prepare`, `tapBox`, `gag`, `everybody`; `js/games/memory/boxes.js` `createBoxes`; `flight.js`; `cream.js` |
 | My First Words | `docs/ARCHITECTURE.md` My First Words | `js/games/words/fair.js` `choose`, `right`, `wrong`, `go`; `acts.js` `createAct`; `ride.js` `buildTrack`, `createRide`; `js/data/words.js` |
+| Things That Go | `docs/ARCHITECTURE.md` Things That Go | `js/games/vehicles/town.js` `newCall`, `right`, `wrong`, `startJob`; `fleet.js` `FLEET`, `createRig`; `jobs/kit.js` (what a job is) |
 | Animal Homes | `docs/ARCHITECTURE.md` Animal Homes | `js/games/homes.js`; `js/games/homes/layout.js` `layout` |
 | Merging games, saved data | `docs/ARCHITECTURE.md` Children | `js/engine/migrate.js` `MERGED`, `migrateSavedGames` |
 | Tap-to-place dragging | `docs/ARCHITECTURE.md` Game architecture | `js/engine/drag.js` `makeDraggable`, `tapPlaceEnabled` |

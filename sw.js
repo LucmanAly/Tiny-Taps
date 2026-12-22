@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.41';
+const VERSION = 'tiny-taps-v5.42';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -464,9 +464,15 @@ const ASSETS = [
   'js/games/animals.js',
   'js/games/words/acts.js', 'js/games/words/art.js', 'js/games/words/cards.js',
   'js/games/words/cast.js', 'js/games/words/dragon.js', 'js/games/words/fair.js',
-  'js/games/words/layout.js', 'js/games/words/pictures.js', 'js/games/words/ride.js',
+  'js/games/words/layout.js', 'js/engine/cutouts.js', 'js/games/words/ride.js',
   'js/games/words/waiting.js',
   'js/games/vehicles.js',
+  'js/games/vehicles/art.js', 'js/games/vehicles/cast.js', 'js/games/vehicles/fleet.js',
+  'js/games/vehicles/layout.js', 'js/games/vehicles/town.js',
+  'js/games/vehicles/jobs/index.js', 'js/games/vehicles/jobs/kit.js',
+  'js/games/vehicles/jobs/clouds.js', 'js/games/vehicles/jobs/dig.js', 'js/games/vehicles/jobs/fire.js',
+  'js/games/vehicles/jobs/flood.js', 'js/games/vehicles/jobs/lift.js', 'js/games/vehicles/jobs/smash.js',
+  'js/games/vehicles/jobs/track.js', 'js/games/vehicles/jobs/trash.js', 'js/games/vehicles/jobs/tug.js',
   'js/games/paintpots.js',
   'js/games/faces.js',
 

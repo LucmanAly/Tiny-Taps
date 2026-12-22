@@ -8,7 +8,7 @@ import { rasterize } from '../../engine/storybook.js';
 import { randFloat as rand } from '../../engine/rand.js';
 import { CAR_COLORS, EYES, JAW, NECK, carArt, dragonArt } from './art.js';
 import { CAR, FRONT } from './layout.js';
-import { put } from './pictures.js';
+import { put } from '../../engine/cutouts.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 

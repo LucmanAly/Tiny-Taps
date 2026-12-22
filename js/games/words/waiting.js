@@ -4,7 +4,7 @@
 
 import { pick, randFloat as rand } from '../../engine/rand.js';
 import { BALLOONS } from './art.js';
-import { put } from './pictures.js';
+import { put } from '../../engine/cutouts.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 

@@ -602,3 +602,103 @@ export function clack(step = 0) {
   tone(150 + step * 7, 0, 0.05, { type: 'square', vol: 0.09, glide: 90 });
   tone(820 + step * 22, 0.012, 0.04, { type: 'triangle', vol: 0.1 });
 }
+
+/* --- Things That Go: the rescue town --- */
+
+// Somebody calls for help: a cheerful old telephone.
+export function phone() {
+  ensureCtx();
+  [0, 0.42].forEach(t => { for (let i = 0; i < 6; i++) tone(i % 2 ? 1568 : 1244.5, t + i * 0.045, 0.06, { type: 'triangle', vol: 0.13 }); });
+}
+
+// A big door on rollers, up or down, that ends with a clang.
+export function rollDoor(down = false) {
+  ensureCtx();
+  for (let i = 0; i < 9; i++) {
+    const t = i * 0.042;
+    noiseBurst(t, 0.035, { type: 'bandpass', freq: down ? 1500 - i * 90 : 700 + i * 110, q: 1.4, vol: 0.2 });
+    tone(down ? 240 - i * 12 : 130 + i * 14, t, 0.035, { type: 'square', vol: 0.05 });
+  }
+  if (down) { tone(120, 0.4, 0.3, { type: 'sine', vol: 0.4, glide: 48 }); noiseBurst(0.4, 0.16, { type: 'lowpass', freq: 1100, q: 0.8, vol: 0.34 }); tone(523, 0.4, 0.26, { type: 'triangle', vol: 0.06 }); }
+}
+
+// An engine that cannot wait to go.
+export function rev(step = 0) {
+  ensureCtx();
+  const f = 62 * 2 ** (step / 12);
+  tone(f, 0, 0.5, { type: 'sawtooth', vol: 0.15, glide: f * 3.1 });
+  tone(f * 1.5, 0.03, 0.46, { type: 'square', vol: 0.06, glide: f * 4.4 });
+  noiseBurst(0, 0.46, { type: 'lowpass', freq: 620, q: 0.9, vol: 0.24 });
+}
+
+// Tyres on the road.
+export function skid() {
+  ensureCtx();
+  tone(1150, 0, 0.34, { type: 'sawtooth', vol: 0.045, glide: 720 });
+  tone(1410, 0, 0.3, { type: 'triangle', vol: 0.07, glide: 880 });
+  noiseBurst(0, 0.32, { type: 'bandpass', freq: 1900, q: 1.8, vol: 0.13 });
+}
+
+// Water from a fire hose. Called again and again while it runs.
+export function hose() {
+  ensureCtx();
+  noiseBurst(0, 0.2, { type: 'bandpass', freq: 1500 + Math.random() * 500, q: 0.8, vol: 0.17 });
+  noiseBurst(0, 0.18, { type: 'highpass', freq: 4200, q: 0.7, vol: 0.05 });
+}
+export function sizzle() {
+  ensureCtx();
+  noiseBurst(0, 0.55, { type: 'highpass', freq: 3600, q: 0.7, vol: 0.13 });
+  tone(620, 0, 0.3, { type: 'sine', vol: 0.12, glide: 170 });
+}
+
+// A shovel full of earth.
+export function scoop() {
+  ensureCtx();
+  noiseBurst(0, 0.13, { type: 'lowpass', freq: 700 + Math.random() * 600, q: 0.9, vol: 0.3 });
+  noiseBurst(0.05, 0.1, { type: 'bandpass', freq: 2100, q: 1.2, vol: 0.07 });
+}
+
+// A rope pulled tight, tighter with every step.
+export function strain(step = 0) {
+  ensureCtx();
+  const f = 150 * 2 ** (step / 10);
+  for (let i = 0; i < 5; i++) tone(f * (1 + i * 0.07), i * 0.055, 0.06, { type: 'sawtooth', vol: 0.07, glide: f * (1.12 + i * 0.07) });
+}
+
+// The street empties like a bathtub.
+export function drain() {
+  ensureCtx();
+  for (let i = 0; i < 15; i++) tone(330 - i * 9, i * 0.15 - i * i * 0.0022, 0.13, { type: 'sine', vol: 0.2, glide: 560 - i * 16 });
+  noiseBurst(0, 2, { type: 'bandpass', freq: 520, q: 1.1, vol: 0.14 });
+  tone(420, 1.75, 0.5, { type: 'sawtooth', vol: 0.07, glide: 70 });
+}
+
+// Blocks coming down.
+export function crash() {
+  ensureCtx();
+  noiseBurst(0, 0.3, { type: 'lowpass', freq: 1200, q: 0.7, vol: 0.38 });
+  [0, 0.09, 0.17, 0.28].forEach((t, i) => tone(230 - i * 34, t, 0.12, { type: 'triangle', vol: 0.24, glide: 90 }));
+}
+
+// Three more vehicles: a digger's engine and bucket, the jaws of a garbage
+// truck, a crane that says "beep, beep" and the ice cream van's tune.
+export function digger() {
+  ensureCtx();
+  [0, 0.12, 0.24, 0.36].forEach(t => { tone(74, t, 0.09, { type: 'sawtooth', vol: 0.12 }); noiseBurst(t, 0.06, { type: 'lowpass', freq: 420, q: 0.8, vol: 0.16 }); });
+  tone(300, 0.5, 0.1, { type: 'square', vol: 0.06, glide: 140 });
+  noiseBurst(0.5, 0.22, { type: 'lowpass', freq: 900, q: 0.8, vol: 0.28 });
+}
+export function grinder() {
+  ensureCtx();
+  tone(110, 0, 0.5, { type: 'sawtooth', vol: 0.08, glide: 330 });
+  [0.5, 0.64, 0.8].forEach(t => { noiseBurst(t, 0.09, { type: 'lowpass', freq: 1300, q: 1, vol: 0.28 }); tone(150, t, 0.08, { type: 'square', vol: 0.08, glide: 70 }); });
+}
+export function crane() {
+  ensureCtx();
+  [0, 0.3, 0.6].forEach(t => tone(987.77, t, 0.16, { type: 'square', vol: 0.055 }));
+  tone(90, 0, 0.8, { type: 'sawtooth', vol: 0.06, glide: 130 });
+}
+export function jingle() {
+  ensureCtx();
+  [783.99, 659.25, 783.99, 1046.5, 987.77, 783.99].forEach((f, i) => { tone(f, i * 0.13, 0.26, { type: 'triangle', vol: 0.13 }); tone(f * 2, i * 0.13, 0.12, { type: 'sine', vol: 0.05 }); });
+}

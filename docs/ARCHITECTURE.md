@@ -105,10 +105,11 @@ computer-voice triggers.
 
 `js/engine/audio.js` is the one sound module games use. Behind it,
 `js/engine/audio/core.js` owns decoded buffers, global volume and mute,
-`effects.js` every synthesized one-shot, and `weather.js` the rain and wind beds. Things That Go adds one effect per vehicle (`siren`,
+`effects.js` every synthesized one-shot, and `weather.js` the rain and wind beds. Things That Go has one effect per vehicle (`siren`,
 `beepBeep`, `puttPutt`, `chopChop`, `foghorn`, `jet`, `ringRing`, plus the
-existing `honk` and `toot`); Things That Go, Paint Pots and Silly Faces use
-effects only. The Play House vegetable patch adds `trickle` (pouring water),
+existing `honk` and `toot`, and `digger`, `grinder`, `crane` and `jingle`) and one per
+kind of work (`hose`, `sizzle`, `scoop`, `strain`, `drain`, `crash`, `rollDoor`, `phone`,
+`rev`, `skid`); Paint Pots and Silly Faces use effects only. The Play House vegetable patch adds `trickle` (pouring water),
 `sprout` (a plant growing a stage) and `pluck` (pulling up a harvest); its
 garden and house add `chirp` (a bird's tweet) and `click` (the lamp's pull
 cord). Authentic animal sounds and the bundled My First Words
@@ -825,8 +826,8 @@ in `js/games/words/` share one `world` object (size, clock, audio, `fx`, `sparks
   sets the pose of the big one from the act's own clock; `add` and `friend` throw
   in extras with simple physics. Each word lists the acts it can do in `cast.js`
   and never does the same one twice in a row.
-- `pictures.js` keeps every cutout at two sizes, because drawing a 768-pixel
-  picture dozens of times per frame is slow.
+- `js/engine/cutouts.js` (shared with Things That Go) keeps every cutout at two
+  sizes, because drawing a 768-pixel picture dozens of times per frame is slow.
 - `dragon.js` draws the train along any path: `draw(g, k, place)` asks `place(d)`
   for the spot `d` pixels behind its nose, so the same puppet stands in the
   station and rides the track. `lift` floats the riders over a crest.
@@ -854,15 +855,78 @@ around it) says its name, swiping anywhere turns the cards of the chosen deck. T
 
 ### Things That Go
 
-`js/games/vehicles.js` draws nine original vehicles (car, bus, fire truck,
-tractor, train, plane, helicopter, boat, bike) as inline SVG, each with its own
-effect and a way of leaving (`drive`, `fly`, `sail`). Garage mode is a street
-of four garage doors: a tap rolls a door up, the vehicle's effect plays and a
-copy (`.tg-mover`, wheels and rotor spinning) leaves across the screen with the
-Web Animations API, then the door closes on a new surprise; every fourth reveal
-celebrates. Listen mode plays one vehicle's sound and offers two or three
-vehicles (by level); a wrong tap plays that vehicle's own sound before the
-target sound repeats. Mode is stored in `tinytaps-vehicles-mode`.
+A town where something is always going wrong, on one canvas in `.tg`.
+`js/games/vehicles.js` only holds the icon and starts `town.js`:
+
+`load → call → leap → drive → job → call … → parade → call`
+
+Between two scenes a big roll-up door (`curtain`) comes down over the screen and
+waits until the next one is painted; tapping it rattles it.
+
+**The call.** The telephone rings and a bubble shows the trouble: the job itself,
+drawn small around its `focus`. Below it (beside it on a wide screen) the garage
+opens the doors `PLAN` in `cast.js` gives for the level and the turn: 1, 2, 2 at
+level 1, 3, 4, 4 at level 3, where `ALIKE` puts vehicles side by side that are
+easily mixed up and one call (`listen`) is only the helper's sound. The helper's
+sound is the only prompt; no word is spoken. A wrong vehicle races once around the
+town and skids back into its bay, and a parent's encouragement may play. The
+right one wins `recordOutcome` unless there was only one door; a call counts at
+most one miss. Progress details use the vehicle's name (`fire truck`), as the old
+game did.
+
+**The drive.** Three seconds through the street. A tap is a jump (or a looping for
+whatever flies), the vehicle's sound and a turbo; two slower cars ahead are flung
+over the top. The camera stops where the job was all along, so there is no cut.
+
+**The jobs.** `cast.js` `HELPERS` pairs each with its vehicle and `jobs/index.js`
+lists them; `npm run check` keeps the two in step. The contract is written at the
+top of `jobs/kit.js`. In short, `create(world, kit)` returns `park` (where the
+vehicle stops), `focus`, `start(rig)`, `update`, `draw(g, rig, coming)`, `down`,
+`move`, optional `up` and `over2` (drawn over the smoke), `targets()`, `left`,
+`ending` and `done`. `draw` is called without a rig while the job is only a
+picture in the bubble or still ahead in the street. `roof` keeps whatever is to be
+touched out from under the round buttons.
+
+- `fire` — water flies to the finger; flames shrink, hop to another window, and
+  end with one on the roof; then the engine flies off on its own jet of water.
+- `dig` — the heap is a bitmap with exactly what the bucket touched erased from
+  it; a dinosaur sleeps inside.
+- `lift` — a chain of friends as a rope of points, each held by the one before.
+- `tug` — every tap pulls, every few bring another friend; the vegetable is then
+  eaten bite by bite from the tip up.
+- `track` — the finger's path becomes rails and the train follows them; at the end
+  the track closes a loop by itself.
+- `trash` — litter flies into the truck's mouth and comes out as a robot.
+- `smash` — the ball is a pendulum that is pulled to the finger; blocks fall when
+  hit or when nothing holds them up.
+- `flood` — the boat sails to the finger; the plug drains the water, and whoever
+  swam in it lies in the street.
+- `clouds` — the plane follows the finger and bursts clouds; the last one is a
+  giant that throws it back until it has been hit 3 to 5 times.
+
+Every job counts down to something enormous, and friends who were helped ride
+along (`rig.take`). Bigger counts, more friends and tougher last ones come with the
+level. The fire engine opens the first visit; after that all nine jobs come once
+before any comes again.
+
+**The parade.** Three jobs on, the vehicles come back with whoever they carried:
+piled on top of each other on an upright screen, in a row on a wide one, with
+fireworks where a finger touches. `celebrate.big()` gives the sticker there. The
+next round is painted meanwhile, in the next of the four `PLACES` (day, sunset,
+night, snow).
+
+**The fleet.** `fleet.js` draws each vehicle once as SVG, facing right, standing on
+`y = 0`, about 250 units long, with wheels, rotor, ladder, lid, arm and ball as
+separate pictures. `createRig` is the puppet: position, scale `k`, squash, jump,
+flips, a drawn face (`face.js`) and riders. All animal cutouts face left, so riders
+are flipped.
+
+`world.raster` never makes a picture larger than 1500 pixels, which keeps big
+tablets quick. A turned screen repaints and gives the same call again; a change of
+height alone (Safari's toolbar) waits. `quietMotion()` takes away the shaking and
+the speed lines and thins out the fireworks. The old `tinytaps-vehicles-mode` key is
+no longer read, and not deleted. `root.look()` tells the browser test what is where
+and `root.play(jobs, place)` lets it choose the jobs.
 
 ### Paint Pots
 
@@ -917,7 +981,7 @@ becomes child one's name). Per-child keys: progress, stickers and wins,
 Coloring gallery/drafts/last page/category, sticker scenes and view, Music
 tunes and instrument, Silly Faces, Play House photos, outfit and garden, learning
 stage, hidden games and the custom menu groups, and each game's mode choice
-(My First Words, Puzzle Fit, Trace It category and width, Things That Go,
+(My First Words, Puzzle Fit, Trace It category and width,
 Paint Pots, the number book's mode, the number Numbers is at). Shared keys: volume, voice and
 rate, Mix, tap-to-place, calm and bedtime, offline status, the number book's page
 delay, and the IndexedDB parent recordings.

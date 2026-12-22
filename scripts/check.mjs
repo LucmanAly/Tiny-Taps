@@ -409,6 +409,22 @@ for (const [level, { choices }] of Object.entries(fair.PLAN)) {
   if (fair.wordsFor(Number(level)).length < choices.length * 3) errors.push(`My First Words level ${level} needs more words`);
 }
 
+// In town every trouble needs its job, its vehicle and its sound.
+const [town, { JOBS }, { FLEET }, townSounds] = await Promise.all([
+  import('../js/games/vehicles/cast.js'), import('../js/games/vehicles/jobs/index.js'),
+  import('../js/games/vehicles/fleet.js'), import('../js/engine/audio/effects.js'),
+]);
+if (Object.keys(JOBS).sort().join() !== Object.keys(town.HELPERS).sort().join()) errors.push('Things That Go: every job needs a helper, and every helper a job');
+for (const id of [...Object.values(town.HELPERS), ...Object.values(town.ALIKE).flat(), ...town.CLEAR]) if (!FLEET[id]) errors.push(`Things That Go has no vehicle called ${id}`);
+for (const [id, vehicle] of Object.entries(FLEET)) if (typeof townSounds[vehicle.sound] !== 'function') errors.push(`Things That Go: ${id} has no sound called ${vehicle.sound}`);
+for (const [id, job] of Object.entries(JOBS)) if (typeof job.create !== 'function' || !(job.friends || job.cast)) errors.push(`Things That Go: the job ${id} is incomplete`);
+for (const who of [...Object.values(town.EVERYBODY), ...town.SEA, ...town.DINOS]) {
+  for (const file of [who.art, who.sound].filter(Boolean)) {
+    if (!fs.existsSync(path.join(root, file))) errors.push(`Things That Go: ${who.id} misses ${file}`);
+    if (!sw.includes(`'${file}'`)) errors.push(`Service worker does not precache ${file}`);
+  }
+}
+
 const [{ BUILDS, VISITORS }, { ANIMALS: puzzleAnimals }, { TOKENS, WORDS: SHAPE_WORDS, busBuild }, effects] = await Promise.all([
   import('../js/data/builds.js'),
   import('../js/data/animals.js'),

@@ -23,7 +23,7 @@ import { FRIENDS, PLACES, PLAN, alike, wordsFor } from './cast.js';
 import { DECK_KEY } from './cards.js';
 import { createDragon, paintDragon } from './dragon.js';
 import { CAR, measure, spots } from './layout.js';
-import { createPictures, put } from './pictures.js';
+import { createPictures, put } from '../../engine/cutouts.js';
 import { createRide, paintRide, rideScale } from './ride.js';
 import { createWaiting } from './waiting.js';
 

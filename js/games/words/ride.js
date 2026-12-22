@@ -12,7 +12,7 @@ import { drawFace } from '../../engine/face.js';
 import { pick, randFloat as rand, shuffle } from '../../engine/rand.js';
 import { BALLOONS, CASTLE, TUNNEL, castleArt, stripArt, tunnelArt } from './art.js';
 import { CAR, trainLength } from './layout.js';
-import { put } from './pictures.js';
+import { put } from '../../engine/cutouts.js';
 
 const STEP = 6, SCALE = 0.62;         // the dragon on the ride, in units
 const LOW = -14;                      // the height of the rails near the ground

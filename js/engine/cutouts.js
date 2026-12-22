@@ -1,6 +1,7 @@
-// The pictures of the words, painted once at the size they are needed: a big
-// one for the star of the show and a small one for crowds, plus where in its
-// square the picture really is.
+// Cutouts for a game's own canvas, painted once at the size they are needed: a
+// big one for the star of the show and a small one for crowds, plus where in
+// its square the picture really is. A card is anything with an `id` and `art`,
+// the address of its picture; `world.L.giant` is how big the biggest gets.
 
 export function createPictures(world) {
   const kept = new Map();

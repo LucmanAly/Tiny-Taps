@@ -268,16 +268,18 @@ export const DRIVERS = {
     await t.sleep(120);
     assert.ok(await t.makesSound(() => t.tap(wrong)), 'the wrong hole was silent');
     await t.until(() => document.querySelector('.pz').dataset.misses === '1');
-    assert.equal(await count('left'), total);
-
-    // A tap on a piece and a tap on its hole; the rest is dragged.
     await ready();
     l = await look();
-    const [one] = l.pieces;
+    assert.ok(l.holes.some(h => Math.hypot(h.x - wrong.x, h.y - wrong.y) < 3), 'a wrong hole was filled');
+    // Now and then the piece flies right over its own hole and drops into it.
+    assert.ok(l.pieces.length >= total - 1);
+
+    // A tap on a piece and a tap on its hole; the rest is dragged.
+    const [one] = l.pieces, open = l.pieces.length;
     assert.ok(await t.makesSound(() => t.tap(one)), 'a tapped piece was silent');
     await t.sleep(120);
     await t.tap(holeOf(l, one));
-    await left(total - 1);
+    await left(open - 1);
     await fill();
     await won(t, 'puzzle');
     const { details } = await t.progress('puzzle');
@@ -544,14 +546,53 @@ export const DRIVERS = {
     await t.until(() => document.querySelector('.animals-label').textContent.includes('Shark'));
   },
 
+  // Something goes wrong in town, the right vehicle is let out of the garage (a
+  // wrong one first), and then the job is done with a finger. Between them the
+  // two screen sizes do all nine jobs, and each sees one parade.
   vehicles: async t => {
-    for (const door of (await t.boxes('.tg-garage')).slice(0, 2)) {
-      assert.ok(await t.makesSound(() => t.tap(door)), 'a garage was silent');
-    }
-    await t.tap((await t.boxes('.sticker-tab'))[1]);
-    await t.page.waitForSelector('.tg-choice');
-    await t.sleep(700);
-    await choose(t, 'vehicles', '.tg-choice');
+    const look = () => t.page.evaluate(() => document.querySelector('.tg').look());
+    const state = name => t.until(n => document.querySelector('.tg')?.look().state === n, name, 30000);
+    const phone = t.w < 600;
+    await state('call');
+    if (phone) assert.equal((await look()).job, 'fire', 'the fire engine opens the game');
+    let wins = 0, misses = 0;
+    const play = jobs => t.page.evaluate(ids => document.querySelector('.tg').play(ids), jobs);
+    const work = async (job, i) => {
+      await t.until(([id, n]) => {
+        const l = document.querySelector('.tg').look();
+        return l.state === 'call' && l.job === id && l.round === n && l.bays.every(b => b.open) && l.asked;
+      }, [job, i], 30000);
+      const { bays } = await look(), other = bays.find(b => !b.right), helper = bays.find(b => b.right);
+      if (other) {
+        assert.ok(await t.makesSound(() => t.tapAt(other.x, other.y)), 'a wrong vehicle was silent');
+        await t.sleep(300);
+        assert.equal((await look()).state, 'call', 'a wrong vehicle ends nothing');
+        misses++; wins++;
+      }
+      await t.tapAt(helper.x, helper.y);
+      await state('drive');
+      await t.tapAt(t.w / 2, t.h / 2);
+      await state('job');
+      const before = (await look()).left, until = Date.now() + 45000;
+      for (;;) {
+        const l = await look();
+        if (l.state !== 'job' || l.ending) break;
+        assert.ok(Date.now() < until, `${job}: still ${l.left} of ${before} to do`);
+        const [spot] = l.targets;
+        if (spot) await t.tapAt(Math.min(t.w - 4, Math.max(4, spot.x)), Math.min(t.h - 4, Math.max(90, spot.y)));
+        await t.sleep(220);
+      }
+    };
+    const round = phone ? ['fire', 'dig', 'lift'] : ['smash', 'flood', 'clouds'], more = phone ? ['tug'] : ['track', 'trash'];
+    await play(round);
+    for (const [i, job] of round.entries()) await work(job, i);
+    await state('parade');
+    assert.equal((await look()).crew.length, 3, 'all three vehicles are in the parade');
+    assert.ok(await t.makesSound(() => t.tapAt(t.w / 2, t.h * 0.3)), 'the parade was silent');
+    const saved = await t.progress('vehicles');
+    assert.deepEqual([saved.wins, saved.misses], [wins, misses], 'one door alone is not practice');
+    await play(more);
+    for (const [i, job] of more.entries()) await work(job, i);
   },
 
   paintpots: async t => {
