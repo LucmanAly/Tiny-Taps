@@ -81,11 +81,12 @@ export function details(id) {
   return { ...(game(read(), id).details || {}) };
 }
 
-export function hardestDetails(id, limit = 3) {
-  const g = game(read(), id);
+// `part` picks one skill of a game that files details as "part:name".
+export function hardestDetails(id, part = '', limit = 3) {
+  const g = game(read(), id), prefix = part && `${part}:`;
   return Object.entries(g.details || {})
-    .filter(([, d]) => d.misses > 0)
+    .filter(([name, d]) => d.misses > 0 && name.startsWith(prefix))
     .sort((a, b) => (b[1].misses - b[1].wins) - (a[1].misses - a[1].wins))
     .slice(0, limit)
-    .map(([name]) => name);
+    .map(([name]) => name.slice(prefix.length));
 }

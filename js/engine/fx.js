@@ -38,6 +38,13 @@ const DRAW = {
     g.fillStyle = '#fff';
     g.beginPath(); g.ellipse(-p.r * 0.36, -p.r * 0.4, p.r * 0.22, p.r * 0.13, -0.7, 0, 7); g.fill();
   },
+  ring(g, p) {
+    const k = p.age / p.ttl;
+    g.globalAlpha *= 1 - k * 0.6;
+    g.strokeStyle = p.color;
+    g.lineWidth = Math.max(1, p.r * 0.2 * (1 - k));
+    g.beginPath(); g.arc(0, 0, p.r * (0.7 + k * 0.75), 0, 7); g.stroke();
+  },
   drop(g, p) {
     g.rotate(Math.atan2(p.vy, p.vx) - Math.PI / 2);
     g.fillStyle = p.color;
@@ -128,6 +135,15 @@ export function createFx(host) {
       hit.age = hit.ttl;
       add('drop', hit.x, hit.y, 6, () => ({ vx: rand(-130, 130), vy: rand(-150, 20), gravity: 500, r: rand(2, 4), ttl: 0.45, color: '#dff4ff' }));
       return true;
+    },
+    // A colored bubble bursting: two rings and drops flying out all around.
+    burst(x, y, color, size = 40, count = 10) {
+      add('ring', x, y, 1, () => ({ r: size, ttl: 0.3, color: '#ffffff' }));
+      add('ring', x, y, 1, () => ({ r: size * 0.7, ttl: 0.36, color }));
+      add('drop', x, y, count, i => {
+        const a = (i / count) * Math.PI * 2 + rand(-0.2, 0.2), v = size * rand(4, 7.5);
+        return { x: x + Math.cos(a) * size * 0.6, y: y + Math.sin(a) * size * 0.6, vx: Math.cos(a) * v, vy: Math.sin(a) * v, gravity: 260, r: rand(3, 7), ttl: rand(0.3, 0.55), color: i % 3 ? color : '#ffffff' };
+      });
     },
     splash(x, y, count = 16, power = 1) {
       add('drop', x, y, count, () => ({

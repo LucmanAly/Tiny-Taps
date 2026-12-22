@@ -407,3 +407,50 @@ export function ringRing() {
     tone(2637, t, 0.22, { type: 'sine', vol: 0.05 });
   });
 }
+
+/* --- Bubble Pop --- */
+
+// A balloon let go: a fluttering, sagging buzz. Short it is a cheeky "pthh",
+// long it is the whole trip around the room.
+export function raspberry(len = 0.4, vol = 0.15) {
+  ensureCtx();
+  const t0 = ctx.currentTime, end = t0 + len;
+  const osc = ctx.createOscillator(), flutter = ctx.createOscillator();
+  const lips = ctx.createGain(), depth = ctx.createGain(), low = ctx.createBiquadFilter(), g = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(250, t0);
+  for (let t = 0.07; t < len; t += 0.07) {
+    osc.frequency.linearRampToValueAtTime((250 - 140 * t / len) * (0.82 + Math.random() * 0.4), t0 + t);
+  }
+  flutter.type = 'square';
+  flutter.frequency.setValueAtTime(38, t0);
+  flutter.frequency.linearRampToValueAtTime(15, end);
+  lips.gain.value = 0.55;
+  depth.gain.value = 0.45;
+  low.type = 'lowpass';
+  low.frequency.setValueAtTime(1500, t0);
+  low.frequency.linearRampToValueAtTime(620, end);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+  g.gain.setValueAtTime(vol, t0 + len * 0.7);
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  flutter.connect(depth).connect(lips.gain);
+  osc.connect(low).connect(lips).connect(g).connect(master);
+  osc.start(t0); flutter.start(t0);
+  osc.stop(end + 0.05); flutter.stop(end + 0.05);
+}
+
+// One puff into a growing bubble: each step is a little higher.
+export function puff(step = 0) {
+  ensureCtx();
+  const f = 260 * 2 ** (step / 12);
+  tone(f, 0, 0.13, { type: 'sine', vol: 0.16, glide: f * 1.18 });
+}
+
+// A giant bubble bursting: a deep boom with a wet splash on top.
+export function boom() {
+  ensureCtx();
+  tone(150, 0, 0.42, { type: 'sine', vol: 0.42, glide: 46 });
+  noiseBurst(0, 0.3, { type: 'lowpass', freq: 900, q: 0.7, vol: 0.4 });
+  noiseBurst(0.05, 0.25, { freq: 2600, q: 0.9, vol: 0.14 });
+}

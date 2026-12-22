@@ -14,7 +14,7 @@ export function showProgress(parentPanel) {
     .filter(g => g.plays).sort((a, b) => b.plays - a.plays);
   const favorites = ranked.slice(0, 3).map(g => g.title).join(', ') || 'No games played yet';
   const needs = [
-    ...progress.hardestDetails('colors').map(x => `${x} color`),
+    ...progress.hardestDetails('bubblepop', 'color').map(x => `${x} color`),
     ...progress.hardestDetails('shapes').map(x => `${x} shape`),
     ...progress.hardestDetails('animals').map(x => `the word “${x}”`),
   ].slice(0, 5);

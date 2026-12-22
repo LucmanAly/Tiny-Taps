@@ -93,7 +93,56 @@ export const DRIVERS = {
     }
   },
 
-  colors: t => choose(t, 'colors', '.balloon'),
+  // Feed one shark until it flies off, then try the color level: a wrong
+  // bubble comes back out, and the shark swells on the right ones.
+  bubblepop: async t => {
+    const look = () => t.page.evaluate(() => document.querySelector('.bp').look());
+    const state = () => t.page.$eval('.bp', n => n.dataset.state);
+    const count = name => t.page.$eval('.bp', (n, k) => Number(n.dataset[k] || 0), name);
+    const seen = b => b.kind === 'plain' && b.y > 70 && b.y < t.h - 30;
+    const hungry = round => t.until(r => {
+      const n = document.querySelector('.bp');
+      return n && n.dataset.state === 'hungry' && (!r || n.dataset.round === r) && n.look().eaters.every(e => e.x > 60 && e.x < innerWidth - 60);
+    }, round, 12000);
+    const feed = async () => {
+      for (let i = 0; i < 90 && await state() === 'hungry'; i++) {
+        const b = (await look()).bubbles.find(o => seen(o) && o.good);
+        if (b) await t.tapAt(b.x, b.y);
+        await t.sleep(70);
+      }
+    };
+
+    await hungry('feast');
+    const first = (await look()).bubbles.find(seen);
+    assert.ok(first.r > 30, 'a bubble should be big');
+    assert.ok(await t.makesSound(() => t.tapAt(first.x, first.y)), 'popping was silent');
+    await t.until(() => Number(document.querySelector('.bp').dataset.fed) > 0);
+    await feed();
+    await t.until(() => document.querySelector('.bp').dataset.state === 'whizz');
+    assert.equal((await t.progress('bubblepop')).wins, 1, 'one full shark is one win');
+
+    await t.page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('tinytaps-progress-v1'));
+      Object.assign(saved.games.bubblepop, { level: 2, momentum: 0 });
+      localStorage.setItem('tinytaps-progress-v1', JSON.stringify(saved));
+    });
+    await t.page.reload();
+    await t.passIntro();
+    await t.open('bubblepop');
+    await hungry('color');
+    for (let i = 0; i < 20 && !await count('spat'); i++) {
+      const wrong = (await look()).bubbles.find(b => seen(b) && !b.good);
+      if (wrong) await t.tapAt(wrong.x, wrong.y);
+      await t.sleep(350);
+    }
+    assert.ok(await count('spat') > 0, 'the wrong color should come flying back');
+    assert.equal(await count('whizz'), 0);
+    await feed();
+    await won(t, 'bubblepop', 2);
+    const colors = Object.keys((await t.progress('bubblepop')).details).filter(k => k.startsWith('color:'));
+    assert.equal(colors.length, 1, 'the color it practiced should be remembered');
+  },
+
   shapes: t => choose(t, 'shapes', '.shape-opt'),
   bigsmall: t => choose(t, 'bigsmall', '.options-row button'),
   pattern: t => choose(t, 'pattern', '.options-row button'),
@@ -256,14 +305,6 @@ export const DRIVERS = {
     await t.tap(controls[2]);
     await t.until(() => JSON.parse(localStorage.getItem('tinytaps-music-tunes') || '[]').length === 1);
     assert.ok(await t.makesSound(() => t.tap(controls[1])), 'replay was silent');
-  },
-
-  bubbles: async t => {
-    const heard = await t.sounds();
-    for (let i = 0; i < 120 && await t.sounds() === heard; i++) {
-      await t.tapAt(t.w * (0.12 + 0.25 * (i % 4)), t.h * (0.3 + 0.1 * (i % 6)));
-    }
-    assert.ok(await t.sounds() > heard, 'no bubble popped');
   },
 
   stickers: async t => {

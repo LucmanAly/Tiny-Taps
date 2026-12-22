@@ -47,7 +47,7 @@ The shared context contains `stage`, `audio`, `speech`, `celebrate`, `setRepromp
 `exitToMenu`, adaptive `difficulty`, and `recordOutcome`. Game modules should use
 these services rather than reaching into the app shell.
 
-`js/games/index.js` is the authoritative registry. It currently exports 23 games.
+`js/games/index.js` is the authoritative registry. It currently exports 22 games.
 
 ## Voice and audio
 
@@ -75,9 +75,10 @@ There are exactly four gameplay modules:
    and never `speakWord`.
 
 `js/games/animals.js` and `js/games/numberbook.js` do not use browser speech.
-My First Words loads Piper MP3s from `assets/audio/animals/` (its Find it mode plays the same
-clip as the only prompt); Number Book loads 111 Piper MP3s from
-`assets/audio/numbers/`. Both use the same
+My First Words loads Piper MP3s from `assets/audio/animals/` (its Find it mode
+plays the same clip as the only prompt), Bubble Pop plays nine color and size
+words from the same folder, and Number Book loads 111 Piper MP3s from
+`assets/audio/numbers/`. All use the same
 `en_US-amy-medium` voice and remain consistent across devices. A failed clip
 load remains silent rather than falling back to device-dependent system speech.
 
@@ -203,10 +204,33 @@ raised head when a child has to search, and never puts look-alikes such as
 horse and zebra in one shadow round. All sounds are animal recordings and
 effects; nothing is spoken except a parent's own encouragement.
 
-### Colors
+### Bubble Pop
 
-`js/games/colors.js` shows a target swatch and balloon choices. Difficulty controls
-choice count. Legacy narration calls are silent; visual prompting drives play.
+`js/games/bubblepop.js` runs everything on one canvas above a painted reef. The
+shared object `sea` holds the size of the screen, the bubbles, the pearls in
+flight and the eaters; the modules in `js/games/bubblepop/` work on it.
+
+A popped bubble becomes a pearl. `feed()` gives it to a hungry eater that likes
+it (`want.color`, `want.size`, or anything), else a tapped one to the nearest
+eater, which spits it back as a new bubble. Swipes never cost anything. `promised`
+counts pearls on their way, so a shark is never sent more than it `need`s. An
+eater goes `hungry` → `full` → `whizz` → `dizzy` → `leave`; one full eater is one
+win (a miss if at least half as many wrong pearls as it needs), filed as
+`pop:<color>`, `color:<color>` or `size:<big|little>`. Rounds come from `PLAN` by
+level. After four rounds `startParty()` sends the shark family through a storm of
+bubbles to a small tune, and the reef changes light with `crossfade()`.
+
+`makePuppet()` cuts a cutout into body and lower jaw along `jaw` in `cast.js`,
+turns the jaw on the corner of the mouth, and draws the result in upright strips
+so the belly can swell and the tail can wave. `paint` moves one range of hues, so
+every eater is clearly the color it asks for. To add an eater, trace its jaw as
+shares of the square picture.
+
+A finger on open water holds a growing bubble; at its largest it bursts into nine.
+The chest, crab, whale and freed friends answer too, so no touch is silent.
+Calm mode and reduced motion replace the flight with a sigh and stop the shaking.
+Words are recorded clips from `assets/audio/animals/`, one at a time, throttled by
+`say()`. `root.look()` tells the browser tests where everything is.
 
 ### Shapes
 
@@ -379,11 +403,6 @@ it. The star keeps the tune as a chip (six at most, `tinytaps-music-tunes`).
 The instrument button cycles the xylophone and recorded animals (dog, cat,
 cow, duck, sheep, pig), whose recording plays at 0.75–1.5× speed per bar
 (`tinytaps-music-instrument`). The controls sit between Home and mute.
-
-### Bubbles
-
-`js/games/bubbles.js` owns a responsive Canvas animation loop. Pointer hits pop
-bubbles, play effects, and update the free-play scene.
 
 ### Sticker Book
 

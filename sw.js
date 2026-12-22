@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.36';
+const VERSION = 'tiny-taps-v5.37';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -247,7 +247,7 @@ const ASSETS = [
   'manifest.webmanifest',
   'css/main.css',
   'css/games/shared.css',
-  'css/games/colors.css',
+  'css/games/bubblepop.css',
   'css/games/counting.css',
   'css/games/numberbook.css',
   'css/games/shapes.css',
@@ -256,7 +256,6 @@ const ASSETS = [
   'css/games/hideseek.css',
   'css/games/puzzle.css',
   'css/games/coloring.css',
-  'css/games/bubbles.css',
   'css/games/playhouse.css',
   'css/games/animals.css',
   'css/games/memory.css',
@@ -370,7 +369,13 @@ const ASSETS = [
   'js/engine/storybook.js',
   'js/engine/ui.js',
   'js/games/index.js',
-  'js/games/colors.js',
+  'js/games/bubblepop.js',
+  'js/games/bubblepop/art.js',
+  'js/games/bubblepop/bubbles.js',
+  'js/games/bubblepop/cast.js',
+  'js/games/bubblepop/eater.js',
+  'js/games/bubblepop/puppet.js',
+  'js/games/bubblepop/sealife.js',
   'js/games/shapes.js',
   'js/games/counting.js',
   'js/games/numberbook.js',
@@ -393,7 +398,6 @@ const ASSETS = [
   'js/games/coloring.js',
   'js/games/memory.js',
   'js/games/music.js',
-  'js/games/bubbles.js',
   'js/games/stickers.js',
   'js/games/bigsmall.js',
   'js/games/pattern.js',
@@ -459,6 +463,11 @@ const ASSETS = [
   'assets/audio/monkey.mp3', 'assets/audio/zebra.mp3',
   // Bundled Piper voice clips for the Animals flashcard deck.
   'assets/audio/animals/whale.mp3', 'assets/audio/animals/shark.mp3',
+  'assets/audio/animals/red.mp3', 'assets/audio/animals/orange.mp3',
+  'assets/audio/animals/yellow.mp3', 'assets/audio/animals/green.mp3',
+  'assets/audio/animals/blue.mp3', 'assets/audio/animals/purple.mp3',
+  'assets/audio/animals/pink.mp3', 'assets/audio/animals/big.mp3',
+  'assets/audio/animals/little.mp3',
   'assets/audio/animals/jellyfish.mp3', 'assets/audio/animals/eagle.mp3',
   'assets/audio/animals/sparrow.mp3', 'assets/audio/animals/penguin.mp3',
   'assets/audio/animals/octopus.mp3', 'assets/audio/animals/turtle.mp3',

@@ -96,7 +96,7 @@ await Promise.all([
     await t.page.locator('.more-card').filter({ hasText: 'My Games' }).tap();
     await t.page.locator('.child-chip').tap();
     await play(t, 'Ben');
-    assert.deepEqual(await t.menuIds(), ['playhouse', 'care', 'music', 'bubbles', 'hideseek', 'coloring', 'puzzle', 'babyboo', 'boocrew', 'homes']);
+    assert.deepEqual(await t.menuIds(), ['playhouse', 'care', 'music', 'bubblepop', 'hideseek', 'coloring', 'puzzle', 'babyboo', 'boocrew', 'homes']);
   }),
 
   check('merged games keep their progress, and the old entries stay as they were', async (t, page) => {

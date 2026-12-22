@@ -2,7 +2,7 @@
 
 import booCrew from './boocrew.js';
 import hideseek from './hideseek.js';
-import colors from './colors.js';
+import bubblepop from './bubblepop.js';
 import shapes from './shapes.js';
 import counting from './counting.js';
 import numberbook from './numberbook.js';
@@ -12,7 +12,6 @@ import homes from './homes.js';
 import coloring from './coloring.js';
 import memory from './memory.js';
 import music from './music.js';
-import bubbles from './bubbles.js';
 import stickers from './stickers.js';
 import bigsmall from './bigsmall.js';
 import pattern from './pattern.js';
@@ -28,7 +27,7 @@ export const games = [
   booCrew,
   babyboo,
   hideseek,
-  colors,
+  bubblepop,
   shapes,
   counting,
   numberbook,
@@ -38,7 +37,6 @@ export const games = [
   coloring,
   memory,
   music,
-  bubbles,
   stickers,
   bigsmall,
   pattern,
