@@ -72,12 +72,12 @@ There are exactly three gameplay modules:
    are suppressed for 1.6 s. The modules in `js/games/playhouse/` call `W.say`
    and never `speakWord`.
 
-`js/games/animals.js`, `js/games/bubblepop.js` and `js/games/numbers.js` do not
-use browser speech.
+`js/games/animals.js`, `js/games/bubblepop.js`, `js/games/numbers.js` and
+`js/games/puzzle.js` do not use browser speech.
 My First Words loads Piper MP3s from `assets/audio/animals/` (its Find it mode
 plays the same clip as the only prompt), Bubble Pop plays nine color and size
-words from the same folder, and Numbers counts, counts down, names its planets
-and reads its number book with 111 Piper MP3s from `assets/audio/numbers/`. All use the same
+words and Puzzle Fit nine shape words from the same folder, and Numbers counts,
+counts down, names its planets and reads its number book with 111 Piper MP3s from `assets/audio/numbers/`. All use the same
 `en_US-amy-medium` voice and remain consistent across devices. A failed clip
 load remains silent rather than falling back to device-dependent system speech.
 
@@ -231,11 +231,6 @@ Calm mode and reduced motion replace the flight with a sigh and stop the shaking
 Words are recorded clips from `assets/audio/animals/`, one at a time, throttled by
 `say()`. `root.look()` tells the browser tests where everything is.
 
-### Shapes
-
-`js/games/shapes.js` shows a dashed target outline and filled shape options.
-Correct selection fills the target and advances; difficulty controls choices.
-
 ### Numbers
 
 `js/games/numbers.js` switches between two views with one picture button beside
@@ -265,7 +260,7 @@ timer is winding down.
   two quick taps, so a stray one does not empty the rocket.
 - `world` is what the modules share (size, layout, particles, `say`, `shout`).
   `visitNo` drops artwork that finishes painting after the child has moved on.
-- `sparks.js` draws smoke, flames and fireworks; a firework's shape may be a
+- `js/engine/sparks.js` draws smoke, flames and fireworks; a firework's shape may be a
   number, sampled from the numeral itself. Reduced motion means no shaking, no
   flash and a third of the smoke.
 
@@ -286,42 +281,56 @@ formatting, responsive size tiers, and spoken phrases are deterministic.
 
 ### Puzzle Fit
 
-`js/games/puzzle.js` keeps the Animals/Shapes toggle in local storage. Animals
-mode creates four silhouette slots and draggable matching animal pieces.
+`js/games/puzzle.js` is one full-screen canvas and one state machine: `load` →
+`build` → `wake` → `start` → `ride` → `party` → `off`, then a wipe in the shape of
+a token opens on the next toy. The state is in `root.dataset.state`, and
+`root.look()` tells the browser tests where everything is.
 
-Shapes mode is the Shape Builder. `js/data/builds.js` defines `BUILDS`: toys
-(car, boat, fish, snowman, duck, turtle, house, ladybug, rocket, robot,
-butterfly, plane, train) made of 3–6 primitive parts (circle, oval, rectangle,
-square, half circle, triangle). Each part is positioned by its bounding-box
-centre, so its path doubles as its dashed `sb-slot` outline; parts with
-identical paths (a pair of wheels) are interchangeable. Size matters as much
-as shape (the snowman's three circles, the train's big and small wheels).
+**Toys.** `js/data/builds.js` defines `BUILDS`: 19 toys of 3–6 primitive parts
+(circle, oval, rectangle, square, half circle, triangle, star, heart, diamond).
+Each part is positioned by its bounding-box centre, so its path doubles as its
+dashed hole; parts with identical paths (a pair of wheels) are interchangeable.
+Size matters as much as shape (the snowman's three circles). `level` is the level
+that brings a toy in, `scene` the world it is ridden in (road, rails, grass, snow,
+sea, under, sky, space), `go` how it moves (`gait()` in `toy.js`) and sounds,
+`ground` what it stands on, `seat` where its friends sit, `face` where its face
+goes when it wakes. `buildSvg` draws the same toys for the Sticker Book. The
+animal bus is a build made on the spot by `busBuild()` in `puzzle/cast.js`; its
+parts are animals and its holes their shadows. The choice between toys and bus is
+kept in `childKey('tinytaps-puzzle-mode')`, and only a saved `animals` opens on
+the bus.
 
-`buildShapes()` renders one SVG sized 1:1 to the content box. `layout()` splits
-it into a build area and a tray (beside it in landscape, under it in portrait),
-fits the build at scale `s`, and shelf-packs the remaining pieces at a smaller
-uniform scale `t` so their relative sizes stay true; a lifted piece grows to
-`s` so it matches its outline exactly. A `ResizeObserver` re-lays the round out
-on rotation while keeping placed pieces. Dragging is custom pointer handling in
-SVG space (one piece at a time). With tap-to-place on, a quick tap lifts a
-piece (`.sb-picked`) and makes every empty outline glow (`.sb-target`, so no
-answer is given away); tapping an outline glides the piece there and resolves
-it like a drop, tapping elsewhere puts it down. A drop near a matching empty outline snaps in
-with a thud and a rising bell note; a drop on a different outline boings, plays
-the throttled parent encouragement, pulses the piece's own outline, and glides
-it home; a drop elsewhere just glides home. The idle re-prompt silently wiggles
-one piece and pulses its outline. Level 1 (`ctx.difficulty()`) tints outlines
-with the piece colour and draws only level-1 builds; levels 2–3 use plain
-outlines and add bigger builds. Wrong drops and completed builds are recorded
-through `ctx.recordOutcome` as `build:<id>`.
+**Building.** `layout.js` `measure()` gives the toy as much room as the screen
+allows and shelf-packs the loose pieces into the toy box under it (upright) or
+beside it (lying), at one smaller scale `t` so that their sizes stay true; a lifted
+piece grows to `s` and fits its hole exactly. `pieces.js` holds the pieces: several
+fingers can each carry one, a fast one flies on and is caught by its own hole. A
+piece goes in when it is close (`holeAt` prefers the right hole), with a thud, a
+rising bell and its recorded name (`WORDS`, clips in `assets/audio/animals/`). A
+wrong hole spits it out, its own hole shines, and the parent's encouragement plays
+at most every nine seconds. With tap-to-place on, a tap picks a piece up and a tap
+on a hole sends it there. The idle re-prompt floats a see-through copy to its hole.
+Level 1 tints the holes and shines the right one while a piece is carried; level 2
+has plain holes and more pieces; level 3 has the biggest toys and tumbled pieces.
+Outcomes: a finished toy counts once, filed as `build:<id>` and `shape:<name>` (or
+`animal:<name>`) for what went right at the first try; the first miss with a piece
+is filed as a miss for its shape.
 
-When the last piece lands, the toy bounces, `celebrate.big({ quick: false })`
-runs, and the toy comes alive according to `go.kind` (drive, chug, sail,
-paddle, swim, walk, hop, dance, fly, plane, launch, peek) using Web Audio toy
-effects (`honk`, `toot`, `rumble`, …) or an authentic animal recording — the
-house opens its door and a random farm animal from `VISITORS` pops out with
-its real sound. There is no computer speech, sequence, or pattern-continuation
-logic in this mode.
+**The ride.** `ride.js` `createRide()` moves the world, not the toy: `dist` runs
+on, `world.cam` follows, and everything on the way has a place in world units.
+Ground and water toys jump on a tap (a second tap in the air is a somersault);
+flying and diving ones follow the finger, and what is ahead drifts toward them, so
+nothing is missed. A held finger is a turbo. The plan is a list of things to meet
+(`tokens`, `friend`, `ramp`, `whale`, `ring`, `tower`, `mess`, `wave`, `cloud`), each
+with a handler in `TOUCH`, and always ends at the wall, where
+`celebrate.big({ quick: false })` runs. Nobody has to do anything: the toy arrives
+by itself after about 15 seconds. `scenery.js` paints the sky by height (`world.alt`
+goes from 0 on the meadow to 1 in the clouds or in space), the long strips from
+`art.js` and the ground. Under `quietMotion()` there is no shaking, flash, slow
+motion or somersault, and the ride is slower.
+
+`visitNo` drops artwork that finishes painting after the child has moved on.
+Turning the screen starts the same toy over; a Safari toolbar does not.
 
 ### Animal Care
 
@@ -860,7 +869,9 @@ child and every entry in `MERGED` it copies the old games' progress to the new
 id (plays, wins and misses add up, the level is the lowest and an old game never
 played counts as level 1, details get a prefix) and places the new id in the
 saved menu: hidden only if every old game was hidden, otherwise in front of the first old game still visible. Old entries
-stay, so an earlier version still works. `tinytaps-merged-games` (per child)
+stay, so an earlier version still works. `puzzle` is on its own list because Puzzle Fit
+took in Shapes under its old name: its own entry becomes the sum, and it moves up to
+where Shapes stood if that was earlier. `tinytaps-merged-games` (per child)
 lists what has been done, so a parent's later choices are never undone.
 
 ## Calm and bedtime

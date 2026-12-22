@@ -39,4 +39,4 @@ export const PLANETS = [
   { id: 'donut', top: '#ffd3a3', low: '#c97b42', spot: '#ff7db0', kind: 'icing' },
   { id: 'lava', top: '#ff9d68', low: '#dd4a34', spot: '#ffd35c', kind: 'holes' },
 ];
-export const RAINBOW = ['#ff5f5f', '#ff9f3c', '#ffd93c', '#5fd068', '#4fa8f5', '#a875ec'];
+export { RAINBOW } from '../../engine/sparks.js';

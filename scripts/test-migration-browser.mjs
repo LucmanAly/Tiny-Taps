@@ -4,7 +4,18 @@
 import assert from 'node:assert/strict';
 import { launch, openApp, serve } from './browser/harness.mjs';
 import { FAMILY, GARDEN, KEEPSAKES } from './browser/saved-family.mjs';
-import { MERGED } from '../js/engine/migrate.js';
+import { MERGED, mergeMenu, mergeProgress } from '../js/engine/migrate.js';
+
+// Puzzle Fit took in Shapes under its own name, so its own entries may change.
+const grown = id => id in (MERGED[id] || {});
+const parts = MERGED.puzzle, olds = Object.keys(parts);
+const menu = (hidden, home, more) => mergeMenu({ hidden, home, more }, 'puzzle', olds);
+assert.deepEqual(menu(['shapes'], ['music', 'puzzle'], ['shapes']), { hidden: ['shapes'], home: ['music', 'puzzle'], more: ['shapes'] }, 'still in its own place');
+assert.deepEqual(menu(null, ['shapes', 'music'], ['care', 'puzzle']), { hidden: null, home: ['puzzle', 'shapes', 'music'], more: ['care'] }, 'moves up to where Shapes was');
+assert.deepEqual(menu(null, ['shapes', 'music', 'puzzle'], []), { hidden: null, home: ['puzzle', 'shapes', 'music'], more: [] }, 'moves up within one list');
+assert.deepEqual(menu(['puzzle'], ['puzzle', 'music'], ['shapes']), { hidden: [], home: ['music'], more: ['puzzle', 'shapes'] }, 'shown where Shapes was');
+assert.deepEqual(menu(['puzzle', 'shapes'], ['music'], ['shapes', 'puzzle']), { hidden: ['puzzle', 'shapes'], home: ['music'], more: ['puzzle', 'shapes'] }, 'both hidden: stays hidden');
+assert.deepEqual(mergeProgress({ games: { music: {} }, recent: [] }, 'puzzle', parts), { games: { music: {} }, recent: [] });
 
 const server = await serve();
 const browser = await launch();
@@ -95,6 +106,8 @@ await Promise.all([
     for (const id of ['care', 'pattern']) assert.ok(!ada.includes(id), `${id} reappeared`);
     // Only one of its two old games was hidden, so the merged one is there.
     assert.ok(ada.includes('numbers'), 'numbers went missing');
+    assert.ok(ada.includes('puzzle'), 'Shapes was visible, so Puzzle Fit has to be');
+    assert.ok(!ada.includes('shapes'));
     await t.page.locator('.more-card').filter({ hasText: 'My Games' }).tap();
     await t.page.locator('.child-chip').tap();
     await play(t, 'Ben');
@@ -106,22 +119,22 @@ await Promise.all([
     for (const suffix of ['', '::c2']) {
       const old = JSON.parse(FAMILY[`tinytaps-progress-v1${suffix}`]);
       const now = await t.savedJson(`tinytaps-progress-v1${suffix}`);
-      for (const [id, game] of Object.entries(old.games)) assert.deepEqual(now.games[id], game, `${id}${suffix} changed`);
+      for (const [id, game] of Object.entries(old.games)) if (!grown(id)) assert.deepEqual(now.games[id], game, `${id}${suffix} changed`);
       for (const [id, parts] of Object.entries(MERGED)) {
-        const before = Object.entries(old.games).filter(([oldId]) => parts[oldId]);
+        const before = Object.entries(old.games).filter(([oldId]) => oldId in parts);
         const game = now.games[id];
         if (!before.length) { assert.ok(!game, `${id}${suffix} came from nowhere`); continue; }
         const sum = field => before.reduce((n, [, g]) => n + g[field], 0);
         assert.deepEqual([game.plays, game.wins, game.misses], [sum('plays'), sum('wins'), sum('misses')]);
         // The lowest level of all its old games; one never played counts as 1.
         assert.equal(game.level, Math.min(...Object.keys(parts).map(oldId => (old.games[oldId] || { level: 1 }).level)));
-        for (const [oldId, g] of before) for (const [name, d] of Object.entries(g.details)) assert.deepEqual(game.details[`${parts[oldId]}:${name}`], d);
+        for (const [oldId, g] of before) for (const [name, d] of Object.entries(g.details)) assert.deepEqual(game.details[parts[oldId] ? `${parts[oldId]}:${name}` : name], d);
       }
       assert.deepEqual([now.totalPlays, now.totalWins, now.totalMisses], [old.totalPlays, old.totalWins, old.totalMisses]);
       // Every id an older version of the app looks for is still in its lists.
       for (const list of ['hidden', 'home-games', 'more-games']) {
         const key = `tinytaps-${list}${suffix}`;
-        if (FAMILY[key]) assert.deepEqual((await t.savedJson(key)).filter(id => !merged.has(id)), JSON.parse(FAMILY[key]), key);
+        if (FAMILY[key]) assert.deepEqual((await t.savedJson(key)).filter(id => !merged.has(id)), JSON.parse(FAMILY[key]).filter(id => !grown(id)), key);
       }
     }
     // It happens once: a parent who then shows the game does not lose it again.

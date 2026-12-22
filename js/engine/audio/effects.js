@@ -368,6 +368,12 @@ export function beepBeep() {
   [0, 0.17].forEach(t => tone(880, t, 0.11, { type: 'square', vol: 0.05 }));
 }
 
+// A friendly robot: five quick bleeps and a boop.
+export function robot() {
+  ensureCtx();
+  [523.25, 783.99, 659.25, 1046.5, 880, 392].forEach((freq, i) => tone(freq, i * 0.085, i === 5 ? 0.2 : 0.07, { type: 'square', vol: 0.045 }));
+}
+
 // Tractor: a slow, low putt-putt-putt.
 export function puttPutt() {
   ensureCtx();

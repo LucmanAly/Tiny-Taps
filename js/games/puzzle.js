@@ -1,838 +1,582 @@
-// Puzzle Fit: classic animal silhouettes plus a Shape Builder mode.
-// In Shapes mode a toy (car, boat, rocket, house…) is drawn as dashed
-// outlines. The child drags chunky shape pieces into the outline each one
-// fills — a peg puzzle where shape and size decide the fit — and the finished
-// toy comes alive: it drives, sails, launches or opens its door for a friend.
+// Puzzle Fit: build a toy from shapes, then ride it.
+//
+// Every loose shape has a face. Dropped (or thrown) into its hole it is sucked
+// in, its recorded name is said and it turns into part of the toy: a circle
+// becomes a wheel. The last piece wakes the toy up and the child drives it off
+// (js/games/puzzle/ride.js). The picture button swaps the shape toys for a bus
+// whose windows wait for animals.
+//
+//   load -> build -> wake -> start, ride, party, off -> the next toy
+//
+// Growing: level 1 has toys of three or four big pieces, holes in the color of
+// their piece, and the right hole shines while a piece is carried. Level 2 has
+// more pieces and plain holes. Level 3 has the biggest toys and the pieces lie
+// about tilted.
 
-import { ANIMALS, displayArt, animal as findAnimal } from '../data/animals.js';
-import { BUILDS, VISITORS } from '../data/builds.js';
-import { shuffle, pickN, pick, cycler } from '../engine/rand.js';
-import { makeDraggable, tapPlaceEnabled } from '../engine/drag.js';
-import { fadeSwap } from '../engine/ui.js';
+import { rasterize } from '../engine/storybook.js';
+import { createFx } from '../engine/fx.js';
+import { createSparks } from '../engine/sparks.js';
+import { quietMotion } from '../engine/calm.js';
 import { childKey } from '../engine/children.js';
+import { cycler, pick, randFloat as rand } from '../engine/rand.js';
+import { tapPlaceEnabled } from '../engine/drag.js';
+import { BUILDS, VISITORS } from '../data/builds.js';
+import { animal } from '../data/animals.js';
+import { MOODS, boxArt } from './puzzle/art.js';
+import { TOKENS, WORDS, busBuild } from './puzzle/cast.js';
+import { measure } from './puzzle/layout.js';
+import { createPieces } from './puzzle/pieces.js';
+import { createRide, prepareRide } from './puzzle/ride.js';
+import { createScenery, waves } from './puzzle/scenery.js';
+import { createToy, loadImage } from './puzzle/toy.js';
 
 const MODE_KEY = 'tinytaps-puzzle-mode';
-const SVGNS = 'http://www.w3.org/2000/svg';
-const INK = '#3a3357';
-const MAX_SCALE = 3;
-const BLEED = 600;   // px a ground band reaches past the content box
-
-// One no-repeat picker per difficulty level; higher levels add bigger builds.
-const pickers = new Map();
-let lastBuildId = null;
-function nextBuild(level) {
-  const lv = Math.max(1, Math.min(3, level || 1));
-  if (!pickers.has(lv)) pickers.set(lv, cycler(BUILDS.filter(b => b.level <= lv)));
-  let build = pickers.get(lv)();
-  if (build.id === lastBuildId) build = pickers.get(lv)();
-  lastBuildId = build.id;
-  return build;
-}
-
-function shade(hex, amount) {
-  const n = parseInt(hex.slice(1), 16);
-  const mix = c => Math.round(c * (1 - amount));
-  return `rgb(${mix(n >> 16)}, ${mix((n >> 8) & 255)}, ${mix(n & 255)})`;
-}
-
-function partArt(part) {
-  const stroke = part.stroke || shade(part.color, 0.28);
-  return `${part.under || ''}<path class="sb-shape" d="${part.d}" fill="${part.color}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>${part.art || ''}`;
-}
-
-// The dashed cut-out a piece fits into: a near-opaque hole in the scene. On
-// the easiest level it is tinted with the piece's own colour as an extra clue.
-function slotSvg(part, tint) {
-  return `<path d="${part.d}" fill="#ffffff" fill-opacity="0.86"/>` +
-    `<path class="sb-slot" d="${part.d}" fill="${tint ? part.color : '#ffffff'}" fill-opacity="${tint ? 0.38 : 0}" stroke="${INK}" stroke-opacity="0.5" stroke-width="4" stroke-dasharray="11 8" stroke-linejoin="round"/>`;
-}
-
-// A tray piece: a darker copy underneath gives it chunky toy-block depth, and
-// an invisible pad keeps even a small piece easy to grab.
-function pieceSvg(i, part, k, delay) {
-  const stroke = part.stroke || shade(part.color, 0.28);
-  const hw = Math.max(part.w + 18, 76 / k);
-  const hh = Math.max(part.h + 18, 76 / k);
-  const lift = delay == null ? '<g class="sb-lift">' : `<g class="sb-lift sb-pop" style="animation-delay:${delay}ms">`;
-  return `<g class="sb-piece" data-i="${i}">${lift}` +
-    `<rect x="${-hw / 2}" y="${-hh / 2}" width="${hw}" height="${hh}" fill="transparent"/>` +
-    `<path d="${part.d}" transform="translate(0 7)" fill="${stroke}"/>${partArt(part)}</g></g>`;
-}
-
-function buildBox(build) {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const p of build.parts) {
-    x0 = Math.min(x0, p.x - p.w / 2);
-    y0 = Math.min(y0, p.y - p.h / 2);
-    x1 = Math.max(x1, p.x + p.w / 2);
-    y1 = Math.max(y1, p.y + p.h / 2);
-  }
-  if (build.extent) {
-    const [a, b, c, d] = build.extent;
-    x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d);
-  }
-  if (build.ground != null) y1 = Math.max(y1, build.ground);
-  return { x0: x0 - 12, y0: y0 - 12, x1: x1 + 12, y1: y1 + 12 };
-}
-
-// Shelf-pack tray pieces into `box`, spacing rows and pieces evenly. Returns
-// a Map of piece → centre, or null when they do not fit (unless forced).
-function pack(items, box, force = false) {
-  const inner = 6;
-  const W = box.w - inner * 2;
-  const H = box.h - inner * 2;
-  const rows = [];
-  let row = null;
-  for (const it of items) {
-    if (!force && (it.w > W || it.h > H)) return null;
-    if (!row || (row.items.length && row.w + it.w > W)) {
-      row = { items: [], w: 0, h: 0 };
-      rows.push(row);
-    }
-    row.items.push(it);
-    row.w += it.w;
-    row.h = Math.max(row.h, it.h);
-  }
-  const total = rows.reduce((sum, r) => sum + r.h, 0);
-  if (!force && total > H) return null;
-  const out = new Map();
-  const vgap = Math.max(0, (H - total) / (rows.length + 1));
-  let y = box.y + inner + vgap;
-  for (const r of rows) {
-    const hgap = Math.max(0, (W - r.w) / (r.items.length + 1));
-    let x = box.x + inner + hgap;
-    for (const it of r.items) {
-      out.set(it.key, { x: x + it.w / 2, y: y + r.h / 2 });
-      x += it.w + hgap;
-    }
-    y += r.h + vgap;
-  }
-  return out;
-}
-
-// Split the stage into a build area and a piece tray (beside it in landscape,
-// under it in portrait). The build gets scale `s`; tray pieces rest at a
-// smaller uniform scale `t` — relative sizes stay true — and grow to `s` when
-// lifted so they match their outline exactly.
-function layout(parts, bb, tray, cw, ch) {
-  const land = cw > ch * 1.08;
-  const pad = Math.min(24, Math.max(8, Math.min(cw, ch) * 0.03));
-  const gap = Math.min(30, Math.max(12, Math.min(cw, ch) * 0.04));
-  const bw = bb.x1 - bb.x0;
-  const bh = bb.y1 - bb.y0;
-  const items = t => tray.map(i => {
-    const b = (parts[i].bleed || 0) * 2;
-    return { key: i, w: (parts[i].w + b) * t + gap, h: (parts[i].h + b) * t + gap };
-  });
-  let best = null;
-  for (const split of land ? [0.54, 0.6, 0.66] : [0.52, 0.58, 0.64]) {
-    const area = land
-      ? { x: pad, y: pad, w: cw * split - pad * 1.5, h: ch - pad * 2 }
-      : { x: pad, y: pad, w: cw - pad * 2, h: ch * split - pad * 1.5 };
-    const box = land
-      ? { x: cw * split + pad * 0.5, y: pad, w: cw * (1 - split) - pad * 1.5, h: ch - pad * 2 }
-      : { x: pad, y: ch * split + pad * 0.5, w: cw - pad * 2, h: ch * (1 - split) - pad * 1.5 };
-    if (area.w <= 0 || area.h <= 0 || box.w <= 0 || box.h <= 0) continue;
-    const s = Math.min(area.w / bw, area.h / bh, MAX_SCALE);
-    let t = s;
-    let homes = pack(items(t), box);
-    while (!homes && t > 0.12) {
-      t *= 0.92;
-      homes = pack(items(t), box);
-    }
-    if (!homes) homes = pack(items(t), box, true);
-    const score = Math.min(s, t / 0.7);
-    if (!best || score > best.score + 0.02) best = { score, s, t, area, box, homes };
-  }
-  if (!best) {
-    const box = { x: 0, y: 0, w: cw, h: ch };
-    best = { s: 0.2, t: 0.2, area: box, box, homes: pack(items(0.2), box, true) };
-  }
-  const { s, area } = best;
-  best.bx = area.x + (area.w - bw * s) / 2 - bb.x0 * s;
-  best.by = area.y + (area.h - bh * s) / 2 - bb.y0 * s;
-  return best;
-}
-
-// Ground bands span the whole stage width (bleeding past the content box to
-// the screen edges), so they are drawn in pixels.
-function groundSvg(build, L, cw) {
-  if (build.ground == null) return '';
-  const s = L.s;
-  const gy = L.by + build.ground * s;
-  const x0 = -BLEED;
-  const x1 = cw + BLEED;
-  const band = (y, h, fill) => `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" fill="${fill}"/>`;
-  switch (build.scene) {
-    case 'road':
-      return band(gy - 6 * s, 8 * s, '#6fbf4a') + band(gy, 46 * s, '#8f93a8') +
-        `<path d="M${x0} ${gy + 23 * s}H${x1}" stroke="#fff" stroke-width="${5 * s}" stroke-dasharray="${26 * s} ${20 * s}"/>`;
-    case 'snow':
-      return band(gy, 44 * s, '#ffffff') + `<path d="M${x0} ${gy}H${x1}" stroke="#cfe0f2" stroke-width="${4 * s}"/>`;
-    case 'sea': {
-      const step = 44 * s;
-      const a = 7 * s;
-      let d = `M${x0} ${gy}`;
-      let x = x0;
-      for (; x < x1; x += step) d += `Q${x + step / 4} ${gy - a} ${x + step / 2} ${gy}T${x + step} ${gy}`;
-      return `<path d="${d}V${gy + 60 * s}H${x0}Z" fill="#5fc9e8"/><path d="${d}" fill="none" stroke="#bfeefa" stroke-width="${4 * s}"/>`;
-    }
-    case 'rails': {
-      let sleepers = '';
-      for (let x = x0; x < x1; x += 34 * s) sleepers += `<rect x="${x}" y="${gy + 2 * s}" width="${16 * s}" height="${12 * s}" rx="${3 * s}" fill="#8a5a3c"/>`;
-      return band(gy, 40 * s, '#8fd16a') + sleepers + band(gy - 1 * s, 6 * s, '#7c86a6');
-    }
-    default:
-      return band(gy, 40 * s, '#8fd16a') + band(gy, 6 * s, '#6fbf4a');
-  }
-}
-
-// Scenery that hugs the build itself, drawn in blueprint units.
-function backdropSvg(build, bb) {
-  let out = '';
-  if (build.scene === 'tank') {
-    const { x0, y0, x1, y1 } = bb;
-    const w = x1 - x0;
-    const h = y1 - y0;
-    out += `<clipPath id="sb-tank"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="26"/></clipPath>` +
-      `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="26" fill="#d3f0ff"/>` +
-      `<g clip-path="url(#sb-tank)"><rect x="${x0}" y="${y1 - 22}" width="${w}" height="22" fill="#ffe3a3"/>` +
-      `<path d="M${x0 + 22} ${y1 - 12}q-10 -16 0 -32t0 -32M${x1 - 22} ${y1 - 12}q10 -14 0 -28t0 -28" fill="none" stroke="#6fcf5f" stroke-width="8" stroke-linecap="round"/></g>` +
-      `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="26" fill="none" stroke="#a3d8f2" stroke-width="5"/>`;
-  }
-  return out + (build.backdrop || '');
-}
-
-function flameSvg(build) {
-  if (!build.flame) return '';
-  return `<g transform="translate(${build.flame.x} ${build.flame.y})"><g class="sb-flame" style="opacity:0">` +
-    '<path d="M-32 0Q-20 60 0 92Q20 60 32 0Z" fill="#ffcf3d"/><path d="M-18 0Q-10 36 0 58Q10 36 18 0Z" fill="#ff8c2e"/></g></g>';
-}
-
-function peekSvg(build, visitor) {
-  if (!build.peek || !visitor) return '';
-  const { x, y, size } = build.peek;
-  return `<g transform="translate(${x} ${y})"><g class="sb-peek" style="visibility:hidden">` +
-    `<image href="${visitor.art}" x="${-size / 2}" y="${-size}" width="${size}" height="${size}"/></g></g>`;
-}
-
-const easeOut = p => 1 - (1 - p) ** 3;
-const easeBack = p => 1 + 2.4 * (p - 1) ** 3 + 1.4 * (p - 1) ** 2;
+const LINE = '#3a3357';
+const ease = k => k * k * (3 - 2 * k);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 const ICON = `
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-  <defs><linearGradient id="pz-i" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0%" stop-color="#7ed67e"/><stop offset="100%" stop-color="#3a9a4a"/></linearGradient></defs>
-  <path d="M20 20 H44 C40 12 48 6 53 12 C58 6 66 12 62 20 H84 V42 C92 38 98 46 92 51 C98 56 92 64 84 60 V84 H60 C64 92 56 98 51 92 C46 98 38 92 42 84 H20 V60 C12 64 6 56 12 51 C6 46 12 38 20 42 Z" fill="url(#pz-i)"/>
+  <defs><linearGradient id="pzSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc6f2"/><stop offset="1" stop-color="#e6f7ff"/></linearGradient>
+    <clipPath id="pzCard"><rect x="8" y="8" width="84" height="84" rx="20"/></clipPath></defs>
+  <g clip-path="url(#pzCard)">
+    <rect x="8" y="8" width="84" height="84" fill="url(#pzSky)"/><path d="M8 72Q50 62 92 72V92H8Z" fill="#83c56c"/><path d="M8 80H92V92H8Z" fill="#9c98ad"/>
+    <g stroke="#6b4a3a" stroke-width="2.4" stroke-linejoin="round">
+      <path d="M29 49A20 20 0 0 1 69 49Z" fill="#fff" fill-opacity=".85" stroke-dasharray="5 4"/>
+      <rect x="15" y="49" width="68" height="23" rx="8" fill="#f04e3e"/>
+      <circle cx="32" cy="74" r="10.5" fill="#4d4570"/><circle cx="66" cy="74" r="10.5" fill="#4d4570"/>
+      <path transform="translate(2 -13) rotate(-14 56 32)" d="M37 42A20 20 0 0 1 77 42Z" fill="#ffcf3d"/>
+    </g>
+    <g fill="#fff"><circle cx="32" cy="74" r="4"/><circle cx="66" cy="74" r="4"/></g>
+    <g fill="#3a3357"><circle cx="51" cy="25" r="2.6"/><circle cx="62" cy="22" r="2.6"/></g><path d="M53 30q5 3 9-2" stroke="#3a3357" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </g>
 </svg>`;
+const BUS = `
+<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="9" width="40" height="28" rx="7" fill="#f0605a" stroke="#3a3357" stroke-width="2.6"/><rect x="9" y="14" width="13" height="13" rx="3" fill="#dff4ff"/><rect x="26" y="14" width="13" height="13" rx="3" fill="#dff4ff"/>
+  <path d="M11 27v-6l1.5-4 3 2.5 3-2.5 1.5 4v6zM28 27v-5q0-4 4.5-4t4.5 4v5z" fill="#3a3357"/><g fill="#3a3357"><circle cx="14" cy="38" r="5.5"/><circle cx="34" cy="38" r="5.5"/></g></svg>`;
+const SHAPES = `
+<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#3a3357" stroke-width="2.6" stroke-linejoin="round"><circle cx="15" cy="16" r="9.5" fill="#ff5f5f"/><rect x="26" y="25" width="17" height="17" rx="3" fill="#4fa8f5"/><path d="M14 27l10 16H4z" fill="#5fd068"/><path d="M34 4l3 6 6.5.8-4.7 4.6 1.2 6.6-6-3.2-6 3.2 1.2-6.6-4.7-4.6L31 10z" fill="#ffd93c"/></g></svg>`;
+
+// No toy twice in a row, whatever the level does.
+const pickers = new Map();
+let lastBuild = null;
+function nextBuild(level) {
+  if (!pickers.has(level)) pickers.set(level, cycler(BUILDS.filter(b => (level === 1 ? b.level === 1 : level === 2 ? b.level <= 2 : b.level >= 2))));
+  let build = pickers.get(level)();
+  if (build.id === lastBuild) build = pickers.get(level)();
+  lastBuild = build.id;
+  return build;
+}
 
 function start(ctx) {
-  const { stage, audio, speech, celebrate, setReprompt, recordOutcome, difficulty } = ctx;
-  let alive = true;
-  let mode = localStorage.getItem(childKey(MODE_KEY)) === 'shapes' ? 'shapes' : 'animals';
-  let epoch = 0;
-  let teardown = null;
+  const { stage, audio, speech, celebrate, setReprompt, difficulty, recordOutcome } = ctx;
+  const root = document.createElement('div');
+  root.className = 'pz';
+  const canvas = document.createElement('canvas');
+  canvas.className = 'pz-play';
+  const button = document.createElement('button');
+  button.className = 'pz-switch';
+  button.type = 'button';
+  root.append(canvas);
+  stage.append(root, button);
+  const g = canvas.getContext('2d');
 
-  const shell = document.createElement('div');
-  shell.className = 'puzzle-shell';
-  shell.innerHTML = '<div class="puzzle-tabs" role="group" aria-label="Puzzle type"></div><div class="puzzle-content"></div>';
-  stage.appendChild(shell);
-  const tabs = shell.querySelector('.puzzle-tabs');
-  const content = shell.querySelector('.puzzle-content');
+  let alive = true, visitNo = 0, round = 0;
+  const timers = new Set();
+  const later = (ms, fn) => {
+    const id = setTimeout(() => { timers.delete(id); if (alive) fn(); }, ms);
+    timers.add(id);
+  };
 
-  [['animals', 'Animals'], ['shapes', 'Shapes']].forEach(([id, label]) => {
-    const button = document.createElement('button');
-    button.className = 'puzzle-tab';
-    button.dataset.mode = id;
-    button.textContent = label;
-    button.addEventListener('pointerdown', e => {
-      e.stopPropagation();
-      if (mode === id) return;
-      mode = id;
-      epoch++;
-      localStorage.setItem(childKey(MODE_KEY), mode);
-      audio.pop();
-      newRound(true);
+  let animals = localStorage.getItem(childKey(MODE_KEY)) === 'animals';
+  let state = 'load', t = 0, level = 1, misses = 0, moodAt = Math.floor(Math.random() * MOODS.length);
+  let build = null, L = null, toy = null, pieces = null, scenery = null, ride = null, rideArt = null, box = null;
+  let paths = [], shades = [], hints = new Map(), spitting = new Map(), missed = new Set(), ghost = null, picked = null;
+  let jolt = 0, flash = 0, away = 0, iris = null, stats = {}, lastSpoken = -9, lastComfort = -99;
+
+  const world = {
+    w: stage.clientWidth, h: stage.clientHeight, small: 1, time: 0, dpr: Math.min(window.devicePixelRatio || 1, 2), quiet: quietMotion(),
+    font: getComputedStyle(document.body).fontFamily || 'sans-serif', audio, L: null, cam: 0, line: 0, alt: 0,
+    shake(k) { if (!world.quiet) jolt = Math.max(jolt, k); },
+    enter, after: later,
+    flashUp() { flash = world.quiet ? 0 : 1; },
+    ownSound,
+    count(name) { stats[name] = (stats[name] || 0) + 1; root.dataset[name] = stats[name]; },
+  };
+  const fx = world.fx = createFx(root);
+  const sparks = world.sparks = createSparks(world);
+  for (const word of Object.values(WORDS)) audio.load(`word:${word}`, `assets/audio/animals/${word}.mp3`);
+
+  function enter(next) { state = next; t = 0; root.dataset.state = next; }
+
+  // A toy's own sound: a horn, a splash, or a real animal's voice.
+  function ownSound() {
+    const { sound } = build.go;
+    if (toy && toy.visitor) audio.playVoice(`animal:${toy.visitor.id}`, { channel: 'animal', volume: 0.8 });
+    if (sound.startsWith('animal:')) audio.playVoice(sound, { channel: 'animal', volume: 0.8 }); else audio[sound]();
+  }
+  // One recorded word, the shape's name, or the animal's own voice.
+  function name(q) {
+    lastSpoken = world.time;
+    if (q.p.animal) audio.playVoice(`animal:${q.p.animal.id}`, { channel: 'animal', volume: 0.8 });
+    else audio.playVoice(`word:${WORDS[q.word]}`, { channel: 'word' });
+  }
+
+  /* ---- a new toy ---- */
+
+  function size() {
+    world.w = stage.clientWidth; world.h = stage.clientHeight;
+    world.small = Math.min(world.w, world.h);
+    canvas.width = Math.floor(world.w * world.dpr);
+    canvas.height = Math.floor(world.h * world.dpr);
+  }
+  const outgrown = () => stage.clientWidth && (stage.clientWidth !== world.w || stage.clientHeight !== world.h);
+
+  // Every toy gets its own visit number: what was still being painted for an
+  // earlier one is dropped when the child has moved on or turned the phone.
+  async function setup(same = null) {
+    const mine = ++visitNo;
+    enter('load');
+    level = difficulty();
+    if (outgrown()) { size(); fx.resize(); }
+    build = same || (animals ? busBuild(level) : nextBuild(level));
+    const pad = getComputedStyle(root), px = side => parseFloat(pad[`padding${side}`]) || 0;
+    const safe = { top: px('Top'), bottom: px('Bottom'), left: px('Left'), right: px('Right') };
+    const tray = build.parts.map((_, i) => i).filter(i => !build.parts[i].fixed).sort(() => Math.random() - 0.5);
+    const plan = measure(world.w, world.h, safe, build, tray);
+    const mood = MOODS[moodAt];
+    ride = null; ghost = null; picked = null; toy = null; pieces = null;
+    hints = new Map(); spitting = new Map(); missed = new Set(); stats = {};
+    fingers.clear();
+    sparks.clear();
+    coming.clear();
+    misses = away = 0;
+    for (const key of ['friends', 'jumps', 'got', 'misses']) delete root.dataset[key];
+    if (build.go.sound.startsWith('animal:')) { const a = animal(build.go.sound.slice(7)); audio.load(`animal:${a.id}`, a.sound); }
+    for (const p of build.parts) if (p.animal) audio.load(`animal:${p.animal.id}`, p.animal.sound);
+    const [aToy, aBox, somePieces, aScenery, art] = await Promise.all([
+      createToy(world, build, plan.s),
+      rasterize(boxArt(plan.box.w, plan.box.h, plan.rim), world.dpr),
+      createPieces(world, build, plan, level),
+      createScenery(world, build.scene, mood),
+      prepareRide(world, build.scene),
+      ...build.parts.filter(p => p.animal).map(p => loadImage(p.animal.art).decode().catch(() => {})),
+    ]);
+    if (!alive || mine !== visitNo) return;
+    L = world.L = plan;
+    toy = aToy; box = aBox; pieces = somePieces; scenery = aScenery; rideArt = art;
+    paths = build.parts.map(p => (p.animal ? null : new Path2D(p.d)));
+    shades = await Promise.all(build.parts.map(p => (p.animal ? shadow(p.animal.art, p.w * L.s) : null)));
+    if (!alive || mine !== visitNo) return;
+    world.cam = world.alt = 0;
+    world.line = L.ground;
+    toy.x = L.bx + toy.ax * L.s; toy.y = L.by + toy.ay * L.s;
+    Object.assign(root.dataset, { build: build.id, level, left: tray.length });
+    round++;
+    root.dataset.round = round;
+    enter('build');
+  }
+  // The dark outline of an animal, for the window it belongs in.
+  async function shadow(src, wide) {
+    const img = loadImage(src), c = document.createElement('canvas');
+    try { await img.decode(); } catch (e) { return null; }
+    c.width = c.height = Math.max(8, Math.round(wide * world.dpr));
+    const p = c.getContext('2d');
+    p.drawImage(img, 0, 0, c.width, c.height);
+    p.globalCompositeOperation = 'source-in';
+    p.fillStyle = '#4d4570';
+    p.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+
+  // The screen closes to one of the shapes, and that shape opens on the next.
+  function next(same = null) {
+    if (iris) return;
+    audio.whoosh();
+    moodAt = (moodAt + 1) % MOODS.length;
+    const token = pick([TOKENS[0], TOKENS[3], TOKENS[4], TOKENS[5]]);
+    iris = { k: 0, open: false, path: new Path2D(token.d), color: token.color, x: 0.5, y: 0.45, then: () => setup(same) };
+  }
+
+  /* ---- pieces and holes ---- */
+
+  const open = () => build.parts.map((_, j) => j).filter(j => !toy.done.has(j) && !coming.has(j));
+  const coming = new Set();       // holes a piece is already flying into
+  const fits = (q, j) => build.parts[j].d === q.p.d;
+  const reachOf = j => Math.max(build.parts[j].w, build.parts[j].h) * L.s * 0.55 + 34;
+
+  // The hole at a point: the right one if it is anywhere near, else whichever
+  // is closest.
+  function holeAt(x, y, q = null) {
+    let best = null;
+    for (const j of open()) {
+      const c = L.at(build.parts[j]), d = Math.hypot(x - c.x, y - c.y) / reachOf(j), right = q && fits(q, j);
+      if (d > 1) continue;
+      const score = d - (right ? 1 : 0);
+      if (!best || score < best.score) best = { j, d, right, score };
+    }
+    return best;
+  }
+  function homeOf(q) {
+    const list = open().filter(j => fits(q, j));
+    return list.sort((a, b) => { const p = L.at(build.parts[a]), r = L.at(build.parts[b]); return Math.hypot(p.x - q.x, p.y - q.y) - Math.hypot(r.x - q.x, r.y - q.y); })[0];
+  }
+
+  function place(q, j, slow = false) {
+    if (picked === q) unpick();
+    coming.add(j);
+    audio.whoosh();
+    pieces.goto(q, L.at(build.parts[j]), () => slam(q, j), slow);
+  }
+  function slam(q, j) {
+    const p = build.parts[j], at = L.at(p), first = toy.done.size;
+    coming.delete(j);
+    q.state = 'gone';
+    pieces.list.splice(pieces.list.indexOf(q), 1);
+    toy.put(j);
+    hints.delete(j);
+    root.dataset.left = pieces.list.length;
+    audio.thud();
+    audio.bell(first);
+    name(q);
+    world.shake(9);
+    fx.burst(at.x, at.y, p.color === '#ffffff' ? '#8fd3f5' : p.color, Math.max(46, Math.max(p.w, p.h) * L.s * 0.55), 14);
+    fx.stars(at.x, at.y, 9, Math.max(p.w, p.h) * L.s * 0.6);
+    for (const o of pieces.list) { o.hop = Math.max(o.hop, 0.8); pieces.feel(o, 'laugh', 1); }
+    if (!pieces.list.length) { enter('wake'); later(430, wake); }
+  }
+  // Ptoo: the wrong hole spits the piece out, and its own hole waves.
+  function spit(q, j) {
+    const at = L.at(build.parts[j]), home = q.home;
+    misses++;
+    root.dataset.misses = misses;
+    if (!missed.has(q.p.d)) { missed.add(q.p.d); recordOutcome(false, q.p.animal ? `animal:${q.p.animal.name}` : `shape:${q.word}`); }
+    audio.raspberry(0.35, 0.17);
+    audio.boing();
+    spitting.set(j, 1);
+    toy.squash = 0.1;
+    pieces.feel(q, 'dizzy', 1.4);
+    pieces.fly(q, (home.x - at.x) * 1.5 + rand(-60, 60), -world.h * 0.85);
+    fx.stars(at.x, at.y, 5, 40);
+    if (world.time - lastComfort > 9) { lastComfort = world.time; speech.encourage(); }
+    show(q);
+  }
+  // Where a piece belongs, without a word: its hole shines.
+  function show(q) { const j = homeOf(q); if (j != null) hints.set(j, 2.4); q.glow = 2; }
+
+  function pickUp(q) { unpick(); picked = q; q.picked = true; }
+  function unpick() { if (picked) picked.picked = false; picked = null; }
+
+  /* ---- alive! ---- */
+
+  function wake() {
+    if (state !== 'wake') return;
+    toy.alive = true;
+    toy.mood = 'laugh';
+    toy.squash = 0.32;
+    if (build.peek) { const id = pick(VISITORS), a = animal(id); toy.visitor = { id, img: loadImage(a.art) }; audio.load(`animal:${id}`, a.sound).then(() => { if (alive && toy && toy.visitor && toy.visitor.id === id) ownSound(); }); }
+    const at = toy.at(toy.ax, toy.ay - toy.mid);
+    world.flashUp();
+    world.shake(16);
+    audio.blast();
+    audio.shimmer(880);
+    ownSound();
+    sparks.burst(at.x, at.y, pick(['star', 'heart', 'rings']), Math.min(world.w, world.h) * 0.46);
+    celebrate.burst(at.x, at.y, { count: 40, sound: false });
+    recordOutcome(true, build.animals
+      ? ['build:bus', ...build.parts.filter(p => p.animal && !missed.has(p.d)).map(p => `animal:${p.animal.name}`)]
+      : [`build:${build.id}`, ...new Set(build.parts.filter(p => !missed.has(p.d)).map(p => `shape:${p.shape}`))]);
+    later(1050, () => {
+      if (state !== 'wake') return;
+      ride = createRide(world, toy, scenery, rideArt, { win: () => celebrate.big({ quick: false }), done: () => next() });
+      enter('start');
     });
-    tabs.appendChild(button);
+  }
+
+  /* ---- fingers ---- */
+
+  const fingers = new Map();
+  const spot = ev => { const b = canvas.getBoundingClientRect(); return [(ev.clientX - b.left) * world.w / b.width, (ev.clientY - b.top) * world.h / b.height]; };
+
+  function down(ev) {
+    ev.preventDefault();
+    const [x, y] = spot(ev);
+    try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* a finger already gone */ }
+    const f = { x, y, x0: x, y0: y, at: performance.now(), q: null };
+    fingers.set(ev.pointerId, f);
+    if (iris || state === 'load' || !toy) { audio.pop(); fx.stars(x, y, 4, 24); return; }
+    if (ride && state !== 'wake') { f.ride = true; ride.down(x, y); return; }
+    if (state !== 'build') { audio.pop(); fx.stars(x, y, 5, 30); toy.squash = 0.14; return; }
+    ghost = null;
+    const q = pieces.under(x, y);
+    if (q) {
+      f.q = q; f.was = picked === q;
+      unpick();
+      pieces.lift(q, x, y);
+      audio.pop();
+      return;
+    }
+    const hole = holeAt(x, y);
+    if (hole && picked) { const p = picked; unpick(); send(p, hole.j); return; }
+    if (hole) {
+      // An empty hole calls for its piece.
+      const own = pieces.list.find(o => o.state === 'home' && fits(o, hole.j));
+      hints.set(hole.j, 1.2);
+      audio.bell(hole.j);
+      if (own) { own.hop = 1; own.glow = 1.5; pieces.feel(own, 'laugh', 1.2); }
+      return;
+    }
+    if (picked) unpick();
+    if (toy.touched(x, y) && toy.done.size) { toy.squash = 0.2; audio.squeak(); fx.stars(x, y, 5, 30); return; }
+    if (y > world.line && build.scene !== 'sea' && build.scene !== 'under') { fx.flower(x, y); audio.bell(Math.floor(rand(0, 8))); }
+    else if (build.scene === 'sea' || build.scene === 'under') { fx.bubbles(x, y, 4, 12); audio.glug(); }
+    else { fx.stars(x, y, 6, 30); audio.bell(Math.floor(rand(0, 8))); }
+  }
+  function send(q, j) {
+    if (fits(q, j)) { place(q, j, true); return; }
+    const at = L.at(build.parts[j]);
+    audio.whoosh();
+    pieces.goto(q, at, () => spit(q, j), true);
+  }
+  function move(ev) {
+    const f = fingers.get(ev.pointerId);
+    if (!f) return;
+    [f.x, f.y] = spot(ev);
+    if (f.ride) { if (ride) ride.move(f.x, f.y); return; }
+    if (f.q && f.q.state === 'held') pieces.carry(f.q, f.x, f.y);
+  }
+  function up(ev) {
+    const f = fingers.get(ev.pointerId);
+    fingers.delete(ev.pointerId);
+    if (!f) return;
+    if (f.ride) { if (ride) ride.up(); return; }
+    const { q } = f;
+    if (!q || q.state !== 'held') return;
+    if (state !== 'build' || ev.type === 'pointercancel') { pieces.rest(q); return; }
+    if (Math.hypot(f.x - f.x0, f.y - f.y0) < 12 && performance.now() - f.at < 500) { tapped(q, f.was); return; }
+    drop(q);
+  }
+  // A tap says what it is. With tap-to-place on, the next tap says where to.
+  function tapped(q, again) {
+    pieces.rest(q);
+    name(q);
+    q.hop = 1;
+    pieces.feel(q, 'laugh', 1.4);
+    fx.stars(q.x, q.y, 4, 40);
+    if (level === 1 || again) show(q);
+    if (tapPlaceEnabled() && !again) pickUp(q);
+  }
+  function drop(q) {
+    const hole = holeAt(q.x, q.y, q);
+    if (hole && hole.right) { place(q, hole.j); return; }
+    const go = pieces.release(q);
+    if (go.v > world.h * 0.75) { audio.whoosh(); audio.giggle(); pieces.feel(q, 'laugh', 1.5); pieces.fly(q, go.vx, go.vy); return; }
+    if (hole) { spit(q, hole.j); return; }
+    pieces.rest(q);
+    audio.pluck();
+  }
+  canvas.addEventListener('pointerdown', down);
+  canvas.addEventListener('pointermove', move);
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+
+  button.addEventListener('pointerdown', ev => {
+    ev.stopPropagation();
+    if (iris) return;
+    animals = !animals;
+    try { localStorage.setItem(childKey(MODE_KEY), animals ? 'animals' : 'shapes'); } catch (e) { /* optional */ }
+    label();
+    audio.chime();
+    next();
   });
-
-  function markMode() {
-    tabs.querySelectorAll('.puzzle-tab').forEach(b =>
-      b.classList.toggle('selected', b.dataset.mode === mode));
+  function label() {
+    button.innerHTML = animals ? SHAPES : BUS;
+    button.setAttribute('aria-label', animals ? 'Build with shapes' : 'Animal bus');
+    root.dataset.mode = animals ? 'animals' : 'shapes';
   }
 
-  function buildAnimals(roundEpoch) {
-    let remaining = 4;
-    const four = pickN(ANIMALS, 4);
-    content.innerHTML = '<div class="puzzle-board"></div><div class="puzzle-tray"></div>';
-    const board = content.querySelector('.puzzle-board');
-    const tray = content.querySelector('.puzzle-tray');
-    const slots = new Map();
+  /* ---- the clock ---- */
 
-    four.forEach(a => {
-      const slot = document.createElement('div');
-      slot.className = 'puzzle-slot pop-in';
-      slot.innerHTML = `<img src="${displayArt(a)}" alt="">`;
-      board.appendChild(slot);
-      slots.set(a.id, slot);
-    });
-
-    shuffle(four).forEach(a => {
-      const piece = document.createElement('div');
-      piece.className = 'puzzle-piece pop-in';
-      piece.innerHTML = `<img src="${displayArt(a)}" alt="${a.name}">`;
-      tray.appendChild(piece);
-      makeDraggable(piece, {
-        getTargets: () => [...slots.entries()]
-          .filter(([, slot]) => !slot.classList.contains('filled'))
-          .map(([id, slot]) => ({ el: slot, data: id })),
-        onDrop: hitId => {
-          if (!alive || epoch !== roundEpoch || !hitId) return 'reject';
-          if (hitId !== a.id) {
-            if (recordOutcome) recordOutcome(false, `animal:${a.name}`);
-            audio.boing();
-            speech.encourage();
-            return 'reject';
-          }
-          if (recordOutcome) recordOutcome(true, `animal:${a.name}`);
-          const slot = slots.get(a.id);
-          slot.classList.add('filled');
-          piece.style.visibility = 'hidden';
-          audio.chime();
-          const r = slot.getBoundingClientRect();
-          celebrate.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 18 });
-          remaining--;
-          if (remaining === 0) {
-            setTimeout(() => {
-              if (!alive || epoch !== roundEpoch) return;
-              celebrate.big();
-              setTimeout(() => { if (alive && epoch === roundEpoch) newRound(false); }, 800);
-            }, 400);
-          }
-          return 'accept';
-        },
-      });
-    });
+  const LIVE = ['build', 'wake'];
+  function update(dt) {
+    world.time += dt;
+    t += dt;
+    jolt *= Math.exp(-6 * dt);
+    flash = Math.max(0, flash - dt * 3.4);
+    for (const [j, v] of hints) if (v - dt <= 0) hints.delete(j); else hints.set(j, v - dt);
+    for (const [j, v] of spitting) if (v - dt * 3 <= 0) spitting.delete(j); else spitting.set(j, v - dt * 3);
+    if (toy) {
+      const held = pieces.list.find(q => q.state === 'held'), f = [...fingers.values()].pop();
+      const eye = f || (held ? held : null), c = eye && toy.at(...(build.face || [toy.ax, toy.ay - toy.mid]));
+      toy.look = eye ? [clamp((eye.x - c.x) / 140, -1, 1), clamp((eye.y - c.y) / 140, -1, 1)] : [ride ? 0.8 : 0, 0];
+      if (ride) ride.update(dt);
+      toy.update(dt);
+      pieces.update(dt, f);
+      if (state === 'build') {
+        for (const q of pieces.list) {
+          const near = q.state === 'held' || q.state === 'air' ? holeAt(q.x, q.y, q) : null;
+          if (!near || !near.right) continue;
+          // Close enough: the hole pulls it in.
+          const pull = q.state === 'air' ? 0.62 : 0.42, moved = q.state === 'air' || (q.grow > 0.6 && Math.hypot(q.fx - q.trail[0][0], q.fy - q.trail[0][1]) + Math.abs(q.y - q.home.y) > 14);
+          if (near.d < pull && moved) place(q, near.j); else if (near.d < 0.95) hints.set(near.j, Math.max(hints.get(near.j) || 0, 0.12));
+        }
+        if (level === 1 && held) { const j = homeOf(held); if (j != null) hints.set(j, Math.max(hints.get(j) || 0, 0.12)); }
+      }
+      if (!LIVE.includes(state) && state !== 'load') away = Math.min(1, away + dt * 2.2);
+    }
+    if (ghost) { ghost.t += dt; if (ghost.t > 1.9) ghost = null; }
+    sparks.update(dt);
+    if (iris) {
+      if (!iris.open) {
+        iris.k = Math.min(1, iris.k + dt / 0.45);
+        if (iris.k === 1 && !iris.busy) { iris.busy = true; const now = iris; Promise.resolve(iris.then()).then(() => { now.open = true; }); }
+      } else if ((iris.k -= dt / 0.55) <= 0) iris = null;
+    }
   }
 
-  // Shape Builder round. Returns a teardown for its observers, timers and
-  // animation frames.
-  function buildShapes(roundEpoch) {
-    const level = difficulty ? difficulty() : 1;
-    const build = nextBuild(level);
-    const parts = build.parts;
-    const bb = buildBox(build);
-    const tint = level <= 1;
-    const visitor = build.go.kind === 'peek' ? findAnimal(pick(VISITORS)) : null;
-    const voiced = visitor ? `animal:${visitor.id}` : (build.go.sound || '').startsWith('animal:') ? build.go.sound : null;
-    if (voiced) {
-      const a = findAnimal(voiced.slice(7));
-      if (a && a.sound) audio.load(voiced, a.sound).catch(() => {});
+  /* ---- the picture ---- */
+
+  function drawHole(j) {
+    const p = build.parts[j], q = picked || pieces.list.find(o => o.state === 'held');
+    const hint = hints.get(j), spitK = spitting.get(j) || 0, call = hint || (picked && 0.6);
+    const beat = call ? Math.sin(world.time * 9) * 0.045 : 0;
+    g.save();
+    g.translate(p.x, p.y);
+    g.scale(1 + beat + spitK * 0.18, 1 + beat - spitK * 0.12);
+    if (p.animal) {
+      const art = shades[j];
+      if (hint) { g.fillStyle = '#fff0a0'; g.beginPath(); g.arc(0, 0, p.w * 0.47, 0, 7); g.fill(); }
+      if (art) { g.globalAlpha = 0.72; g.drawImage(art, -p.w / 2, -p.h / 2, p.w, p.h); }
+      g.restore();
+      return;
     }
+    const path = paths[j];
+    g.fillStyle = '#fffaf0'; g.globalAlpha = 0.9; g.fill(path);
+    if (level === 1 && p.color !== '#ffffff') { g.fillStyle = p.color; g.globalAlpha = 0.42; g.fill(path); }
+    if (hint) { g.fillStyle = '#ffe36a'; g.globalAlpha = 0.55 + Math.sin(world.time * 9) * 0.25; g.fill(path); }
+    g.globalAlpha = 1;
+    // Sunk into the picture: a shadow under its upper edge.
+    g.save(); g.clip(path); g.translate(0, 5); g.strokeStyle = 'rgba(70, 40, 60, 0.3)'; g.lineWidth = 13; g.stroke(path); g.restore();
+    g.setLineDash([12, 9]); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.lineDashOffset = hint || q ? -world.time * 30 : 0;
+    g.strokeStyle = hint ? '#ff7a1a' : LINE; g.lineWidth = hint ? 7 : 4.5; g.stroke(path);
+    g.setLineDash([]);
+    g.restore();
+  }
 
-    const left = new Set(parts.map((_, i) => i));   // pieces still in the tray
-    const open = new Set(parts.map((_, i) => i));   // outlines still empty
-    const filledBy = new Map();                      // outline → piece placed in it
-    const order = shuffle(parts.map((_, i) => i));
-    const pos = new Map();                           // piece → { x, y, k } in px
-    const els = new Map();                           // piece → its <g>
-    const tweens = new Map();
-    const timers = new Set();
-    let L = null;
-    let drag = null;
-    let picked = null;                               // tap-to-place: lifted piece
-    let phase = 'play';
-    let lastEncourage = 0;
-    let lastSize = '';
-    let firstRender = true;
+  function drawBox() {
+    if (!box || away >= 1) return;
+    const e = ease(away), [vx, vy, vw, vh] = box.vb;
+    const x = L.box.x + (L.tall ? 0 : e * (L.w - L.box.x + 30)), y = L.box.y + (L.tall ? e * (L.h - L.box.y + 30) : 0);
+    g.drawImage(box.canvas, x + vx, y + vy, vw, vh);
+  }
 
-    content.innerHTML = '<svg class="sb-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shape builder puzzle"></svg>';
-    const svg = content.firstElementChild;
+  function drawIris() {
+    if (!iris) return;
+    const { w, h } = world, r = Math.hypot(w, h) * 1.15 * (1 - ease(iris.k)) ** 1.4;
+    g.save();
+    g.fillStyle = iris.color;
+    if (r < 2) { g.fillRect(0, 0, w, h); g.restore(); return; }
+    const hole = new Path2D();
+    hole.addPath(iris.path, new DOMMatrix().translate(w * iris.x, h * iris.y).rotate((1 - iris.k) * 40 - 20).scale(r));
+    hole.rect(-10, -10, w + 20, h + 20);
+    g.fill(hole, 'evenodd');
+    g.restore();
+  }
 
-    const live = () => alive && epoch === roundEpoch && phase !== 'gone';
-
-    function later(ms, fn) {
-      const id = setTimeout(() => { timers.delete(id); if (live()) fn(); }, ms);
-      timers.add(id);
+  function draw() {
+    const { w, h, dpr } = world;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!toy || !scenery || !L) { g.fillStyle = iris ? iris.color : '#bfe6fa'; g.fillRect(0, 0, w, h); return; }
+    if (jolt > 0.4) g.translate((Math.random() - 0.5) * jolt, (Math.random() - 0.5) * jolt);
+    const unit = world.small / 390, rise = ride ? ride.rise : build.scene === 'sea' ? x => waves(x, world.time, unit) * 0.45 : () => 0;
+    const line = world.line + world.alt * h * 1.25;
+    scenery.back(g, world.cam, world.line, world.alt, world.time);
+    scenery.ground(g, world.cam, line, rise, false);
+    if (ride) ride.drawBack(g);
+    sparks.drawFire(g);
+    if (!ride && build.ground != null && build.scene !== 'sea') { g.fillStyle = 'rgba(50, 40, 60, 0.16)'; g.beginPath(); g.ellipse(toy.x, toy.y + 3, toy.width * toy.k * 0.44, 9 * unit, 0, 0, 7); g.fill(); }
+    toy.draw(g, ride ? null : (_, j) => drawHole(j));
+    toy.drawFriends(g);
+    if (ride) ride.drawFront(g);
+    if (build.scene === 'sea') scenery.ground(g, world.cam, line, rise, true);
+    sparks.drawSmoke(g);
+    if (ride) scenery.close(g, world.cam, line, world.alt);
+    drawBox();
+    if (ghost && state === 'build') {
+      const k = ease(clamp((ghost.t - 0.15) / 1.1, 0, 1)), to = L.at(build.parts[ghost.j]);
+      pieces.ghost(g, ghost.q, ghost.q.x + (to.x - ghost.q.x) * k, ghost.q.y + (to.y - ghost.q.y) * k - Math.sin(k * Math.PI) * h * 0.05, L.t + (L.s - L.t) * k, 0.62 * Math.min(1, (1.9 - ghost.t) * 3));
     }
+    for (const q of pieces.list) pieces.draw(g, q);
+    if (ride) ride.drawSplats(g);
+    sparks.drawSparks(g);
+    if (flash) { g.globalAlpha = flash * 0.5; g.fillStyle = '#fffbe0'; g.fillRect(-20, -20, w + 40, h + 40); g.globalAlpha = 1; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawIris();
+  }
 
-    function tween(ms, ease, step, done) {
-      const t0 = performance.now();
-      const handle = { raf: 0, cancelled: false, cancel() { this.cancelled = true; cancelAnimationFrame(this.raf); } };
-      const tick = now => {
-        if (handle.cancelled || !live()) return;
-        const p = Math.min(1, (now - t0) / ms);
-        step(ease(p));
-        if (p < 1) handle.raf = requestAnimationFrame(tick);
-        else if (done) done();
-      };
-      handle.raf = requestAnimationFrame(tick);
-      return handle;
-    }
+  let last = performance.now(), frame = 0;
+  function tick(now) {
+    if (!alive) return;
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    update(dt);
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
 
-    function apply(i) {
-      const g = els.get(i);
-      const p = pos.get(i);
-      if (g && p) g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${p.k.toFixed(3)})`);
-    }
-
-    function cancelTween(i) {
-      const t = tweens.get(i);
-      if (t) { t.cancel(); tweens.delete(i); }
-    }
-
-    function glide(i, to, ms, ease, done) {
-      cancelTween(i);
-      const from = { ...pos.get(i) };
-      tweens.set(i, tween(ms, ease, e => {
-        pos.set(i, { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, k: from.k + (to.k - from.k) * e });
-        apply(i);
-      }, () => { tweens.delete(i); if (done) done(); }));
-    }
-
-    const slotPx = j => ({ x: L.bx + parts[j].x * L.s, y: L.by + parts[j].y * L.s });
-
-    function render() {
-      const r = svg.getBoundingClientRect();
-      const cw = Math.max(1, Math.round(r.width));
-      const ch = Math.max(1, Math.round(r.height));
-      lastSize = `${cw}x${ch}`;
-      tweens.forEach(t => t.cancel());
-      tweens.clear();
-      drag = null;
-      picked = null;
-      const tray = order.filter(i => left.has(i));
-      L = layout(parts, bb, tray, cw, ch);
-      L.cw = cw;
-      const { box } = L;
-      svg.setAttribute('viewBox', `0 0 ${cw} ${ch}`);
-      svg.innerHTML =
-        groundSvg(build, L, cw) +
-        `<rect class="sb-tray" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="${Math.min(28, box.w * 0.08)}" fill="rgba(255,255,255,0.6)" stroke="rgba(58,51,87,0.08)" stroke-width="2"/>` +
-        `<g class="sb-layout" transform="translate(${L.bx} ${L.by}) scale(${L.s})">${backdropSvg(build, bb)}` +
-        `<g class="sb-build"><g class="sb-motion"><g class="sb-base">${build.base || ''}${flameSvg(build)}</g>` +
-        parts.map((p, j) => `<g class="sb-part" data-j="${j}" transform="translate(${p.x} ${p.y})">${
-          filledBy.has(j) ? `<g class="sb-art">${partArt(parts[filledBy.get(j)])}</g>` : slotSvg(p, tint)}</g>`).join('') +
-        `${peekSvg(build, visitor)}</g></g></g>` +
-        `<g class="sb-pieces">${tray.map((i, n) => pieceSvg(i, parts[i], L.t, firstRender ? 200 + n * 90 : null)).join('')}</g>`;
-      firstRender = false;
-      els.clear();
-      svg.querySelectorAll('.sb-piece').forEach(g => els.set(Number(g.dataset.i), g));
-      tray.forEach(i => {
-        const h = L.homes.get(i);
-        pos.set(i, { x: h.x, y: h.y, k: L.t });
-        apply(i);
-      });
-    }
-
-    function sendHome(i) {
-      const h = L.homes.get(i);
-      if (h) glide(i, { x: h.x, y: h.y, k: L.t }, 420, easeBack);
-    }
-
-    function restartClass(node, cls) {
-      node.classList.remove(cls);
-      node.getBoundingClientRect();
-      node.classList.add(cls);
-    }
-
-    function nudge(i) {
-      const lift = els.get(i) && els.get(i).querySelector('.sb-lift');
-      if (!lift) return;
-      lift.classList.remove('sb-pop');
-      restartClass(lift, 'sb-nudge');
-    }
-
-    // Pulse the empty outline this piece belongs in (the nearest one, when a
-    // pair of identical pieces share a shape).
-    function showHome(i) {
-      const p = pos.get(i);
-      let best = null;
-      for (const j of open) {
-        if (parts[j].d !== parts[i].d) continue;
-        const c = slotPx(j);
-        const dist = p ? Math.hypot(p.x - c.x, p.y - c.y) : 0;
-        if (!best || dist < best.dist) best = { j, dist };
-      }
-      const slot = best && svg.querySelector(`.sb-part[data-j="${best.j}"] .sb-slot`);
-      if (!slot) return;
-      restartClass(slot, 'sb-hint');
-      later(2300, () => slot.classList.remove('sb-hint'));
-    }
-
-    function drop(i) {
-      const p = pos.get(i);
-      let match = null;
-      let miss = null;
-      for (const j of open) {
-        const q = parts[j];
-        const c = slotPx(j);
-        const reach = Math.max(q.w, q.h) * L.s * 0.55 + 34;
-        const dist = Math.hypot(p.x - c.x, p.y - c.y) / reach;
-        if (dist > 1) continue;
-        if (q.d === parts[i].d) { if (!match || dist < match.dist) match = { j, dist }; }
-        else if (!miss || dist < miss.dist) miss = { j, dist };
-      }
-      if (match) place(i, match.j);
-      else if (miss) wrong(i);
-      else sendHome(i);
-    }
-
-    function place(i, j) {
-      left.delete(i);
-      open.delete(j);
-      filledBy.set(j, i);
-      const step = parts.length - open.size - 1;
-      const c = slotPx(j);
-      const g = els.get(i);
-      glide(i, { x: c.x, y: c.y, k: L.s }, 170, easeOut, () => {
-        if (g) g.remove();
-        els.delete(i);
-        const holder = svg.querySelector(`.sb-part[data-j="${j}"]`);
-        if (holder) holder.innerHTML = `<g class="sb-art sb-snap">${partArt(parts[i])}</g>`;
-        audio.thud();
-        audio.bell(step);
-        const r = svg.getBoundingClientRect();
-        celebrate.burst(r.left + c.x, r.top + c.y, { count: 14, sound: false });
-      });
-      if (!open.size) {
-        phase = 'done';
-        later(520, finish);
-      }
-    }
-
-    function wrong(i) {
-      if (recordOutcome) recordOutcome(false, `build:${build.id}`);
-      audio.boing();
-      const now = performance.now();
-      if (now - lastEncourage > 9000) {
-        lastEncourage = now;
-        speech.encourage();
-      }
-      showHome(i);
-      sendHome(i);
-    }
-
-    function sfx(name) {
-      if (!name) return;
-      if (name.startsWith('animal:')) audio.play(name, { maxDuration: 2.2 });
-      else if (typeof audio[name] === 'function') audio[name]();
-    }
-
-    // A short-lived puff of smoke or a bubble drifting away from `at`.
-    function puff(parent, at, { r = 12, fill = '#fff', stroke = 'none', dx = -50, dy = -80, grow = 1.8, ms = 1200 } = {}) {
-      if (!parent || !at) return;
-      const g = document.createElementNS(SVGNS, 'g');
-      g.setAttribute('transform', `translate(${at.x} ${at.y})`);
-      const dot = document.createElementNS(SVGNS, 'circle');
-      dot.setAttribute('r', r);
-      dot.setAttribute('fill', fill);
-      dot.setAttribute('stroke', stroke);
-      dot.setAttribute('stroke-width', 3);
-      g.appendChild(dot);
-      parent.appendChild(g);
-      dot.animate([
-        { transform: 'translate(0px, 0px) scale(0.4)', opacity: 0.95 },
-        { transform: `translate(${dx}px, ${dy}px) scale(${grow})`, opacity: 0 },
-      ], { duration: ms, easing: 'ease-out', fill: 'forwards' });
-      later(ms + 60, () => g.remove());
-    }
-
-    // The finished toy comes alive. Returns how long the show lasts.
-    function comeAlive() {
-      const buildG = svg.querySelector('.sb-build');
-      const motion = svg.querySelector('.sb-motion');
-      const go = build.go;
-      const right = (L.cw - (L.bx + bb.x0 * L.s)) / L.s + 40;
-      const up = (L.by + bb.y1 * L.s) / L.s + 40;
-      const travel = (frames, duration, easing, delay = 0) =>
-        buildG.animate(frames, { duration, easing, delay, fill: 'forwards' });
-      const offRight = [{ transform: 'translate(0px, 0px)' }, { transform: `translate(${right}px, 0px)` }];
-      const arts = flag => parts
-        .map((p, j) => (p[flag] ? svg.querySelector(`.sb-part[data-j="${j}"] .sb-art`) : null))
-        .filter(Boolean);
-      const spin = ms => arts('spin').forEach(a =>
-        a.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: ms, iterations: Infinity }));
-      const repeat = (every, times, fn) => { for (let n = 0; n < times; n++) later(n * every, () => fn(n)); };
-
-      switch (go.kind) {
-        case 'drive':
-          sfx(go.sound);
-          spin(480);
-          motion.classList.add('sb-chug');
-          travel([{ transform: 'translate(0px, 0px)' }, { transform: 'translate(-14px, 0px)', offset: 0.2 }, offRight[1]], 1800, 'ease-in');
-          return 1800;
-        case 'chug':
-          sfx(go.sound);
-          spin(640);
-          motion.classList.add('sb-chug');
-          repeat(260, 9, () => puff(motion, build.puff, { r: 13, fill: '#ffffff', stroke: '#dfe6f2' }));
-          travel(offRight, 2600, 'ease-in');
-          return 2600;
-        case 'sail':
-        case 'paddle':
-          sfx(go.sound);
-          motion.classList.add('sb-bob');
-          travel(offRight, 2600, go.kind === 'sail' ? 'ease-in-out' : 'ease-in');
-          return 2600;
-        case 'swim':
-          sfx(go.sound);
-          motion.classList.add('sb-swim');
-          repeat(240, 7, () => puff(motion, { x: 300, y: 160 }, { r: 8, fill: 'rgba(255,255,255,0.7)', stroke: '#7fd0f0', dx: 30, dy: -90, grow: 1.3 }));
-          travel(offRight, 2000, 'ease-in');
-          return 2000;
-        case 'walk':
-          motion.classList.add('sb-waddle');
-          repeat(360, 8, () => sfx(go.sound));
-          travel(offRight, 3000, 'cubic-bezier(0.4, 0, 0.8, 0.7)');
-          return 3000;
-        case 'hop':
-          motion.classList.add('sb-hop');
-          repeat(500, 5, () => sfx(go.sound));
-          travel(offRight, 2500, 'linear');
-          return 2500;
-        case 'dance':
-          motion.classList.add('sb-dance');
-          repeat(220, 5, n => audio.note([523.25, 659.25, 783.99, 659.25, 1046.5][n]));
-          travel(offRight, 1500, 'ease-in', 1300);
-          return 2800;
-        case 'fly':
-          sfx(go.sound);
-          later(500, () => audio.shimmer(783.99));
-          motion.classList.add('sb-flutter');
-          travel([
-            { transform: 'translate(0px, 0px)' },
-            { transform: `translate(${right * 0.3}px, ${-up * 0.2}px)`, offset: 0.4 },
-            { transform: `translate(${right}px, ${-up}px)` },
-          ], 2400, 'ease-in');
-          return 2400;
-        case 'plane':
-          arts('prop').forEach(a => a.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(0.15)' }], { duration: 90, iterations: Infinity, direction: 'alternate' }));
-          sfx(go.sound);
-          later(700, () => sfx(go.sound));
-          travel([
-            { transform: 'translate(0px, 0px) rotate(0deg)' },
-            { transform: 'translate(30px, 6px) rotate(0deg)', offset: 0.25 },
-            { transform: `translate(${right}px, ${-up * 0.8}px) rotate(-14deg)` },
-          ], 2200, 'ease-in');
-          return 2200;
-        case 'launch': {
-          const flame = svg.querySelector('.sb-flame');
-          const pad = svg.querySelector('.sb-layout');
-          if (flame) { flame.style.opacity = '1'; flame.classList.add('sb-flicker'); }
-          motion.classList.add('sb-shake');
-          sfx('rumble');
-          repeat(110, 8, n => puff(pad, { x: build.flame.x + (n % 2 ? 24 : -24), y: build.ground - 10 },
-            { r: 18, fill: '#ffffff', stroke: '#dfe6f2', dx: n % 2 ? 90 : -90, dy: -14, grow: 2.2, ms: 1300 }));
-          later(750, () => { motion.classList.remove('sb-shake'); sfx('whoosh'); });
-          travel([{ transform: 'translate(0px, 0px)' }, { transform: `translate(0px, ${-up}px)` }], 1500, 'cubic-bezier(0.55, 0, 0.9, 0.55)', 750);
-          return 2250;
-        }
-        case 'peek': {
-          const door = arts('door')[0];
-          const friend = svg.querySelector('.sb-peek');
-          if (door) {
-            door.style.transformOrigin = '0% 50%';
-            door.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0.12)' }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
-          }
-          audio.squeak();
-          later(380, () => {
-            if (!friend) return;
-            friend.style.visibility = 'visible';
-            friend.animate([
-              { transform: 'translateY(30px) scale(0.2)', opacity: 0 },
-              { transform: 'translateY(-16px) scale(1.12)', opacity: 1, offset: 0.25 },
-              { transform: 'translateY(0px) scale(1)', opacity: 1, offset: 0.4 },
-              { transform: 'translateY(-18px) scale(1)', opacity: 1, offset: 0.55 },
-              { transform: 'translateY(0px) scale(1)', opacity: 1, offset: 0.7 },
-              { transform: 'translateY(-18px) scale(1)', opacity: 1, offset: 0.85 },
-              { transform: 'translateY(0px) scale(1)', opacity: 1 },
-            ], { duration: 1700, easing: 'ease-out', fill: 'forwards' });
-            if (voiced) sfx(voiced);
-          });
-          return 2900;
-        }
-        default:
-          return 1200;
-      }
-    }
-
-    function finish() {
-      if (recordOutcome) recordOutcome(true, `build:${build.id}`);
-      const trayPanel = svg.querySelector('.sb-tray');
-      if (trayPanel) trayPanel.classList.add('sb-gone');
-      const motion = svg.querySelector('.sb-motion');
-      if (motion) motion.classList.add('sb-happy');
-      celebrate.big({ quick: false });
-      later(1150, () => {
-        if (motion) motion.classList.remove('sb-happy');
-        const ms = comeAlive();
-        later(ms + 200, () => newRound(false));
-      });
-    }
-
-    function follow(d) {
-      const f = 1 - d.grow;
-      pos.set(d.i, { x: d.px + d.offX * f, y: d.py + d.offY * f, k: d.k0 + (L.s - d.k0) * d.grow });
-      apply(d.i);
-    }
-
-    // Tap-to-place: a tapped piece is lifted (it bobs and every empty outline
-    // glows, so no answer is given away); tapping an outline sends it there.
-    function pickPiece(i) {
-      unpick();
-      picked = i;
-      const g = els.get(i);
-      if (g) g.classList.add('sb-picked');
-      svg.querySelectorAll('.sb-slot').forEach(s => s.classList.add('sb-target'));
-    }
-
-    function unpick() {
-      if (picked == null) return;
-      const g = els.get(picked);
-      if (g) g.classList.remove('sb-picked');
-      svg.querySelectorAll('.sb-target').forEach(s => s.classList.remove('sb-target'));
-      picked = null;
-    }
-
-    // The empty outline under a tap: the outline itself when it was hit,
-    // otherwise the nearest one relative to its size.
-    function slotAt(target, x, y) {
-      const part = target.closest ? target.closest('.sb-part') : null;
-      if (part && open.has(Number(part.dataset.j))) return Number(part.dataset.j);
-      let best = null;
-      for (const j of open) {
-        const q = parts[j];
-        const c = slotPx(j);
-        const dist = Math.hypot(x - c.x, y - c.y) / (Math.max(q.w, q.h) * L.s * 0.55 + 20);
-        if (dist <= 1 && (!best || dist < best.dist)) best = { j, dist };
-      }
-      return best ? best.j : null;
-    }
-
-    function sendToSlot(i, j) {
-      if (parts[j].d === parts[i].d) { place(i, j); return; }
-      const c = slotPx(j);
-      glide(i, { x: c.x, y: c.y, k: (L.t + L.s) / 2 }, 260, easeOut, () => wrong(i));
-    }
-
-    svg.addEventListener('pointerdown', e => {
-      if (phase !== 'play' || drag || !live()) return;
-      const g = e.target.closest ? e.target.closest('.sb-piece') : null;
-      if (!g) {
-        if (picked == null) return;
-        const rect = svg.getBoundingClientRect();
-        const i = picked;
-        const j = slotAt(e.target, e.clientX - rect.left, e.clientY - rect.top);
-        unpick();
-        if (j != null && left.has(i)) {
-          e.preventDefault();
-          sendToSlot(i, j);
-        }
-        return;
-      }
-      const i = Number(g.dataset.i);
-      if (!left.has(i)) return;
-      e.preventDefault();
-      const wasPicked = picked === i;
-      unpick();
-      cancelTween(i);
-      g.parentNode.appendChild(g);
-      try { g.setPointerCapture(e.pointerId); } catch (err) { /* capture is best-effort */ }
-      const rect = svg.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      const p = pos.get(i);
-      const d = { i, id: e.pointerId, rect, px, py, sx: px, sy: py, offX: p.x - px, offY: p.y - py, k0: p.k, grow: 0, moved: false, t0: performance.now(), wasPicked };
-      drag = d;
-      d.tw = tween(150, easeOut, e2 => { d.grow = e2; follow(d); });
-      audio.pop();
-    });
-
-    svg.addEventListener('pointermove', e => {
-      if (!drag || e.pointerId !== drag.id) return;
-      drag.px = e.clientX - drag.rect.left;
-      drag.py = e.clientY - drag.rect.top;
-      if (Math.hypot(drag.px - drag.sx, drag.py - drag.sy) > 10) drag.moved = true;
-      follow(drag);
-    });
-
-    const release = e => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const d = drag;
-      drag = null;
-      if (d.tw) d.tw.cancel();
-      if (e.type !== 'pointerup') sendHome(d.i);
-      else if (!d.moved && performance.now() - d.t0 < 400) {
-        sendHome(d.i);
-        if (!tapPlaceEnabled()) nudge(d.i);
-        else if (!d.wasPicked) pickPiece(d.i);
-      } else drop(d.i);
-    };
-    svg.addEventListener('pointerup', release);
-    svg.addEventListener('pointercancel', release);
-    svg.addEventListener('lostpointercapture', release);
-
-    // An idle child gets a silent nudge: one piece wiggles and its outline glows.
-    setReprompt(() => {
-      if (phase !== 'play' || drag || !live() || !left.size) return;
-      const i = pick([...left]);
-      nudge(i);
-      showHome(i);
-    });
-
-    let rafId = 0;
-    const relayout = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        if (!live() || phase !== 'play') return;
-        const r = svg.getBoundingClientRect();
-        if (r.width < 2 || r.height < 2 || `${Math.round(r.width)}x${Math.round(r.height)}` === lastSize) return;
-        render();
-      });
-    };
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(relayout) : null;
-    if (ro) ro.observe(content);
-    else window.addEventListener('resize', relayout);
-
-    render();
-
-    return () => {
-      phase = 'gone';
-      if (ro) ro.disconnect();
-      else window.removeEventListener('resize', relayout);
-      cancelAnimationFrame(rafId);
+  // Turned: the same toy starts over at the new size (a ride makes way for the
+  // next toy). A Safari toolbar sliding in or out only changes the height a
+  // little; that waits for the next toy.
+  let resizeTimer = 0;
+  function onResize() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!alive || !outgrown()) return;
+      if (stage.clientWidth === world.w && Math.abs(stage.clientHeight / world.h - 1) < 0.16) return;
+      const same = ['load', 'build'].includes(state) ? build : null;
+      iris = null;
+      coming.clear();
       timers.forEach(clearTimeout);
       timers.clear();
-      tweens.forEach(t => t.cancel());
-      tweens.clear();
-      drag = null;
-    };
+      setup(same);
+    }, 150);
   }
+  window.addEventListener('resize', onResize);
 
-  function newRound(first) {
-    if (teardown) { teardown(); teardown = null; }
-    const roundEpoch = ++epoch;
-    const build = () => {
-      if (!alive || epoch !== roundEpoch) return;
-      markMode();
-      if (mode === 'animals') {
-        setReprompt(null);
-        buildAnimals(roundEpoch);
-      } else {
-        teardown = buildShapes(roundEpoch);
-      }
-    };
-    if (first || !content.children.length) build();
-    else fadeSwap(content, build);
-  }
+  // Nobody has touched anything for a while: a see-through piece shows the way.
+  setReprompt(() => {
+    if (state !== 'build' || iris || fingers.size) return;
+    const q = picked || pick(pieces.list.filter(o => o.state === 'home')), j = q && homeOf(q);
+    if (j == null) return;
+    q.hop = 1;
+    q.glow = 2;
+    pieces.feel(q, 'laugh', 1.6);
+    audio.squeak();
+    hints.set(j, 2.2);
+    ghost = { q, j, t: 0 };
+  });
 
-  setReprompt(null);
-  newRound(true);
+  size();
+  label();
+  setup();
+  frame = requestAnimationFrame(tick);
+  // For the browser tests: what is where.
+  root.look = () => ({
+    state, level, build: build && build.id, busy: !!iris, misses,
+    pieces: pieces && L ? pieces.list.map(q => ({ i: q.i, shape: q.word, d: q.p.d, x: q.x, y: q.y, w: q.p.w * q.k, h: q.p.h * q.k, state: q.state })) : [],
+    holes: toy && L ? build.parts.map((p, j) => ({ j, d: p.d, shape: p.shape, ...L.at(p), w: p.w * L.s, h: p.h * L.s })).filter(o => !toy.done.has(o.j)) : [],
+    ride: ride && ride.look(), box: L && L.box, line: world.line,
+  });
+
   return () => {
     alive = false;
-    epoch++;
-    if (teardown) { teardown(); teardown = null; }
+    cancelAnimationFrame(frame);
+    clearTimeout(resizeTimer);
+    timers.forEach(clearTimeout);
+    window.removeEventListener('resize', onResize);
+    fx.stop();
+    root.remove();
   };
 }
 

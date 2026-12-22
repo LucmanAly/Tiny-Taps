@@ -1,8 +1,10 @@
-// Fire, smoke and fireworks, drawn on the game's own canvas so smoke can roll
-// in front of a rocket and fireworks can glow behind it.
+// Fire, smoke and fireworks, drawn on a game's own canvas so smoke can roll
+// in front of a rocket and fireworks can glow behind it. `world` is the game's
+// shared state: w, h, small (the shorter side), quiet, font and audio.
 
-import { randFloat as rand } from '../../engine/rand.js';
-import { RAINBOW } from './cast.js';
+import { randFloat as rand } from './rand.js';
+
+export const RAINBOW = ['#ff5f5f', '#ff9f3c', '#ffd93c', '#5fd068', '#4fa8f5', '#a875ec'];
 
 // A soft round puff, painted once per color.
 function puff(color, solid = 0.5) {
@@ -35,7 +37,15 @@ function billow(light, shade) {
 }
 
 // Points along a shape, about one unit across, for a firework to fly out to.
+const outline = corners => () => Array.from({ length: 48 }, (_, i) => {
+  const k = i / 48 * corners.length, c = Math.floor(k), f = k - c, p = corners[c], q = corners[(c + 1) % corners.length];
+  return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+});
 const SHAPES = {
+  circle: () => Array.from({ length: 40 }, (_, i) => [Math.cos(i / 40 * 6.283), Math.sin(i / 40 * 6.283)]),
+  square: outline([[-0.85, -0.85], [0.85, -0.85], [0.85, 0.85], [-0.85, 0.85]]),
+  triangle: outline([[0, -1], [1, 0.8], [-1, 0.8]]),
+  diamond: outline([[0, -1.05], [0.85, 0], [0, 1.05], [-0.85, 0]]),
   ball: () => Array.from({ length: 44 }, () => { const a = rand(0, 6.283), d = Math.sqrt(Math.random()); return [Math.cos(a) * d, Math.sin(a) * d]; }),
   rings: () => Array.from({ length: 48 }, (_, i) => { const a = i / 24 * 6.283, d = i % 2 ? 1 : 0.55; return [Math.cos(a) * d, Math.sin(a) * d]; }),
   heart: () => Array.from({ length: 44 }, (_, i) => { const a = i / 44 * 6.283; return [Math.sin(a) ** 3, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16]; }),
@@ -85,7 +95,8 @@ export function createSparks(world) {
         fire.push({ x: x + rand(-0.36, 0.36) * wide, y, vx: -Math.sin(a) * v, vy: Math.cos(a) * v, r: wide * rand(0.42, 0.66), age: 0, ttl: rand(0.16, 0.34) * (0.6 + power * 0.5) });
       }
     },
-    // Lets one off from (x0, y0) toward (x, y). `shape` may be a number.
+    // Lets one off from (x0, y0) toward (x, y). `shape` is a number to write or
+    // one of: ball, rings, circle, square, triangle, diamond, heart, star.
     firework(x0, y0, x, y, shape, size = world.small * 0.3) {
       if (climbing.length > 9) return;
       audio.whistle();

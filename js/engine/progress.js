@@ -38,6 +38,7 @@ export function start(id) {
   write(data);
 }
 
+// `detail` names what was practiced, or lists several things done at once.
 export function outcome(id, correct, detail = '') {
   const data = read();
   const g = game(data, id);
@@ -58,10 +59,10 @@ export function outcome(id, correct, detail = '') {
       g.momentum = 0;
     }
   }
-  if (detail) {
-    const d = g.details[detail] || { wins: 0, misses: 0 };
+  for (const name of [detail].flat().filter(Boolean)) {
+    const d = g.details[name] || { wins: 0, misses: 0 };
     d[correct ? 'wins' : 'misses']++;
-    g.details[detail] = d;
+    g.details[name] = d;
   }
   write(data);
   return g.level;

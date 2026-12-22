@@ -392,40 +392,48 @@ if (allFirstWordIds.length !== 73 || new Set(allFirstWordIds).size !== allFirstW
   errors.push('My First Words categories must partition all 73 cards exactly once');
 }
 
-const puzzleSource = fs.readFileSync(path.join(root, 'js/games/puzzle.js'), 'utf8');
-if (puzzleSource.includes('Complete the pattern') || puzzleSource.includes('spatial-board')) {
-  errors.push('Puzzle Fit Shapes mode still contains pattern-sequence logic');
-}
-if (!puzzleSource.includes('sb-slot') || !puzzleSource.includes('BUILDS')) {
-  errors.push('Puzzle Fit Shapes mode is missing Shape Builder negative-space fitting');
-}
-const [{ BUILDS, VISITORS }, { ANIMALS: puzzleAnimals }] = await Promise.all([
+const [{ BUILDS, VISITORS }, { ANIMALS: puzzleAnimals }, { TOKENS, WORDS: SHAPE_WORDS, busBuild }, effects] = await Promise.all([
   import('../js/data/builds.js'),
   import('../js/data/animals.js'),
+  import('../js/games/puzzle/cast.js'),
+  import('../js/engine/audio/effects.js'),
 ]);
-const builderKinds = new Set([...puzzleSource.matchAll(/case '([a-z]+)':/g)].map(match => match[1]));
+const toySource = fs.readFileSync(path.join(root, 'js/games/puzzle/toy.js'), 'utf8');
+const toyKinds = new Set(['prop', 'rocket', ...[...toySource.matchAll(/case '([a-z]+)':/g)].map(match => match[1])]);
+const SCENES = ['road', 'rails', 'grass', 'snow', 'sea', 'under', 'sky', 'space'];
 const soundAnimal = id => puzzleAnimals.find(a => a.id === id && a.sound);
 if (new Set(BUILDS.map(build => build.id)).size !== BUILDS.length) errors.push('Shape Builder build ids must be unique');
 if (BUILDS.filter(build => build.level === 1).length < 5) errors.push('Shape Builder needs at least five level-1 builds');
-for (const build of BUILDS) {
-  if (build.parts.length < 3 || build.parts.length > 6) errors.push(`Shape build ${build.id} must have 3–6 pieces`);
+for (const build of [...BUILDS, busBuild(1), busBuild(2), busBuild(3)]) {
+  const loose = build.parts.filter(part => !part.fixed);
+  if (loose.length < (build.animals ? 2 : 3) || loose.length > 6) errors.push(`Shape build ${build.id} must have 3–6 pieces`);
   if (![1, 2, 3].includes(build.level)) errors.push(`Shape build ${build.id} has an invalid level`);
-  if (!builderKinds.has(build.go.kind)) errors.push(`Shape build ${build.id} uses unhandled go kind ${build.go.kind}`);
-  if (build.go.kind === 'peek' && (!build.peek || !build.parts.some(part => part.door))) {
-    errors.push(`Shape build ${build.id} needs a door and peek anchor`);
+  if (!toyKinds.has(build.go.kind)) errors.push(`Shape build ${build.id} uses unhandled go kind ${build.go.kind}`);
+  if (!SCENES.includes(build.scene)) errors.push(`Shape build ${build.id} has no world called ${build.scene}`);
+  if (!(build.seat && build.seat.every(Number.isFinite))) errors.push(`Shape build ${build.id} needs a seat for its friends`);
+  if (build.scene !== 'under' && build.ground == null) errors.push(`Shape build ${build.id} needs to stand on something`);
+  if (build.go.kind === 'balloons' && (!build.peek || !build.strings || !build.parts.some(part => part.door))) {
+    errors.push(`Shape build ${build.id} needs a door, a peek anchor and strings`);
   }
-  if (build.go.kind === 'launch' && !build.flame) errors.push(`Shape build ${build.id} needs a flame anchor`);
-  if (build.go.kind === 'chug' && !build.puff) errors.push(`Shape build ${build.id} needs a smoke anchor`);
-  const voiced = build.go.sound && build.go.sound.startsWith('animal:') ? build.go.sound.slice(7) : null;
-  if (voiced && !soundAnimal(voiced)) errors.push(`Shape build ${build.id} uses missing animal recording ${voiced}`);
+  if (build.go.kind === 'rocket' && !build.flame) errors.push(`Shape build ${build.id} needs a flame anchor`);
+  if (build.scene === 'rails' && !build.puff) errors.push(`Shape build ${build.id} needs a smoke anchor`);
+  const { sound = '' } = build.go;
+  if (sound.startsWith('animal:') ? !soundAnimal(sound.slice(7)) : typeof effects[sound] !== 'function') errors.push(`Shape build ${build.id} has no sound called ${sound}`);
   for (const part of build.parts) {
     if (!part.d || !(part.w > 0) || !(part.h > 0) || !Number.isFinite(part.x) || !Number.isFinite(part.y) || !/^#[0-9a-f]{6}$/i.test(part.color)) {
       errors.push(`Shape build ${build.id} has an incomplete piece`);
     }
+    if (!part.animal && !SHAPE_WORDS[part.shape]) errors.push(`Shape build ${build.id} has a ${part.shape} without a recorded word`);
   }
 }
 for (const id of VISITORS) {
   if (!soundAnimal(id)) errors.push(`Shape Builder visitor ${id} needs an animal recording`);
+}
+if (TOKENS.length !== 6) errors.push('Puzzle Fit collects six different shapes');
+for (const word of Object.values(SHAPE_WORDS)) {
+  const clip = `assets/audio/animals/${word}.mp3`;
+  if (!fs.existsSync(path.join(root, clip))) errors.push(`Recorded shape word missing: ${clip}`);
+  if (!sw.includes(`'${clip}'`)) errors.push(`Service worker does not precache ${clip}`);
 }
 
 // Play House children's voices: every clip the game asks for exists and
@@ -490,7 +498,7 @@ const { MERGED, mergeMenu } = await import('../js/engine/migrate.js');
 const registrySource = fs.readFileSync(path.join(root, 'js/games/index.js'), 'utf8');
 for (const [id, parts] of Object.entries(MERGED)) {
   if (!registrySource.includes(`'./${id}.js'`)) errors.push(`Merged game ${id} is not registered`);
-  for (const old of Object.keys(parts)) if (registrySource.includes(`'./${old}.js'`)) errors.push(`${old} was merged into ${id} but is still registered`);
+  for (const old of Object.keys(parts)) if (old !== id && registrySource.includes(`'./${old}.js'`)) errors.push(`${old} was merged into ${id} but is still registered`);
 }
 const menuCases = [
   [{ hidden: ['a', 'b'], home: null, more: null }, { hidden: ['a', 'b', 'n'], home: null, more: null }],

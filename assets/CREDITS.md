@@ -52,8 +52,8 @@ vocalisations, not narration.
 | boy-laugh-1 to 5 | [File:Four Years Old child laughing.ogg](https://commons.wikimedia.org/wiki/File:Four_Years_Old_child_laughing.ogg) | morgantj | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 
 UI sounds (pops, chimes, fanfares) are synthesized in-app via WebAudio.
-Selected one-word cues use device speech; Numbers, Bubble Pop and My First Words
-use bundled Piper recordings. Runtime artwork combines the new storybook
+Selected one-word cues use device speech; Numbers, Bubble Pop, Puzzle Fit and
+My First Words use bundled Piper recordings. Runtime artwork combines the new storybook
 animal library, original SVG scenery, and supplied character illustrations.
 
 The Play House scenery (house, garden, furniture, pram, tree, sky) is

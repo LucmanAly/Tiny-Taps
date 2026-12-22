@@ -34,7 +34,7 @@ const CHILD_ONE = {
   ...KEEPSAKES,
   'tinytaps-playhouse-garden': j(GARDEN),
   'tinytaps-profile': 'early',
-  'tinytaps-hidden': j(['wash', 'feedme', 'sort', 'pattern', 'numberbook']),
+  'tinytaps-hidden': j(['wash', 'feedme', 'sort', 'pattern', 'puzzle', 'numberbook']),
   'tinytaps-puzzle-mode': 'shapes',
   'tinytaps-progress-v1': j({
     totalPlays: 60, totalWins: 80, totalMisses: 12, recent: ['wash', 'colors', 'playhouse', 'sort', 'music'],
@@ -44,7 +44,8 @@ const CHILD_ONE = {
       sort: played(2, 3, 1, 2, { duck: { wins: 1, misses: 1 } }),
       peekaboo: played(8, 40, 0, 3), sounds: played(5, 6, 2, 2, { cow: { wins: 2, misses: 2 } }),
       colors: played(9, 12, 5, 2, { teal: { wins: 1, misses: 3 } }),
-      shapes: played(3, 5, 4, 1, { oval: { wins: 0, misses: 2 } }),
+      shapes: played(3, 5, 4, 2, { oval: { wins: 0, misses: 2 } }),
+      puzzle: played(7, 11, 3, 3, { 'build:car': { wins: 4, misses: 1 }, 'animal:Dog': { wins: 2, misses: 0 } }, 1797400000000),
       counting: played(5, 9, 0, 2, { 3: { wins: 4, misses: 0 } }),
       animals: played(3, 4, 2, 1, { Camel: { wins: 0, misses: 2 } }),
       playhouse: played(20, 30, 0, 3),

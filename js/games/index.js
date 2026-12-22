@@ -3,7 +3,6 @@
 import booCrew from './boocrew.js';
 import hideseek from './hideseek.js';
 import bubblepop from './bubblepop.js';
-import shapes from './shapes.js';
 import numbers from './numbers.js';
 import puzzle from './puzzle.js';
 import care from './care.js';
@@ -27,7 +26,6 @@ export const games = [
   babyboo,
   hideseek,
   bubblepop,
-  shapes,
   numbers,
   puzzle,
   care,

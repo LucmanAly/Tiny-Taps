@@ -15,11 +15,11 @@ const byId = new Map(games.map(g => [g.id, g]));
 export const PROFILES = {
   little: {
     label: 'Little Explorer', age: '18–30 months',
-    games: ['boocrew', 'babyboo', 'playhouse', 'hideseek', 'animals', 'vehicles', 'faces', 'bubblepop', 'music', 'care', 'homes', 'coloring', 'numbers', 'stickers'],
+    games: ['boocrew', 'babyboo', 'playhouse', 'hideseek', 'animals', 'vehicles', 'faces', 'bubblepop', 'music', 'care', 'homes', 'puzzle', 'coloring', 'numbers', 'stickers'],
   },
   early: {
     label: 'Early Learner', age: '2½–3½ years',
-    games: ['boocrew', 'babyboo', 'playhouse', 'hideseek', 'animals', 'vehicles', 'faces', 'paintpots', 'bubblepop', 'shapes', 'care', 'homes', 'puzzle', 'numbers', 'bigsmall', 'memory', 'stickers'],
+    games: ['boocrew', 'babyboo', 'playhouse', 'hideseek', 'animals', 'vehicles', 'faces', 'paintpots', 'bubblepop', 'care', 'homes', 'puzzle', 'numbers', 'bigsmall', 'memory', 'stickers'],
   },
   growing: {
     label: 'Growing Thinker', age: '3½–4½ years',
@@ -120,7 +120,7 @@ export function mixPool(exceptId = null) {
 
 // Per-game accent tints so a pre-reader can navigate by color.
 export const ACCENTS = {
-  babyboo: '#e6daf2', hideseek: '#e6f4d8', shapes: '#e4efff',
+  babyboo: '#e6daf2', hideseek: '#e6f4d8',
   numbers: '#e3e6ff', puzzle: '#e5f6df', care: '#dcf0fa', homes: '#d9f2e0', coloring: '#ffe3f0',
   memory: '#fdf0d0', music: '#fff9d9', bubblepop: '#d5f1fb', stickers: '#ffeede',
   bigsmall: '#ffe0ec', pattern: '#e2f7e9',

@@ -15,7 +15,7 @@ const KEY = 'tinytaps-stickers';
 const WIN_KEY = 'tinytaps-wins';
 const WINS_PER_STICKER = 5;
 
-const TOY_NAMES = { ladybug: 'ladybug', snowman: 'snowman' };
+const TOY_NAMES = { balloon: 'hot-air balloon', ufo: 'flying saucer', sub: 'submarine', truck: 'monster truck', dino: 'dinosaur' };
 
 export const STICKER_SETS = [
   {

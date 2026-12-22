@@ -146,7 +146,6 @@ export const DRIVERS = {
     assert.equal(colors.length, 1, 'the color it practiced should be remembered');
   },
 
-  shapes: t => choose(t, 'shapes', '.shape-opt'),
   bigsmall: t => choose(t, 'bigsmall', '.options-row button'),
   pattern: t => choose(t, 'pattern', '.options-row button'),
 
@@ -233,19 +232,77 @@ export const DRIVERS = {
     assert.equal(await t.page.locator('.number-book-page').count(), 0);
   },
 
+  // Builds a toy (a wrong hole, a tap, drags), rides it through the wall, then
+  // fills the animal bus.
   puzzle: async t => {
-    const slots = await t.boxes('.puzzle-slot');
-    const pieces = await t.boxes('.puzzle-piece');
-    const home = piece => slots.find(s => s.img === piece.img);
-    // One piece by tap-to-place, the rest by dragging.
-    await t.tap(pieces[0]);
-    await t.sleep(60);
-    await t.tap(home(pieces[0]));
-    await t.sleep(420);
-    for (const piece of pieces.slice(1)) { await t.drag(piece, home(piece)); await t.sleep(120); }
+    const look = () => t.page.evaluate(() => document.querySelector('.pz').look());
+    const state = (name, ms = 20000) => t.until(s => document.querySelector('.pz')?.dataset.state === s, name, ms);
+    const count = name => t.page.$eval('.pz', (n, key) => Number(n.dataset[key] || 0), name);
+    const ready = () => t.until(() => {
+      const l = document.querySelector('.pz')?.look();
+      return l && l.state === 'build' && !l.busy && l.pieces.length && l.pieces.every(p => p.state === 'home');
+    }, null, 20000);
+    const left = n => t.until(v => Number(document.querySelector('.pz').dataset.left) === v, n);
+    const holeOf = (l, piece) => l.holes.find(h => h.d === piece.d);
+    const fill = async () => {
+      for (;;) {
+        await ready();
+        const l = await look(), [piece] = l.pieces, more = l.pieces.length - 1;
+        await t.drag(piece, holeOf(l, piece));
+        await left(more);
+        if (!more) return;
+      }
+    };
+
+    assert.equal(await t.page.$eval('.pz', n => n.dataset.mode), 'shapes', 'it should open on the shape toys');
+    await ready();
+    let l = await look();
+    assert.ok(l.pieces.length >= 3 && l.pieces.length <= 6);
+    for (const p of l.pieces) assert.ok(p.x > 0 && p.x < t.w && p.y > 0 && p.y < t.h, 'a piece lies off the screen');
+    const total = l.pieces.length;
+
+    // Into a hole of another shape: spat out again, and nothing is filled.
+    const pairs = l.pieces.flatMap(piece => l.holes.filter(h => h.d !== piece.d).map(hole => ({ piece, hole, far: Math.min(...l.holes.filter(h => h.d === piece.d).map(h => Math.hypot(h.x - hole.x, h.y - hole.y))) })));
+    const { piece: odd, hole: wrong } = pairs.sort((a, b) => b.far - a.far)[0];
+    await t.tap(odd);
+    await t.sleep(120);
+    assert.ok(await t.makesSound(() => t.tap(wrong)), 'the wrong hole was silent');
+    await t.until(() => document.querySelector('.pz').dataset.misses === '1');
+    assert.equal(await count('left'), total);
+
+    // A tap on a piece and a tap on its hole; the rest is dragged.
+    await ready();
+    l = await look();
+    const [one] = l.pieces;
+    assert.ok(await t.makesSound(() => t.tap(one)), 'a tapped piece was silent');
+    await t.sleep(120);
+    await t.tap(holeOf(l, one));
+    await left(total - 1);
+    await fill();
     await won(t, 'puzzle');
-    await t.tap((await t.boxes('.puzzle-tab'))[1]);
-    await t.page.waitForSelector('.sb-slot');
+    const { details } = await t.progress('puzzle');
+    assert.ok(Object.keys(details).some(k => k.startsWith('build:')) && Object.keys(details).some(k => k.startsWith('shape:')), 'the shapes it practiced should be remembered');
+
+    // Off it goes. Taps jump or steer; friends come along; the wall breaks.
+    await state('ride');
+    for (let i = 0; i < 90 && (await look()).state === 'ride'; i++) {
+      if (i === 0) assert.ok(await t.makesSound(() => t.tapAt(t.w * 0.5, t.h * 0.5)), 'a tap on the ride was silent');
+      else if (i % 3 === 0) await t.tapAt(t.w * 0.5, t.h * (i % 2 ? 0.3 : 0.6));
+      await t.sleep(300);
+    }
+    await state('party');
+    assert.ok(await count('friends') > 0, 'nobody came along for the ride');
+    assert.ok(await t.makesSound(() => t.tapAt(t.w * 0.5, t.h * 0.3)), 'a firework was silent');
+
+    // The picture button: a bus that waits for its animals.
+    await t.tap('.pz-switch');
+    await t.until(() => document.querySelector('.pz').dataset.build === 'bus', null, 12000);
+    assert.equal(await t.saved('tinytaps-puzzle-mode'), 'animals');
+    await fill();
+    await won(t, 'puzzle', 2);
+    await state('ride');
+    await t.tap('.pz-switch');
+    await t.until(() => { const n = document.querySelector('.pz'); return n.dataset.mode === 'shapes' && n.dataset.build !== 'bus' && n.look().state === 'build'; }, null, 12000);
     assert.equal(await t.saved('tinytaps-puzzle-mode'), 'shapes');
   },
 

@@ -35,8 +35,14 @@ usable without reading.
 - `js/games/numbers/` — Numbers: `trip.js` (one trip per number, from counting
   aboard to the party), `layout.js` (the plan of a rocket with n windows, and
   every position), `rocket.js`, `space.js` (stars, friends, planets), `party.js`,
-  `sparks.js` (smoke, flames, number fireworks), `pictures.js` (faces in windows,
-  helmets, numerals), `art.js`, `cast.js`, and `book.js` (the number book).
+  `pictures.js` (faces in windows, helmets, numerals), `art.js`, `cast.js`, and
+  `book.js` (the number book).
+- `js/games/puzzle/` — Puzzle Fit: `layout.js` (the toy, its toy box and every
+  piece's place), `pieces.js` (loose shapes with faces: carry, throw, spit out),
+  `toy.js` (one toy: its painted parts, how it moves, its face, the pile of
+  friends on top), `ride.js` (the ride after it wakes), `scenery.js` (the moving
+  world), `art.js` (what that world is painted with, in three lights), `face.js`,
+  `cast.js` (who rides along, shape words, the animal bus).
 - `js/games/homes/` — Animal Homes: `layout.js` (every position and which home a
   point belongs to, shared by the picture and the game), `art.js` (the whole
   world in one drawing, in three lights), `cast.js` (who lives where).
@@ -49,8 +55,8 @@ usable without reading.
   celebrations, stickers, calm & bedtime (`calm.js`), child profiles
   (`children.js`), merged-game save migration (`migrate.js`), the storybook
   drawing kit shared by scenes drawn in code (`storybook.js`), scene particles
-  (`fx.js`), landscape pieces such as the barn, palms and trees (`scenery.js`),
-  and UI helpers.
+  (`fx.js`), smoke, flames and fireworks on a game's own canvas (`sparks.js`),
+  landscape pieces such as the barn, palms and trees (`scenery.js`), and UI helpers.
 - `js/data/` — animal catalog, trace catalogs (including the My Name
   helpers), number lists, words and clip paths (`numbers.js`), Puzzle Fit Shape Builder blueprints (`builds.js`, whose `buildSvg`
   also draws the Sticker Book's toy stickers), and displayed version.
@@ -78,28 +84,27 @@ usable without reading.
 
 ## Shipped mini-games
 
-The current registry contains 21 games: these 20 and Boo Crew (at the end of this file).
+The current registry contains 20 games: these 19 and Boo Crew (at the end of this file).
 
 1. Hide and Seek — animals hide in a meadow (bush, log, hay, flowers, snow heap, barn, mushroom house) that changes with the seasons. Level 1 is pure peekaboo: every tap finds somebody. Level 2 plays a voice, level 3 shows a shadow in a cloud or, at night, turns whoever hides into a shadow; heads look out and the right one leaps out as big as the screen. A wrong one jumps up, wobbles, says who it is and ducks again. Replaces Peekaboo, Animal Sounds and Shadow Match; `js/games/hideseek.js` `start`, modules in `js/games/hideseek/`.
 2. Bubble Pop — a coral reef, a hungry shark and bubbles everywhere. Each popped bubble shoots a pearl into its snapping jaws; it swells like a balloon, then whizzes around the screen popping everything. Level 1 eats every color (and names it), level 2 wants its own color or one size and spits the rest back out, level 3 has more colors and two sharks at once. Touching water blows a bubble, holding makes it boom, swiping counts, a rainbow bubble pops them all; four sharks bring the family parade and a new light. Replaces Bubbles and Colors; `js/games/bubblepop.js` `start`, modules in `js/games/bubblepop/`.
-3. Shapes — match a dotted outline to a filled shape; `js/games/shapes.js` `start`.
-4. Numbers — a rocket for every number from 1 to 20: that many animals leap into its numbered windows as they are tapped (or swept) and counted, a big red button counts down, it blasts off, a finger steers it through stars, and a planet with the same number (one, two or three to choose from by level) is where everybody lands and parties under fireworks shaped like the number. A picture button switches to the quiet number book (0–100, or tens and place values through one trillion). Replaces Counting and Number Book; `js/games/numbers.js` `start`, modules in `js/games/numbers/`.
-5. Puzzle Fit — fit animal silhouettes, or Shapes mode's Shape Builder: drag (or tap, then tap an outline) 3–6 chunky shape pieces into a toy's dashed outlines, then the finished toy comes alive (drives, sails, launches, opens its door for an animal); `js/games/puzzle.js` `start`, blueprints in `js/data/builds.js`.
-6. Animal Care — one story per animal in one garden: wash it (every finger is a sponge that takes off exactly the mud it touches; then the shower waits, and only pours while a finger holds it), feed it (2–4 foods by level; a wrong one is pushed back and a thought bubble shows its favorite), take it home (2–3 of barn, pond, jungle and sky; whoever lives in a wrong one pops out and waves). Drag or tap throughout; replaces Wash the Animal, Feed Me and Sort It; `js/games/care.js` `start`, steps in `js/games/care/`.
-7. Coloring — pick sketches from a collapsible thumbnail sidebar (All or Characters; an overlay that starts closed on every screen), fill grouped regions including the parrot, Undo fills one at a time, unfinished pictures persist (and reopen) between visits, save with the separate Done button, and grown-ups hold ⤓ in the gallery to export a PNG; `js/games/coloring.js` `start`.
-8. Matching — find the matching animal-card pair; `js/games/memory.js` `start`.
-9. Music — free-play rainbow xylophone that remembers the tune just tapped (replay button lights the bars), keeps up to six tunes as chips, and can swap notes for a pitched animal recording; `js/games/music.js` `start`.
-10. Sticker Book — a book of three sticker sets (Animals, Shape Builder Toys, Treats) plus Farm, Jungle and Ocean scenes to decorate with earned stickers (tap or drag in, drag around, drag back to the tray to remove); `js/games/stickers.js` `start`, sets in `js/engine/stickers.js`.
-11. Big or Small — choose the requested size; `js/games/bigsmall.js` `makeRoundGame` config.
-12. Patterns — select the next color in a sequence; `js/games/pattern.js` `makeRoundGame` config.
-13. Trace It — trace letters, shapes, numbers, animal-specific paths, and the playing child's own name (from Settings → Children); a glowing dot demonstrates each stroke first and again after a quiet spell; parents choose the path width; `js/games/trace.js` `start`.
-14. Play House — a pannable dollhouse and garden: carry toys and both children, the baby's picture-bubble wishes, a brother's lullaby that puts her to sleep on demand, the baby's cot with a music-box mobile (she goes to it at bedtime), a pull-cord lamp, a weather cloud (rain over the whole garden, snow, rainbow) that follows the view, a sun and moon that stay on screen for day-night anywhere outside, bushes with animals that come out to be fed produce, an eight-apple tree that regrows while away, colourful perching birds, trampoline, pram, a persistent ten-photo sibling wall, real children's giggles, coos, babble and yawns for both siblings, and a per-child vegetable patch (plant seed packets, water with rain or the watering can, plants grow in daylight and shoot up at sunrise, bees and butterflies visit the flowers, the brother comes from anywhere to help and carries the harvest to his sister, a harvest basket); `js/games/playhouse.js` `start`, world in `js/games/playhouse/`, patch in `patch.js`.
-15. Baby Boo — connected house/path/pond adventure with optional Pumpkin Patch peekaboo and Firefly Grove musical-log branches, carrying, glow, candy sharing, leaf-boat gifts and homecoming; `js/games/babyboo.js`, modules in `js/games/babyboo/`, approved layered art in `assets/babyboo/`; per-child saves under `childKey('tinytaps-babyboo-v1')`.
-16. My First Words — a flashcard deck with storybook animal illustrations and everyday object photos with persistent Animals, Shark Family, and Objects filters; tap the pictured object to hear its name or swipe anywhere on the game screen to change cards, no scoring. An optional Find it mode (same corner panel) plays one bundled word and shows two or three pictures to choose from, bringing missed words back more often; `js/games/animals.js` `start`.
-17. Things That Go — Garage: tap a door and a vehicle drives, flies or sails away with its own sound effect; Listen: hear a vehicle sound and tap the vehicle that makes it; `js/games/vehicles.js` `start`.
-18. Paint Pots — drop two paints (drag or tap) into the pot, stir with a finger or the spoon, and watch them mix; Mix keeps a shelf of colors made, Make it asks for the color of a picture; `js/games/paintpots.js` `start`.
-19. Silly Faces — dress up a face (kid, monster, potato, robot) with eyes, noses, mouths, hats and extras; tap to pop a part in place or drag it anywhere, tap parts to make them react, dice for a surprise face; `js/games/faces.js` `start`.
-20. Animal Homes — sort animals into farm, jungle, sea and air: one full-screen world, one animal at a time in the middle, drag it or tap a place; it moves in and lives there. A wrong place is a joke (balloon, bubble, hay bounce, spin) and then a see-through copy shows the way. 4, 6 or 8 animals by level, then everybody dances and the light changes; `js/games/homes.js` `start`, modules in `js/games/homes/`.
+3. Numbers — a rocket for every number from 1 to 20: that many animals leap into its numbered windows as they are tapped (or swept) and counted, a big red button counts down, it blasts off, a finger steers it through stars, and a planet with the same number (one, two or three to choose from by level) is where everybody lands and parties under fireworks shaped like the number. A picture button switches to the quiet number book (0–100, or tens and place values through one trillion). Replaces Counting and Number Book; `js/games/numbers.js` `start`, modules in `js/games/numbers/`.
+4. Puzzle Fit — build a toy, then ride it. 3–6 shapes with faces rain into a toy box; dragged, thrown or tapped into its dashed hole each says its recorded name and turns into part of the toy (a circle becomes a wheel); a wrong hole spits it out again. The last piece wakes the toy and it drives, sails, swims or flies off: a tap jumps or steers, a held finger is a turbo, animals leap onto a wobbling pile on top, there are ramps, mud, whales, hoops and block towers, and a wall of shape blocks to smash at the end. 19 toys by level, eight worlds, three lights. The picture button swaps the toys for a bus whose windows wait for animals. Replaces Shapes; `js/games/puzzle.js` `start`, modules in `js/games/puzzle/`, blueprints in `js/data/builds.js`.
+5. Animal Care — one story per animal in one garden: wash it (every finger is a sponge that takes off exactly the mud it touches; then the shower waits, and only pours while a finger holds it), feed it (2–4 foods by level; a wrong one is pushed back and a thought bubble shows its favorite), take it home (2–3 of barn, pond, jungle and sky; whoever lives in a wrong one pops out and waves). Drag or tap throughout; replaces Wash the Animal, Feed Me and Sort It; `js/games/care.js` `start`, steps in `js/games/care/`.
+6. Coloring — pick sketches from a collapsible thumbnail sidebar (All or Characters; an overlay that starts closed on every screen), fill grouped regions including the parrot, Undo fills one at a time, unfinished pictures persist (and reopen) between visits, save with the separate Done button, and grown-ups hold ⤓ in the gallery to export a PNG; `js/games/coloring.js` `start`.
+7. Matching — find the matching animal-card pair; `js/games/memory.js` `start`.
+8. Music — free-play rainbow xylophone that remembers the tune just tapped (replay button lights the bars), keeps up to six tunes as chips, and can swap notes for a pitched animal recording; `js/games/music.js` `start`.
+9. Sticker Book — a book of three sticker sets (Animals, Shape Builder Toys, Treats) plus Farm, Jungle and Ocean scenes to decorate with earned stickers (tap or drag in, drag around, drag back to the tray to remove); `js/games/stickers.js` `start`, sets in `js/engine/stickers.js`.
+10. Big or Small — choose the requested size; `js/games/bigsmall.js` `makeRoundGame` config.
+11. Patterns — select the next color in a sequence; `js/games/pattern.js` `makeRoundGame` config.
+12. Trace It — trace letters, shapes, numbers, animal-specific paths, and the playing child's own name (from Settings → Children); a glowing dot demonstrates each stroke first and again after a quiet spell; parents choose the path width; `js/games/trace.js` `start`.
+13. Play House — a pannable dollhouse and garden: carry toys and both children, the baby's picture-bubble wishes, a brother's lullaby that puts her to sleep on demand, the baby's cot with a music-box mobile (she goes to it at bedtime), a pull-cord lamp, a weather cloud (rain over the whole garden, snow, rainbow) that follows the view, a sun and moon that stay on screen for day-night anywhere outside, bushes with animals that come out to be fed produce, an eight-apple tree that regrows while away, colourful perching birds, trampoline, pram, a persistent ten-photo sibling wall, real children's giggles, coos, babble and yawns for both siblings, and a per-child vegetable patch (plant seed packets, water with rain or the watering can, plants grow in daylight and shoot up at sunrise, bees and butterflies visit the flowers, the brother comes from anywhere to help and carries the harvest to his sister, a harvest basket); `js/games/playhouse.js` `start`, world in `js/games/playhouse/`, patch in `patch.js`.
+14. Baby Boo — connected house/path/pond adventure with optional Pumpkin Patch peekaboo and Firefly Grove musical-log branches, carrying, glow, candy sharing, leaf-boat gifts and homecoming; `js/games/babyboo.js`, modules in `js/games/babyboo/`, approved layered art in `assets/babyboo/`; per-child saves under `childKey('tinytaps-babyboo-v1')`.
+15. My First Words — a flashcard deck with storybook animal illustrations and everyday object photos with persistent Animals, Shark Family, and Objects filters; tap the pictured object to hear its name or swipe anywhere on the game screen to change cards, no scoring. An optional Find it mode (same corner panel) plays one bundled word and shows two or three pictures to choose from, bringing missed words back more often; `js/games/animals.js` `start`.
+16. Things That Go — Garage: tap a door and a vehicle drives, flies or sails away with its own sound effect; Listen: hear a vehicle sound and tap the vehicle that makes it; `js/games/vehicles.js` `start`.
+17. Paint Pots — drop two paints (drag or tap) into the pot, stir with a finger or the spoon, and watch them mix; Mix keeps a shelf of colors made, Make it asks for the color of a picture; `js/games/paintpots.js` `start`.
+18. Silly Faces — dress up a face (kid, monster, potato, robot) with eyes, noses, mouths, hats and extras; tap to pop a part in place or drag it anywhere, tap parts to make them react, dice for a surprise face; `js/games/faces.js` `start`.
+19. Animal Homes — sort animals into farm, jungle, sea and air: one full-screen world, one animal at a time in the middle, drag it or tap a place; it moves in and lives there. A wrong place is a joke (balloon, bubble, hay bounce, spin) and then a see-through copy shows the way. 4, 6 or 8 animals by level, then everybody dances and the light changes; `js/games/homes.js` `start`, modules in `js/games/homes/`.
 
 Play House also has a pet budgie beside the trampoline: tap its cage to open
 or recall it, tap the seed bowl to have the baby crawl over and feed it from
@@ -127,7 +132,8 @@ Calm or reduced motion). These are Play House features, not extra games.
   `tapPlaceEnabled()`.
 - Merging games: add the old ids to `MERGED` in `js/engine/migrate.js`. It copies
   progress and menu places to the new id for every child, once, and never
-  deletes the old entries. Extend `scripts/test-migration-browser.mjs` with it.
+  deletes the old entries. A game that takes in another one under its own name
+  lists itself with `''` (see `puzzle`). Extend `scripts/test-migration-browser.mjs` with it.
 - Celebrations and motion follow `js/engine/calm.js`: confetti scales with the
   Celebrations setting and the device's reduce-motion preference; Play House
   skips its camera flash and hint sparkles under `quietMotion()`.
@@ -140,8 +146,9 @@ Calm or reduced motion). These are Play House features, not extra games.
   `W.say` in `js/games/playhouse.js`; `js/games/playhouse/*` must not call
   `speakWord` directly). Numbers and My First Words (including Find it)
   use bundled Piper recordings and must not fall back to browser speech; so does
-  Bubble Pop, for single color words, "big" and "little". New words go in
-  `scripts/words.json`; the audio workflow records them on push.
+  Bubble Pop, for single color words, "big" and "little", and Puzzle Fit, for
+  single shape words. New words go in `scripts/words.json`; the audio workflow
+  records them on push.
 - Those triggers contain one number/name value only. Do not add instructions or computer praise.
   Trace It's My Name set says each letter, then the whole name on its last letter.
 - Things That Go, Paint Pots and Silly Faces use Web Audio effects only. Animal
@@ -152,9 +159,9 @@ Calm or reduced motion). These are Play House features, not extra games.
   babble, gulps, yawns, sneezes): keep them wordless, play them through
   `W.voice` / `audio.playVoice`, and credit any new clip in `assets/CREDITS.md`.
 - Trace progress must be sequential movement along the active path; a tap cannot complete it.
-- Puzzle Fit Shapes mode is negative-space piece fitting (several pieces build one
-  toy), never sequence continuation, and never a single-choice quiz (the separate
-  Shapes game already covers outline matching).
+- Puzzle Fit is negative-space piece fitting (several pieces build one toy), never
+  sequence continuation, and never a single-choice quiz. A new toy in
+  `js/data/builds.js` also becomes a sticker; `npm run check` says what it needs.
 - Bump `js/data/version.js` and the cache name in `sw.js` together for releases.
 - Add runtime files needed offline to `sw.js` and run `npm run check`, `npm run test:games` and `npm run test:migration`.
 
@@ -173,7 +180,7 @@ Avoid transformed ancestors around fixed controls because they change containing
 | Navigation or game lifecycle | `docs/ARCHITECTURE.md` Navigation | `js/shell/screens.js` `go`, `openScreen`, `onLeave`; `menu.js` `showMenu`; `game.js` `startGame` |
 | Shared round behavior | `docs/ARCHITECTURE.md` Game architecture | `js/engine/roundgame.js` `makeRoundGame` |
 | Trace detection or catalogs | `docs/ARCHITECTURE.md` Trace It | `js/games/trace.js` `advanceSample`, `advanceTo`; `js/data/trace-items.js` |
-| Puzzle Fit modes | `docs/ARCHITECTURE.md` Puzzle Fit | `js/games/puzzle.js` `buildAnimals`, `buildShapes`, `layout`; `js/data/builds.js` |
+| Puzzle Fit | `docs/ARCHITECTURE.md` Puzzle Fit | `js/games/puzzle.js` `setup`, `holeAt`, `slam`, `wake`; `js/games/puzzle/ride.js` `createRide`; `js/data/builds.js` |
 | Baby Boo adventure | `docs/baby-boo/GAME.md` and `ASSET_CATALOG.md` | `js/games/babyboo/model.js`, `world.js`, `art.js`; `scripts/check-babyboo.mjs`, `test-babyboo-browser.mjs` |
 | Play House world | `docs/ARCHITECTURE.md` Play House | `js/games/playhouse/world.js` `createWorld`; `kids.js`, `sky.js`, `home.js`, `garden.js`, `patch.js` `createPatch` |
 | Settings or local data | `docs/ARCHITECTURE.md` Settings | `js/shell/settings.js` `showSettings`; `settings-progress.js`; `js/engine/progress.js` |

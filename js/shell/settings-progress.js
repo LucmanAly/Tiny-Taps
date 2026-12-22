@@ -16,7 +16,7 @@ export function showProgress(parentPanel) {
   const needs = [
     ...progress.hardestDetails('bubblepop', 'color').map(x => `${x} color`),
     ...progress.hardestDetails('numbers', 'count').map(x => `the number ${x}`),
-    ...progress.hardestDetails('shapes').map(x => `${x} shape`),
+    ...progress.hardestDetails('puzzle', 'shape').map(x => `${x} shape`),
     ...progress.hardestDetails('animals').map(x => `the word “${x}”`),
   ].slice(0, 5);
   const whose = children().length > 1 ? ` · ${esc(displayName(activeChild()))}` : '';

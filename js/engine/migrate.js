@@ -11,11 +11,14 @@ import { children, keyFor } from './children.js';
 const DONE_KEY = 'tinytaps-merged-games';
 
 // new game: { old game: what its progress details are filed under }
+// A game that took in another one under its own name lists itself too, with ''
+// because its own details already read the way it files them.
 export const MERGED = {
   care: { wash: 'wash', feedme: 'feed', sort: 'home' },
   hideseek: { peekaboo: 'peek', sounds: 'sound', shadow: 'shadow' },
   bubblepop: { bubbles: 'pop', colors: 'color' },
   numbers: { counting: 'count', numberbook: 'book' },
+  puzzle: { puzzle: '', shapes: 'shape' },
 };
 
 function load(key) {
@@ -26,20 +29,23 @@ function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage full: try again next time */ }
 }
 
-// Puts `id` in front of the first of `olds` found in `list`.
+// Puts `id` in front of the first of `olds` found in `list`. A game that is one
+// of its own `olds` moves up to that place.
 function insertBefore(list, id, olds) {
   const at = list.findIndex(x => olds.includes(x));
-  return at < 0 || list.includes(id) ? list : [...list.slice(0, at), id, ...list.slice(at)];
+  if (at < 0 || list[at] === id || (list.includes(id) && !olds.includes(id))) return list;
+  return [...list.slice(0, at), id, ...list.slice(at).filter(x => x !== id)];
 }
+const without = (list, id) => (list && list.includes(id) ? list.filter(x => x !== id) : list);
 
 export function mergeProgress(data, id, parts) {
-  if (!data || !data.games || data.games[id]) return data;
+  if (!data || !data.games || (data.games[id] && !(id in parts))) return data;
   const played = Object.keys(parts).filter(old => data.games[old]);
   if (!played.length) return data;
   const sum = field => played.reduce((n, old) => n + (data.games[old][field] || 0), 0);
   const details = {};
   for (const old of played) {
-    for (const [name, value] of Object.entries(data.games[old].details || {})) details[`${parts[old]}:${name}`] = { ...value };
+    for (const [name, value] of Object.entries(data.games[old].details || {})) details[parts[old] ? `${parts[old]}:${name}` : name] = { ...value };
   }
   const merged = {
     plays: sum('plays'), wins: sum('wins'), misses: sum('misses'),
@@ -62,13 +68,17 @@ export function mergeMenu({ hidden, home, more }, id, olds) {
   const out = { hidden, home, more };
   const off = new Set(hidden || []);
   // Hidden only if a parent had hidden every one of the old games.
-  if (hidden && olds.every(old => off.has(old)) && !off.has(id)) out.hidden = [...hidden, id];
+  const allOff = hidden && olds.every(old => off.has(old));
+  if (allOff && !off.has(id)) out.hidden = [...hidden, id];
+  else if (!allOff && off.has(id) && olds.includes(id)) out.hidden = without(hidden, id);
   if (!home && !more) return out;
   // Otherwise it takes the best spot any still-visible old game had.
-  const shown = olds.filter(old => !off.has(old));
-  const wanted = shown.length ? shown : olds;
-  if ((home || []).some(x => wanted.includes(x))) out.home = insertBefore(home, id, wanted);
-  else if ((more || []).some(x => wanted.includes(x))) out.more = insertBefore(more, id, wanted);
+  const shown = olds.filter(old => !off.has(old)), wanted = shown.length ? shown : olds;
+  const spot = ['home', 'more'].find(name => (out[name] || []).some(x => wanted.includes(x)));
+  if (!spot) return out;
+  if (olds.includes(id) && !wanted.includes(id)) for (const name of ['home', 'more']) out[name] = without(out[name], id);
+  out[spot] = insertBefore(out[spot], id, wanted);
+  if (spot === 'home' && olds.includes(id)) out.more = without(out.more, id);
   return out;
 }
 

@@ -11,6 +11,7 @@
 
 import { drawing, rasterize } from '../../engine/storybook.js';
 import { createFx } from '../../engine/fx.js';
+import { createSparks } from '../../engine/sparks.js';
 import { quietMotion } from '../../engine/calm.js';
 import { childKey } from '../../engine/children.js';
 import { cycler, pick, pickN, randFloat as rand, shuffle } from '../../engine/rand.js';
@@ -22,7 +23,6 @@ import { createParty } from './party.js';
 import { createPictures } from './pictures.js';
 import { createRocket } from './rocket.js';
 import { createSpace } from './space.js';
-import { createSparks } from './sparks.js';
 
 export const LAST = 20;
 const TOP = { 1: 5, 2: 10, 3: LAST };

@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.38';
+const VERSION = 'tiny-taps-v5.39';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -249,7 +249,6 @@ const ASSETS = [
   'css/games/shared.css',
   'css/games/bubblepop.css',
   'css/games/numbers.css',
-  'css/games/shapes.css',
   'css/games/care.css',
   'css/games/homes.css',
   'css/games/hideseek.css',
@@ -363,6 +362,7 @@ const ASSETS = [
   'js/engine/progress.js',
   'js/engine/roundgame.js',
   'js/engine/scenery.js',
+  'js/engine/sparks.js',
   'js/engine/speech.js',
   'js/engine/stickers.js',
   'js/engine/storybook.js',
@@ -375,7 +375,6 @@ const ASSETS = [
   'js/games/bubblepop/eater.js',
   'js/games/bubblepop/puppet.js',
   'js/games/bubblepop/sealife.js',
-  'js/games/shapes.js',
   'js/games/numbers.js',
   'js/games/numbers/art.js',
   'js/games/numbers/book.js',
@@ -385,9 +384,16 @@ const ASSETS = [
   'js/games/numbers/pictures.js',
   'js/games/numbers/rocket.js',
   'js/games/numbers/space.js',
-  'js/games/numbers/sparks.js',
   'js/games/numbers/trip.js',
   'js/games/puzzle.js',
+  'js/games/puzzle/art.js',
+  'js/games/puzzle/cast.js',
+  'js/games/puzzle/face.js',
+  'js/games/puzzle/layout.js',
+  'js/games/puzzle/pieces.js',
+  'js/games/puzzle/ride.js',
+  'js/games/puzzle/scenery.js',
+  'js/games/puzzle/toy.js',
   'js/games/care.js',
   'js/games/care/art.js',
   'js/games/care/cast.js',
@@ -476,6 +482,10 @@ const ASSETS = [
   'assets/audio/animals/blue.mp3', 'assets/audio/animals/purple.mp3',
   'assets/audio/animals/pink.mp3', 'assets/audio/animals/big.mp3',
   'assets/audio/animals/little.mp3',
+  'assets/audio/animals/circle.mp3', 'assets/audio/animals/square.mp3',
+  'assets/audio/animals/triangle.mp3', 'assets/audio/animals/rectangle.mp3',
+  'assets/audio/animals/oval.mp3', 'assets/audio/animals/heart.mp3',
+  'assets/audio/animals/diamond.mp3', 'assets/audio/animals/half_circle.mp3',
   'assets/audio/animals/jellyfish.mp3', 'assets/audio/animals/eagle.mp3',
   'assets/audio/animals/sparrow.mp3', 'assets/audio/animals/penguin.mp3',
   'assets/audio/animals/octopus.mp3', 'assets/audio/animals/turtle.mp3',
