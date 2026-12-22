@@ -22,6 +22,9 @@ usable without reading.
   `home.js` (one step each: `begin(level, done)`, `hint()`, `end()`), `art.js`
   (garden, tub, blanket, homes drawn in code), `cast.js` (who visits, what they
   eat, where their faces are).
+- `js/games/homes/` — Animal Homes: `layout.js` (every position and which home a
+  point belongs to, shared by the picture and the game), `art.js` (the whole
+  world in one drawing, in three lights), `cast.js` (who lives where).
 - `js/games/playhouse/` — Play House's world modules (camera/input, scenery art,
   sky and weather, house, garden, vegetable patch, toys, characters, photo
   wall, pet bird and cage (`petbird.js`), outside-fence visitors (`visitors.js`),
@@ -31,7 +34,8 @@ usable without reading.
   celebrations, stickers, calm & bedtime (`calm.js`), child profiles
   (`children.js`), merged-game save migration (`migrate.js`), the storybook
   drawing kit shared by scenes drawn in code (`storybook.js`), scene particles
-  (`fx.js`), and UI helpers.
+  (`fx.js`), landscape pieces such as the barn, palms and trees (`scenery.js`),
+  and UI helpers.
 - `js/data/` — animal catalog, trace catalogs (including the My Name
   helpers), Puzzle Fit Shape Builder blueprints (`builds.js`, whose `buildSvg`
   also draws the Sticker Book's toy stickers), and displayed version.
@@ -59,7 +63,7 @@ usable without reading.
 
 ## Shipped mini-games
 
-The current registry contains 24 games: these 23 and Boo Crew (at the end of this file).
+The current registry contains 25 games: these 24 and Boo Crew (at the end of this file).
 
 1. Peekaboo — reveal covered animals and hear authentic sounds; `js/games/peekaboo.js` `start`.
 2. Animal Sounds — match a recording to its animal; `js/games/sounds.js` `start`.
@@ -68,7 +72,7 @@ The current registry contains 24 games: these 23 and Boo Crew (at the end of thi
 5. Counting — tap animals in order and hear number words; `js/games/counting.js` `start`.
 6. Number Book — page through spoken numbers from 0–100 or tens/place values through one trillion; `js/games/numberbook.js` `start`.
 7. Puzzle Fit — fit animal silhouettes, or Shapes mode's Shape Builder: drag (or tap, then tap an outline) 3–6 chunky shape pieces into a toy's dashed outlines, then the finished toy comes alive (drives, sails, launches, opens its door for an animal); `js/games/puzzle.js` `start`, blueprints in `js/data/builds.js`.
-8. Animal Care — one story per animal in one garden: wash it (every finger is a sponge; mud splats sit on the animal's own shape, then a shower), feed it (2–4 foods by level; a wrong one is pushed back and a thought bubble shows its favorite), take it home (2–3 homes; whoever lives in a wrong one pops out and waves). Drag or tap throughout; replaces Wash the Animal, Feed Me and Sort It; `js/games/care.js` `start`, steps in `js/games/care/`.
+8. Animal Care — one story per animal in one garden: wash it (every finger is a sponge that takes off exactly the mud it touches; then the shower waits, and only pours while a finger holds it), feed it (2–4 foods by level; a wrong one is pushed back and a thought bubble shows its favorite), take it home (2–3 of barn, pond, jungle and sky; whoever lives in a wrong one pops out and waves). Drag or tap throughout; replaces Wash the Animal, Feed Me and Sort It; `js/games/care.js` `start`, steps in `js/games/care/`.
 9. Coloring — pick sketches from a collapsible thumbnail sidebar (All or Characters; an overlay that starts closed on every screen), fill grouped regions including the parrot, Undo fills one at a time, unfinished pictures persist (and reopen) between visits, save with the separate Done button, and grown-ups hold ⤓ in the gallery to export a PNG; `js/games/coloring.js` `start`.
 10. Matching — find the matching animal-card pair; `js/games/memory.js` `start`.
 11. Music — free-play rainbow xylophone that remembers the tune just tapped (replay button lights the bars), keeps up to six tunes as chips, and can swap notes for a pitched animal recording; `js/games/music.js` `start`.
@@ -84,6 +88,7 @@ The current registry contains 24 games: these 23 and Boo Crew (at the end of thi
 21. Things That Go — Garage: tap a door and a vehicle drives, flies or sails away with its own sound effect; Listen: hear a vehicle sound and tap the vehicle that makes it; `js/games/vehicles.js` `start`.
 22. Paint Pots — drop two paints (drag or tap) into the pot, stir with a finger or the spoon, and watch them mix; Mix keeps a shelf of colors made, Make it asks for the color of a picture; `js/games/paintpots.js` `start`.
 23. Silly Faces — dress up a face (kid, monster, potato, robot) with eyes, noses, mouths, hats and extras; tap to pop a part in place or drag it anywhere, tap parts to make them react, dice for a surprise face; `js/games/faces.js` `start`.
+24. Animal Homes — sort animals into farm, jungle, sea and air: one full-screen world, one animal at a time in the middle, drag it or tap a place; it moves in and lives there. A wrong place is a joke (balloon, bubble, hay bounce, spin) and then a see-through copy shows the way. 4, 6 or 8 animals by level, then everybody dances and the light changes; `js/games/homes.js` `start`, modules in `js/games/homes/`.
 
 Play House also has a pet budgie beside the trampoline: tap its cage to open
 or recall it, tap the seed bowl to have the baby crawl over and feed it from
@@ -126,7 +131,8 @@ Calm or reduced motion). These are Play House features, not extra games.
   use bundled Piper recordings and must not fall back to browser speech.
 - Those triggers contain one number/name value only. Do not add instructions or computer praise.
   Trace It's My Name set says each letter, then the whole name on its last letter.
-- Things That Go, Paint Pots and Silly Faces use Web Audio effects only.
+- Things That Go, Paint Pots and Silly Faces use Web Audio effects only. Animal
+  Homes adds animal recordings; no category names are spoken.
 - Parent praise/encouragement uses `speech.praise` and `speech.encourage`; preserve it.
 - Authentic animal recordings and Web Audio effects are not computer narration.
   Neither are Play House's recorded children's vocalisations (giggles, coos,
@@ -161,6 +167,7 @@ Avoid transformed ancestors around fixed controls because they change containing
 | Children (profiles) | `docs/ARCHITECTURE.md` Children | `js/engine/children.js` `childKey`, `children`, `setActive`; `js/shell/menu.js` `showWhoIsPlaying`; `settings-children.js` |
 | Calm mode, bedtime timer, keep mute | `docs/ARCHITECTURE.md` Calm and bedtime | `js/engine/calm.js`; `js/shell/goodnight.js`; `library.js` `mixPool` |
 | Animal Care | `docs/ARCHITECTURE.md` Animal Care | `js/games/care.js`; `js/games/care/world.js` `measure`, `createWorld` |
+| Animal Homes | `docs/ARCHITECTURE.md` Animal Homes | `js/games/homes.js`; `js/games/homes/layout.js` `layout` |
 | Merging games, saved data | `docs/ARCHITECTURE.md` Children | `js/engine/migrate.js` `MERGED`, `migrateSavedGames` |
 | Tap-to-place dragging | `docs/ARCHITECTURE.md` Game architecture | `js/engine/drag.js` `makeDraggable`, `tapPlaceEnabled` |
 | Stickers and scenes | `docs/ARCHITECTURE.md` Sticker Book | `js/engine/stickers.js` `STICKER_SETS`, `recordWin`; `js/games/stickers.js` |

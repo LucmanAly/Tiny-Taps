@@ -15,7 +15,7 @@ nothing to buy, works offline once loaded:
 5. **Counting** — tap each animal to count it aloud; badges and a big numeral track the count (1–5 or 1–10 — press-and-hold the corner button)
 6. **Number Book** — tap one giant number to hear it and turn the page; switch between every number from 0–100 and tens/place values through one trillion, with an instant reset
 7. **Puzzle Fit** — choose Animals or Shapes; fit animal silhouettes, or build a toy from chunky shapes (car, rocket, boat, house, train…) and watch it come alive
-8. **Animal Care** — a muddy friend jumps in the tub: scrub it clean, find its favorite lunch, then take it home to its family
+8. **Animal Care** — a muddy friend jumps in the tub: scrub off the mud, hold the shower to rinse it, find its favorite lunch, then take it home to its family
 9. **Coloring** — choose any sketch from the picture sidebar (including a parrot), fill complete grouped regions, and save with a separate Done button to an in-app gallery
 10. **Matching** — flip four cards, find the two matching friends
 11. **Music** — a rainbow xylophone; pure free play
@@ -32,6 +32,7 @@ nothing to buy, works offline once loaded:
 22. **Paint Pots** — add two paints, stir to mix, and keep the colors made; Make it asks for a picture's color
 23. **Silly Faces** — dress up a kid, monster, potato, or robot with playful face parts, hats, and extras
 24. **Boo Crew** — a friendly monster quiz with its own pictures and voices
+25. **Animal Homes** — farm, jungle, sea or air? Take each animal to where it lives in one big picture and watch the world fill up; a wrong place sends it back in a bubble or under a balloon
 
 The animal library spans 23 friends — from cat and cow to dinosaur, shark,
 giraffe and zebra. Seventeen of them come with authentic recorded sounds; when a
@@ -101,6 +102,10 @@ and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
+- **v5.35** — New game: Animal Homes, sorting animals into farm, jungle, sea and
+  air. In Animal Care the sponge now takes mud off exactly where it rubs, and
+  the shower waits for a finger to hold it; bees, butterflies and owls live in
+  the sky.
 - **v5.34** — Animal Care replaces Wash the Animal, Feed Me and Sort It with one
   story in one storybook garden. Progress and menu choices from the three old
   games carry over. Coloring's picture fills the screen again.

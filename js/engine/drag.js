@@ -59,6 +59,11 @@ export function makeDraggable(el, {
   onDrop,              // (targetData|null, el) => 'accept' | 'reject'
   snapRadiusFactor = 0.6, // fraction of target size still counted as a hit
   onPickup = null,
+  // For destinations that are whole areas of a scene: which one is under a
+  // finger, as { el, data } or null. Then `el` is where the item comes to rest.
+  targetAt = null,
+  // The CSS transition for the way back after a wrong place (null: a bounce).
+  wayBack = null,
 } = {}) {
   let startX = 0, startY = 0, dx = 0, dy = 0;
   let dragging = false;
@@ -80,7 +85,7 @@ export function makeDraggable(el, {
   }
 
   function bounceHome() {
-    el.style.transition = 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    el.style.transition = (wayBack && wayBack()) || 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
     el.style.transform = 'translate(0, 0) scale(1)';
     el.addEventListener('transitionend', () => { el.style.zIndex = ''; }, { once: true });
   }
@@ -149,7 +154,7 @@ export function makeDraggable(el, {
     audio.pop();
     selection = {
       el,
-      hitTarget: (x, y) => targets().find(t => rectHit(t.el, x, y)) || null,
+      hitTarget: (x, y) => (targetAt ? targetAt(x, y) : targets().find(t => rectHit(t.el, x, y)) || null),
       place: sendTo,
       clear() {
         el.classList.remove('tap-selected');
@@ -184,7 +189,8 @@ export function makeDraggable(el, {
 
     const c = center(el);
     let hit = null;
-    if (e.type === 'pointerup') {
+    if (e.type === 'pointerup' && targetAt) hit = targetAt(e.clientX, e.clientY);
+    else if (e.type === 'pointerup') {
       for (const t of targets()) {
         const tc = center(t.el);
         const reach = Math.max(tc.w, tc.h) * snapRadiusFactor;

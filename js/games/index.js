@@ -9,6 +9,7 @@ import counting from './counting.js';
 import numberbook from './numberbook.js';
 import puzzle from './puzzle.js';
 import care from './care.js';
+import homes from './homes.js';
 import coloring from './coloring.js';
 import memory from './memory.js';
 import music from './music.js';
@@ -36,6 +37,7 @@ export const games = [
   numberbook,
   puzzle,
   care,
+  homes,
   coloring,
   memory,
   music,

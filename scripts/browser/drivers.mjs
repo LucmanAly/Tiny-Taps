@@ -151,6 +151,42 @@ export const DRIVERS = {
     await step('wash');
   },
 
+  homes: async t => {
+    const live = Object.fromEntries((await import('../../js/games/homes/cast.js')).CAST.map(a => [a.id, a]));
+    const waiting = '.homes-animal:not(.home):not(.leaving)';
+    const next = async home => {
+      await t.until(n => document.querySelectorAll('.homes-animal.home').length === n && document.querySelector('.homes-animal:not(.home):not(.leaving)'), home);
+      await t.sleep(650);
+      return live[await t.page.$eval(waiting, n => n.dataset.animal)];
+    };
+    const place = async (zone, i = 0) => (await t.boxes(`.homes-mark[data-zone="${zone}"]`))[i];
+    let a = await next(0);
+    const box = await t.box(waiting);
+    assert.ok(box.w > Math.min(t.w, t.h) * 0.4, 'the animal should be big');
+
+    // Every wrong place is a joke, by tap or by drag, and brings it back.
+    for (const zone of ['farm', 'wild', 'water', 'air'].filter(z => z !== a.home)) {
+      assert.ok(await t.makesSound(async () => t.tap(await place(zone))), `${zone} was silent`);
+      await t.sleep(2300);
+      const back = await t.box(waiting);
+      assert.ok(Math.hypot(back.x - box.x, back.y - box.y) < 30, `${a.id} should come back from the ${zone}`);
+    }
+    const saved = async () => (await t.progress('homes')).details;
+    assert.equal((await saved())[a.name].misses, 3);
+
+    for (let i = 0; i < 4; i++) {
+      a = await next(i);
+      if (i % 2) await t.tap(await place(a.home));
+      else await t.drag(await t.box(waiting), await place(a.home));
+      await t.sleep(700);
+      assert.ok((await saved())[a.name].wins, `${a.id} should live in the ${a.home}`);
+    }
+    await t.until(() => document.querySelector('.homes').dataset.party === 'on');
+    assert.ok(await t.makesSound(async () => t.tap(await t.box('.homes-animal.home'))), 'a resident was silent');
+    await t.until(() => document.querySelector('.homes').dataset.mood === 'sunset');
+    await next(0);
+  },
+
   coloring: async t => {
     const pic = await t.box('.color-pic');
     await t.tap((await t.boxes('.palette-dot'))[0]);

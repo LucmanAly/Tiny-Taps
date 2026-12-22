@@ -47,7 +47,7 @@ The shared context contains `stage`, `audio`, `speech`, `celebrate`, `setRepromp
 `exitToMenu`, adaptive `difficulty`, and `recordOutcome`. Game modules should use
 these services rather than reaching into the app shell.
 
-`js/games/index.js` is the authoritative registry. It currently exports 24 games.
+`js/games/index.js` is the authoritative registry. It currently exports 25 games.
 
 ## Voice and audio
 
@@ -169,7 +169,8 @@ otherwise it is lifted (`.tap-selected`) and every destination pulses
 (`.tap-target`) until a capture-phase document listener sees the next tap —
 on a destination it glides there, anywhere else it is put down. Arrival goes
 through the same `onDrop` verdict as a real drop, so wrong choices bounce home
-with the usual feedback. Parents can switch it off (`tinytaps-tap-place`).
+with the usual feedback. Parents can switch it off (`tinytaps-tap-place`). For
+destinations that are areas of a scene, `targetAt(x, y)` decides instead.
 
 ### Peekaboo
 
@@ -268,19 +269,48 @@ and `end()`. `world.js` owns what they share:
   (bubbles, flowers, a splash), and every touch goes through one listener.
 
 Wash paints splats onto a canvas masked by the animal's own alpha, placed clear
-of its face (`cast.js`) and above the water. Each splat has 14 sample points and
-melts once half are rubbed, so a wash takes a pass or two, or one or two taps a
-splat. Lunch and home record outcomes as `feed:<name>` and `home:<name>`; the
-wash records none because it is not a skill. Levels change the number of splats
+of its face (`cast.js`) and above the water. The painted mud is read back into an
+80 x 80 grid, so progress counts exactly the mud that can be seen. The sponge
+erases its own oval (`SPONGE`) along the finger's path, and the same oval marks
+grid cells clean; a splat is done at 93% and its last specks melt. A resting
+sponge points at mud that is left. When the mud is gone the shower comes down and
+waits, swaying (`data-wash="rinse"`): it pours only while a finger holds it (a
+tap pours 0.9 s), rinses the strip of suds under it, and rests over the soapiest
+strip. Nothing in the wash finishes without a touch.
+
+Lunch and home record outcomes as `feed:<name>` and `home:<name>`; the wash
+records none because it is not a skill. Levels change the number of splats
 (5, 7, 9), foods (2, 3, 4) and homes (2, 2, 3). At level 1 the thought bubble
 shows the answer after a moment; later only after a wrong try, a tap on the
 animal or a quiet spell. The wash and lunch use `celebrate.small()`, which
 counts toward stickers without the full fanfare.
 
+Homes are a barn, pond, jungle and treetop nest, one per `habitat` in
+`js/data/animals.js` (`farm`, `water`, `wild`, `air`).
+
 Scenes are drawn with `js/engine/storybook.js` (palette, ink outline, wobble and
 grain, `drawing()` for a canvas element; Play House's art uses the same kit) and
 particles with `js/engine/fx.js`, one canvas that only animates while something
 moves and draws about a third as much under `quietMotion()`.
+
+### Animal Homes
+
+`js/games/homes.js` is one picture of the world with four places in it. `layout(w,
+h)` in `js/games/homes/layout.js` is the single source of positions for the
+drawing and the game: horizon, shore, where the animal waits, two resting spots
+per home and `zoneAt(x, y)`, which says which home a finger is over. A phone held
+upright stacks sky, farm beside jungle, and sea; a wide screen puts the sea in a
+bay between farm and jungle. `cast.js` lists who lives where; animals with two
+sensible homes (duck, frog, penguin, crocodile) are left out.
+
+Destinations are areas, not boxes, so the game gives `makeDraggable` a `targetAt`
+function, and `wayBack` for the slow return from a wrong place. A right answer
+settles the animal at its spot, where its home decides how it moves (fly, swim,
+graze, prowl). A wrong one plays `do-balloon`, `do-bubble`, `do-bounce` or
+`do-spin`, records a miss, then `hint()` lights the right place and sends a
+see-through copy there. At level 1 the hint also comes by itself after 4 s.
+After 4, 6 or 8 animals (by level, at most two a home) everybody dances and the
+next picture fades in: day, sunset, night.
 
 ### Coloring
 
