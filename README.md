@@ -101,6 +101,8 @@ and the supplied artwork and photos are not licensed for reuse.
 - **v5.40** — Matching is a picnic: animals shoot out of baskets, pots, eggs and
   presents, twins hug, and every round ends with a flight to the moon and a
   landing in the cake. Two to six pairs, five places. Its progress stays.
+  Hints no longer interrupt a finger that is still rubbing or holding, so the
+  sponge and the shower in Animal Care keep going.
 - **v5.39** — Puzzle Fit replaces Shapes: every toy is built from shapes with
   faces and then goes for a ride. Six new toys (hot-air balloon, flying saucer,
   kite, submarine, monster truck, dinosaur), which are stickers too, an animal bus

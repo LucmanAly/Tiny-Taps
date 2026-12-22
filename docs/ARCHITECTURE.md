@@ -147,6 +147,8 @@ screen, creates the game stage and chrome, records a play, constructs `ctx`, and
 stores the cleanup returned by the game. Mix mode wraps cleanup with its own
 90-second switch timer.
 
+The idle re-prompt fires after 9 quiet seconds, and never while a finger is down,
+so rubbing and holding are not interrupted.
 Changing view (`openScreen()`) runs cleanup, cancels reprompts and computer speech, stops active
 buffer playback, and removes the prior DOM. `makeHomeButton()` returns to the
 menu immediately on one pointerdown; there is no hold timer.

@@ -17,16 +17,34 @@ const REPROMPT_MS = 9000;
 export function currentView() { return view; }
 
 /* ---------------- idle re-prompt ----------------
-   A game can register something to repeat if the child goes quiet. */
-function armReprompt() {
+   A game can register something to repeat if the child goes quiet. Rubbing
+   and holding is not quiet: nothing is repeated while a finger is down. (Safari
+   can lose a lift, so a finger that has not moved for 30 s no longer counts.) */
+const HELD_MS = 30000;
+const fingers = new Set();
+let lastTouch = 0;
+
+function armReprompt(ms = REPROMPT_MS) {
   clearTimeout(repromptTimer);
   if (!repromptFn) return;
   repromptTimer = setTimeout(() => {
+    const quiet = performance.now() - lastTouch;
+    if (fingers.size && quiet < HELD_MS) { armReprompt(1000); return; }
     if (repromptFn) repromptFn();
     armReprompt();
-  }, REPROMPT_MS);
+  }, ms);
 }
-screenEl.addEventListener('pointerdown', armReprompt, true);
+screenEl.addEventListener('pointerdown', e => {
+  if (e.isPrimary) fingers.clear();
+  fingers.add(e.pointerId);
+  lastTouch = performance.now();
+  armReprompt();
+}, true);
+screenEl.addEventListener('pointermove', () => { lastTouch = performance.now(); }, true);
+// On the window: a finger may lift anywhere, also off an element that is gone.
+for (const type of ['pointerup', 'pointercancel']) {
+  window.addEventListener(type, e => { if (fingers.delete(e.pointerId)) armReprompt(); }, true);
+}
 
 export function setReprompt(fn) {
   repromptFn = fn;

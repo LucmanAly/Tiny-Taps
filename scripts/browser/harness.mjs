@@ -129,11 +129,13 @@ function driver(page, viewport, size) {
       const b = typeof target === 'string' ? await t.box(target) : target;
       await page.touchscreen.tap(b.x, b.y);
     },
-    // A finger that presses at the first point and travels through the rest.
-    stroke: async (points, { step = 14, pause = 6 } = {}) => {
+    // A finger that presses at the first point, rests there for `hold` ms and
+    // travels through the rest.
+    stroke: async (points, { step = 14, pause = 6, hold = 0 } = {}) => {
       const cdp = await page.context().newCDPSession(page);
       const send = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
       await send('touchStart', points[0]);
+      if (hold) await page.waitForTimeout(hold);
       for (let i = 1; i < points.length; i++) {
         const a = points[i - 1], b = points[i];
         const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));

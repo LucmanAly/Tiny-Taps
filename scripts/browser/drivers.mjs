@@ -319,6 +319,12 @@ export const DRIVERS = {
     assert.ok(await t.makesSound(() => t.tapAt(box.x, box.top + box.h * 0.5)), 'a tap on the animal was silent');
     const rows = Array.from({ length: 9 }, (_, i) => box.top + box.h * (0.06 + 0.085 * i));
     const zigzag = rows.flatMap((y, i) => (i % 2 ? [{ x: box.right - 6, y }, { x: box.left + 6, y }] : [{ x: box.left + 6, y }, { x: box.right - 6, y }]));
+    // One long rub must clean it all: the idle hint once took the sponge out of
+    // a hand that had been on it for nine seconds.
+    if (t.size === 'tablet') {
+      await t.stroke(zigzag, { step: 34, pause: 3, hold: 9500 });
+      assert.equal(await mudLeft(), 0, 'the sponge stopped working under a finger that kept rubbing');
+    }
     for (let pass = 0; pass < 3 && await mudLeft(); pass++) await t.stroke(zigzag, { step: 34, pause: 3 });
     assert.equal(await mudLeft(), 0, 'rubbing all over should clean the animal');
 
