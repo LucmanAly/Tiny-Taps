@@ -5,34 +5,32 @@ A game for my kids.
 **Play it:** https://lucmanaly.github.io/tiny-taps/ — open it on a phone or
 tablet, then "Add to Home Screen" to install it.
 
-Twenty-four toddler-friendly mini-games in one small web app — no ads, no links,
+Twenty-three toddler-friendly mini-games in one small web app — no ads, no links,
 nothing to buy, works offline once loaded:
 
-1. **Peekaboo** — tap tiles to reveal animals and hear their real sounds; every tap is a win
-2. **Animal Sounds** — hear an authentic recording, tap the animal that makes it
-3. **Colors** — tap the balloon that matches the color
-4. **Shapes** — tap the shape that fits the dashed outline
-5. **Counting** — tap each animal to count it aloud; badges and a big numeral track the count (1–5 or 1–10 — press-and-hold the corner button)
-6. **Number Book** — tap one giant number to hear it and turn the page; switch between every number from 0–100 and tens/place values through one trillion, with an instant reset
-7. **Puzzle Fit** — choose Animals or Shapes; fit animal silhouettes, or build a toy from chunky shapes (car, rocket, boat, house, train…) and watch it come alive
-8. **Animal Care** — a muddy friend jumps in the tub: scrub off the mud, hold the shower to rinse it, find its favorite lunch, then take it home to its family
-9. **Coloring** — choose any sketch from the picture sidebar (including a parrot), fill complete grouped regions, and save with a separate Done button to an in-app gallery
-10. **Matching** — flip four cards, find the two matching friends
-11. **Music** — a rainbow xylophone; pure free play
-12. **Bubbles** — pure free play; pop the bubbles
-13. **Stickers** — big wins award animal stickers into a collection book
-14. **Shadow Match** — tap the animal that matches the silhouette
-15. **Big or Small** — tap the big (or little) version of the animal
-16. **Patterns** — a color sequence marches by; tap what comes next
-17. **Trace It** — choose Alphabet, Shapes, Numbers, or Animals and follow each dotted stroke
-18. **Play House** — a storybook dollhouse and garden to swipe between. Everything answers a touch and almost everything can be picked up and carried: toys, the pram, the big brother, even his baby sister. She asks for things with a picture in a thought bubble (her teddy, her bottle, her brother…); helping her, giving her a ride or playing peekaboo snaps one of ten "Play Together" photos that fill the frames on the wall. Put him to bed to bring the night, drag the sun down or tap the moon for morning, tap the cloud for rain (puddles to jump in), snow (build a snowman) and a rainbow, dress him for the weather, find animals hiding in the bushes (and feed them from the garden), bounce higher with every tap on the trampoline, lay the baby in her cot for a lullaby, and grow carrots, tomatoes, strawberries, pumpkins and flowers in the vegetable patch, then pick them with the brother for his sister
-19. **Baby Boo** — explore the lavender house, jungle path and moonlit pond with Boo and Purple Monster; carry objects, glow, share candies, send a candy or flower on a leaf boat, and return to Mommy and Daddy. Tap or drag, with per-child saved adventures and optional sound.
-20. **My First Words** — a flashcard deck with storybook animal illustrations, everyday object photos, and Animals, Shark Family, and Objects filters; tap the pictured object to hear its name in one consistent bundled voice, or swipe anywhere on the game screen to move through the selected deck
-21. **Things That Go** — open garage doors to send vehicles on their way, or listen to a vehicle sound and find its picture
-22. **Paint Pots** — add two paints, stir to mix, and keep the colors made; Make it asks for a picture's color
-23. **Silly Faces** — dress up a kid, monster, potato, or robot with playful face parts, hats, and extras
-24. **Boo Crew** — a friendly monster quiz with its own pictures and voices
-25. **Animal Homes** — farm, jungle, sea or air? Take each animal to where it lives in one big picture and watch the world fill up; a wrong place sends it back in a bubble or under a balloon
+1. **Hide and Seek** — animals hide in bushes, logs, haystacks and little houses: first every tap finds one, later listen to a voice or look at a shadow and find who it belongs to, through all four seasons and by night
+2. **Colors** — tap the balloon that matches the color
+3. **Shapes** — tap the shape that fits the dashed outline
+4. **Counting** — tap each animal to count it aloud; badges and a big numeral track the count (1–5 or 1–10 — press-and-hold the corner button)
+5. **Number Book** — tap one giant number to hear it and turn the page; switch between every number from 0–100 and tens/place values through one trillion, with an instant reset
+6. **Puzzle Fit** — choose Animals or Shapes; fit animal silhouettes, or build a toy from chunky shapes (car, rocket, boat, house, train…) and watch it come alive
+7. **Animal Care** — a muddy friend jumps in the tub: scrub off the mud, hold the shower to rinse it, find its favorite lunch, then take it home to its family
+8. **Coloring** — choose any sketch from the picture sidebar (including a parrot), fill complete grouped regions, and save with a separate Done button to an in-app gallery
+9. **Matching** — flip four cards, find the two matching friends
+10. **Music** — a rainbow xylophone; pure free play
+11. **Bubbles** — pure free play; pop the bubbles
+12. **Stickers** — big wins award animal stickers into a collection book
+13. **Big or Small** — tap the big (or little) version of the animal
+14. **Patterns** — a color sequence marches by; tap what comes next
+15. **Trace It** — choose Alphabet, Shapes, Numbers, or Animals and follow each dotted stroke
+16. **Play House** — a storybook dollhouse and garden to swipe between. Everything answers a touch and almost everything can be picked up and carried: toys, the pram, the big brother, even his baby sister. She asks for things with a picture in a thought bubble (her teddy, her bottle, her brother…); helping her, giving her a ride or playing peekaboo snaps one of ten "Play Together" photos that fill the frames on the wall. Put him to bed to bring the night, drag the sun down or tap the moon for morning, tap the cloud for rain (puddles to jump in), snow (build a snowman) and a rainbow, dress him for the weather, find animals hiding in the bushes (and feed them from the garden), bounce higher with every tap on the trampoline, lay the baby in her cot for a lullaby, and grow carrots, tomatoes, strawberries, pumpkins and flowers in the vegetable patch, then pick them with the brother for his sister
+17. **Baby Boo** — explore the lavender house, jungle path and moonlit pond with Boo and Purple Monster; carry objects, glow, share candies, send a candy or flower on a leaf boat, and return to Mommy and Daddy. Tap or drag, with per-child saved adventures and optional sound.
+18. **My First Words** — a flashcard deck with storybook animal illustrations, everyday object photos, and Animals, Shark Family, and Objects filters; tap the pictured object to hear its name in one consistent bundled voice, or swipe anywhere on the game screen to move through the selected deck
+19. **Things That Go** — open garage doors to send vehicles on their way, or listen to a vehicle sound and find its picture
+20. **Paint Pots** — add two paints, stir to mix, and keep the colors made; Make it asks for a picture's color
+21. **Silly Faces** — dress up a kid, monster, potato, or robot with playful face parts, hats, and extras
+22. **Boo Crew** — a friendly monster quiz with its own pictures and voices
+23. **Animal Homes** — farm, jungle, sea or air? Take each animal to where it lives in one big picture and watch the world fill up; a wrong place sends it back in a bubble or under a balloon
 
 The animal library spans 23 friends — from cat and cow to dinosaur, shark,
 giraffe and zebra. Seventeen of them come with authentic recorded sounds; when a
@@ -58,7 +56,7 @@ Tiny Taps 3.0 adds three developmentally focused menu presets:
 - **Early Learner (2½–3½ years)** — colors, shapes, sounds and first puzzles
 - **Growing Thinker (3½–4½ years)** — patterns, sorting, tracing and memory
 
-Parents can still make a custom menu. Colors, Shapes, Animal Sounds,
+Parents can still make a custom menu. Colors, Shapes, Hide and Seek,
 Counting, Matching and Patterns automatically adjust among three difficulty
 levels based on recent play. A private parent view shows favorite games,
 completed activities and concepts currently being practiced. This history
@@ -76,7 +74,7 @@ call. To add a verified recording later, drop an `.mp3` into
 `assets/audio/` (short, trimmed, toddler-friendly; check the license and add
 it to `assets/CREDITS.md`), then set the animal's `sound:` path in
 `js/data/animals.js` and add the file to `sw.js`'s asset list. Every game —
-including Animal Sounds — picks it up automatically.
+including Hide and Seek — picks it up automatically.
 
 ## Running it
 
@@ -102,6 +100,9 @@ and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
+- **v5.36** — Hide and Seek replaces Peekaboo, Animal Sounds and Shadow Match
+  with one meadow full of hiding places. Progress and menu choices from the
+  three old games carry over.
 - **v5.35** — New game: Animal Homes, sorting animals into farm, jungle, sea and
   air. In Animal Care the sponge now takes mud off exactly where it rubs, and
   the shower waits for a finger to hold it; bees, butterflies and owls live in

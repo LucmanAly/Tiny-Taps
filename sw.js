@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.35';
+const VERSION = 'tiny-taps-v5.36';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -247,14 +247,13 @@ const ASSETS = [
   'manifest.webmanifest',
   'css/main.css',
   'css/games/shared.css',
-  'css/games/peekaboo.css',
   'css/games/colors.css',
-  'css/games/sounds.css',
   'css/games/counting.css',
   'css/games/numberbook.css',
   'css/games/shapes.css',
   'css/games/care.css',
   'css/games/homes.css',
+  'css/games/hideseek.css',
   'css/games/puzzle.css',
   'css/games/coloring.css',
   'css/games/bubbles.css',
@@ -263,7 +262,6 @@ const ASSETS = [
   'css/games/memory.css',
   'css/games/music.css',
   'css/games/stickers.css',
-  'css/games/shadow.css',
   'css/games/bigsmall.css',
   'css/games/pattern.css',
   'css/games/trace.css',
@@ -372,8 +370,6 @@ const ASSETS = [
   'js/engine/storybook.js',
   'js/engine/ui.js',
   'js/games/index.js',
-  'js/games/peekaboo.js',
-  'js/games/sounds.js',
   'js/games/colors.js',
   'js/games/shapes.js',
   'js/games/counting.js',
@@ -386,6 +382,10 @@ const ASSETS = [
   'js/games/care/home.js',
   'js/games/care/wash.js',
   'js/games/care/world.js',
+  'js/games/hideseek.js',
+  'js/games/hideseek/art.js',
+  'js/games/hideseek/cast.js',
+  'js/games/hideseek/layout.js',
   'js/games/homes.js',
   'js/games/homes/art.js',
   'js/games/homes/cast.js',
@@ -395,7 +395,6 @@ const ASSETS = [
   'js/games/music.js',
   'js/games/bubbles.js',
   'js/games/stickers.js',
-  'js/games/shadow.js',
   'js/games/bigsmall.js',
   'js/games/pattern.js',
   'js/games/trace.js',

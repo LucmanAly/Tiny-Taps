@@ -56,9 +56,13 @@
   opacity: 0;
   transform: scale(0.97);
 }
-.game-stage, .peek-grid, .options-row, .count-field, .food-tray, .memory-grid, .color-pic {
+.game-stage, .options-row, .count-field, .food-tray, .memory-grid, .color-pic {
   transition: opacity 0.18s ease-out, transform 0.18s ease-out;
 }
+
+/* A full-screen picture fading into the next (engine/storybook.js). */
+.scene-fade { opacity: 0; transition: opacity 1.2s ease-in-out; }
+.scene-fade.show { opacity: 1; }
 
 /* ---------- new-sticker toast (any screen) ---------- */
 .sticker-toast {

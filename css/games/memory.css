@@ -7,3 +7,35 @@
   margin: auto;
 }
 .memory-card { cursor: pointer; }
+
+/* A card and the cover that lifts off it. */
+.memory-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--card);
+}
+.memory-tile img {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+}
+.memory-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.45s;
+}
+.memory-cover.off {
+  transform: scale(1.35) rotate(10deg);
+  opacity: 0;
+  pointer-events: none;
+}
+.memory-cover svg { width: 100%; height: 100%; }

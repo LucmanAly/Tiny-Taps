@@ -131,6 +131,19 @@ export function drawing(def, width, className = '') {
   return el;
 }
 
+// Turns one full-screen picture into another: the new one fades in above the
+// old, which then goes. Returns the new element.
+export function crossfade(old, def, width, className) {
+  const el = drawing(def, width, `${className} scene-fade`);
+  old.after(el);
+  el.ready.then(() => {
+    void el.offsetWidth;
+    el.classList.add('show');
+    setTimeout(() => old.remove(), 1300);
+  });
+  return el;
+}
+
 /* ---------------- small shared motifs ---------------- */
 
 export function flowerHead(x, y, r, col) {

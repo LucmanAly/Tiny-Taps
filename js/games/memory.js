@@ -74,12 +74,12 @@ function start(ctx) {
       const covers = [];
       cards.forEach((a, i) => {
         const tile = document.createElement('div');
-        tile.className = 'peek-tile memory-card pop-in';
+        tile.className = 'memory-tile memory-card pop-in';
         tile.style.animationDelay = `${i * 0.08}s`;
         // start face-up (cover already "off") so the child sees both pairs
         // briefly before they hide — the classic memory-game opening beat
-        tile.innerHTML = `<img src="${displayArt(a)}" alt=""><div class="peek-cover off">${coverSvg(COVER_COLORS[i % COVER_COLORS.length], i)}</div>`;
-        const cover = tile.querySelector('.peek-cover');
+        tile.innerHTML = `<img src="${displayArt(a)}" alt=""><div class="memory-cover off">${coverSvg(COVER_COLORS[i % COVER_COLORS.length], i)}</div>`;
+        const cover = tile.querySelector('.memory-cover');
         covers.push(cover);
         tile.addEventListener('pointerdown', () => {
           if (!alive || lock || cover.classList.contains('off')) return;

@@ -13,6 +13,7 @@ const DONE_KEY = 'tinytaps-merged-games';
 // new game: { old game: what its progress details are filed under }
 export const MERGED = {
   care: { wash: 'wash', feedme: 'feed', sort: 'home' },
+  hideseek: { peekaboo: 'peek', sounds: 'sound', shadow: 'shadow' },
 };
 
 function load(key) {
@@ -40,8 +41,9 @@ export function mergeProgress(data, id, parts) {
   }
   const merged = {
     plays: sum('plays'), wins: sum('wins'), misses: sum('misses'),
-    // Start at the gentlest level: the new game asks for all the old skills.
-    level: Math.min(...played.map(old => data.games[old].level || 1)),
+    // Start at the gentlest level: the new game asks for all the old skills,
+    // and an old game a child never opened counts as level 1.
+    level: Math.min(...Object.keys(parts).map(old => (data.games[old] || {}).level || 1)),
     momentum: 0,
     lastPlayed: Math.max(...played.map(old => data.games[old].lastPlayed || 0)),
     details,

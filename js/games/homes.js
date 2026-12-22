@@ -5,7 +5,7 @@
 // out of the water in a bubble. When everybody is home, they all dance, night
 // or day falls, and new animals arrive.
 
-import { drawing } from '../engine/storybook.js';
+import { crossfade, drawing } from '../engine/storybook.js';
 import { createFx } from '../engine/fx.js';
 import { makeDraggable, tapPlaceEnabled } from '../engine/drag.js';
 import { shuffle } from '../engine/rand.js';
@@ -117,18 +117,11 @@ function start(ctx) {
   }
   window.addEventListener('resize', onResize);
 
-  // The light changes: a new picture fades in over the old one.
+  // The light changes.
   function nextDay() {
     day++;
-    const old = picture;
-    picture = drawing(scene(L.w, L.h, mood()), L.w, 'homes-scene homes-dawn');
-    old.after(picture);
     root.dataset.mood = mood();
-    picture.ready.then(() => {
-      if (!alive) return;
-      picture.classList.add('show');
-      later(1300, () => old.remove());
-    });
+    picture = crossfade(picture, scene(L.w, L.h, mood()), L.w, 'homes-scene');
   }
 
   /* ---- animals ---- */

@@ -11,8 +11,6 @@
 }
 .homes > * { position: absolute; }
 .homes-scene { inset: 0; width: 100%; height: 100%; }
-.homes-dawn { opacity: 0; transition: opacity 1.2s ease-in-out; }
-.homes-dawn.show { opacity: 1; }
 .homes .fx-layer { z-index: 120; }
 
 .homes-sun, .homes-cloud { pointer-events: none; transition: opacity 1.2s; }

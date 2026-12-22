@@ -4,18 +4,20 @@
 
 import { PALETTE as C, f1, ink } from './storybook.js';
 
-export function leafyTree(x, y, s, r) {
+// A round tree with its foot at (x, y). `leaf` are its three greens (or pinks,
+// or oranges) and `flecks` two colors for single leaves.
+export function leafyTree(x, y, s, r, leaf = C.leaf, flecks = [C.leaf[3], '#5f9d4f']) {
   const blobs = [[-34, -118, 34], [30, -122, 36], [0, -152, 40], [-52, -84, 28], [50, -86, 30], [0, -96, 42]];
   const at = ([bx, by, br]) => `cx="${f1(x + bx * s)}" cy="${f1(y + by * s)}" r="${f1(br * s)}"`;
   let leaves = '';
   for (let i = 0; i < 16; i++) {
     const [bx, by, br] = blobs[Math.floor(r() * blobs.length)];
     const a = r() * 6.3, d = r() * br * 0.7;
-    leaves += `<path transform="translate(${f1(x + (bx + Math.cos(a) * d) * s)},${f1(y + (by + Math.sin(a) * d) * s)}) rotate(${f1(r() * 360)}) scale(${f1(s)})" d="M-7,0 Q0,-5 7,0 Q0,5 -7,0 Z" fill="${r() < 0.5 ? C.leaf[3] : '#5f9d4f'}" opacity="0.8"/>`;
+    leaves += `<path transform="translate(${f1(x + (bx + Math.cos(a) * d) * s)},${f1(y + (by + Math.sin(a) * d) * s)}) rotate(${f1(r() * 360)}) scale(${f1(s)})" d="M-7,0 Q0,-5 7,0 Q0,5 -7,0 Z" fill="${flecks[r() < 0.5 ? 0 : 1]}" opacity="0.8"/>`;
   }
   return `<path d="M${f1(x - 10 * s)},${f1(y)} Q${f1(x - 5 * s)},${f1(y - 50 * s)} ${f1(x - 8 * s)},${f1(y - 96 * s)} H${f1(x + 8 * s)} Q${f1(x + 5 * s)},${f1(y - 50 * s)} ${f1(x + 11 * s)},${f1(y)} Z" fill="#a8774f" ${ink(2.5)}/>`
     + blobs.map(b => `<circle ${at(b)} fill="none" ${ink(5, 0.5)}/>`).join('')
-    + blobs.map((b, i) => `<circle ${at(b)} fill="${C.leaf[i % 3]}"/>`).join('') + leaves;
+    + blobs.map((b, i) => `<circle ${at(b)} fill="${leaf[i % 3]}"/>`).join('') + leaves;
 }
 
 // A band of rolling ground from `y` down to `bottom`, across a scene `w` wide.

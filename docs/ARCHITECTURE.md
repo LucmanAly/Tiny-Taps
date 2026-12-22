@@ -10,7 +10,7 @@ The 60 storybook assets in `assets/animal-art/` replace the original shared SVGs
 animal flashcard images, Shark Family illustrations, Play House bird drawings
 and animal-shaped toys. `js/data/animal-art.js` owns canonical IDs and aliases
 (such as puppy → dog and goldfish → fish). Shared games and child avatars use
-transparent WebP cutouts; Shadow Match applies its black filter to the same
+transparent WebP cutouts; Hide and Seek applies its black filter to the same
 alpha. My First Words keeps its existing card IDs, bundled recordings, filters
 and practice history, with animal cards resolved to this library and everyday
 object photographs retained. Paint Pots colors the new frog and pig with an SVG
@@ -47,7 +47,7 @@ The shared context contains `stage`, `audio`, `speech`, `celebrate`, `setRepromp
 `exitToMenu`, adaptive `difficulty`, and `recordOutcome`. Game modules should use
 these services rather than reaching into the app shell.
 
-`js/games/index.js` is the authoritative registry. It currently exports 25 games.
+`js/games/index.js` is the authoritative registry. It currently exports 23 games.
 
 ## Voice and audio
 
@@ -172,16 +172,36 @@ through the same `onDrop` verdict as a real drop, so wrong choices bounce home
 with the usual feedback. Parents can switch it off (`tinytaps-tap-place`). For
 destinations that are areas of a scene, `targetAt(x, y)` decides instead.
 
-### Peekaboo
+### Hide and Seek
 
-`js/games/peekaboo.js` cycles animal groups. A covered tile reveals its animal,
-plays an authentic recording when available, records success, and advances after
-the group is open.
+`js/games/hideseek.js` merges Peekaboo, Animal Sounds and Shadow Match. `PLAN`
+says what each level plays, over and over, and with how many hiding places:
 
-### Animal Sounds
+- level 1: `peek` only. Everybody is hidden and every tap finds somebody;
+  somebody looks out for a moment every few seconds. When all are out they dance.
+- level 2: `sound`, `sound`, `peek`. Heads look out, a cloud with an ear plays a
+  voice (tap it to hear it again) and the child finds who that was.
+- level 3: `shadow` (the cloud shows a silhouette), `sound`, `dark` (at night the
+  cloud shows the animal and everybody hiding is a silhouette), `peek`.
 
-`js/games/sounds.js` preloads recorded animals, plays the target sound from a
-listen button, and builds adaptive two- or three-animal choices.
+A whole peekaboo round records one win (`peek:<name>`), so tapping everything
+does not race through the levels; the others record wins and misses as
+`sound:<name>` and `shadow:<name>` (night rounds too). A wrong animal jumps up,
+wobbles, makes its own sound and ducks again; then the question comes back and
+the right place rustles (from the second miss on at level 3). The right one
+flies to the middle of the screen, as large as fits.
+
+`hideseek/layout.js` places everything: a zigzag on tall screens, a row on wide
+ones, below the cloud when there is one. `poses()` gives each animal its
+ducked, looking-out, jumping and found positions from the place it hides in.
+`hideseek/art.js` draws the meadow in four seasons and at night, and the places,
+all in one 300 x 240 space. A place is a stack (back, animal, front, doors); the
+barn and the mushroom house have a `hole` and doors that open above a half door.
+The season changes every two rounds with `crossfade()` from
+`js/engine/storybook.js`. `hideseek/cast.js` leaves out animals without a
+raised head when a child has to search, and never puts look-alikes such as
+horse and zebra in one shadow round. All sounds are animal recordings and
+effects; nothing is spoken except a parent's own encouragement.
 
 ### Colors
 
@@ -381,11 +401,6 @@ sideways swipes still scroll the tray) places it exactly. Placed stickers move
 by drag, stack by z-index (re-appending would drop pointer capture), play
 their sound on tap, and are removed by dropping them on the tray. Scenes keep
 up to 40 stickers each in `tinytaps-sticker-scenes`.
-
-### Shadow Match
-
-`js/games/shadow.js` configures `makeRoundGame()` with a filtered animal image
-as the target and adaptive animal choices, revealing the art on success.
 
 ### Big or Small
 
@@ -795,9 +810,9 @@ wherever they are shown.
 
 `js/engine/migrate.js` runs at boot, before anything reads saved data. For every
 child and every entry in `MERGED` it copies the old games' progress to the new
-id (plays, wins and misses add up, the level is the lowest, details get a
-prefix) and places the new id in the saved menu: hidden only if every old game
-was hidden, otherwise in front of the first old game still visible. Old entries
+id (plays, wins and misses add up, the level is the lowest and an old game never
+played counts as level 1, details get a prefix) and places the new id in the
+saved menu: hidden only if every old game was hidden, otherwise in front of the first old game still visible. Old entries
 stay, so an earlier version still works. `tinytaps-merged-games` (per child)
 lists what has been done, so a parent's later choices are never undone.
 

@@ -49,23 +49,54 @@ export const DRIVERS = {
     await t.sleep(300);
   },
 
-  peekaboo: async t => {
-    for (const tile of await t.boxes('.peek-tile')) {
-      assert.ok(await t.makesSound(() => t.tap({ x: tile.x, y: tile.y + tile.h * 0.2 })), 'a tile was silent');
+  // Level 1 finds somebody behind every tap. Then the game is opened again at
+  // level 3, where a shadow and a voice ask for one animal: a wrong one first.
+  hideseek: async t => {
+    const places = () => t.page.$$eval('.hs-spot', nodes => nodes.map(n => {
+      const r = n.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height * 0.6, w: r.width, animal: n.dataset.animal };
+    }));
+    const open = mode => t.until(m => {
+      const { dataset } = document.querySelector('.hs') || { dataset: {} };
+      return dataset.open === 'yes' && dataset.mode === m;
+    }, mode, 12000);
+    await open('peek');
+    const hidden = await places();
+    assert.ok(hidden.length >= 3, 'somebody should hide in several places');
+    for (const place of hidden) {
+      assert.ok(place.w > 130, 'a hiding place should be big');
+      assert.ok(await t.makesSound(() => t.tap(place)), 'finding an animal was silent');
     }
-    await won(t, 'peekaboo', 6);
+    await won(t, 'hideseek');
+    assert.equal((await t.progress('hideseek')).wins, 1, 'a whole peekaboo round is one win');
+    await t.page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('tinytaps-progress-v1'));
+      Object.assign(saved.games.hideseek, { level: 3, momentum: 0 });
+      localStorage.setItem('tinytaps-progress-v1', JSON.stringify(saved));
+    });
+    await t.page.reload();
+    await t.passIntro();
+    await t.open('hideseek');
+    for (const [i, mode] of ['shadow', 'sound'].entries()) {
+      await open(mode);
+      await t.sleep(700);
+      const target = await t.page.$eval('.hs', n => n.dataset.target);
+      const all = await places();
+      if (!i) {
+        assert.ok(await t.makesSound(() => t.tap(all.find(p => p.animal !== target))), 'a wrong animal was silent');
+        await t.until(() => document.querySelector('.hs-spot[data-state="up"]'));
+        await t.until(() => !document.querySelector('.hs-spot[data-state="up"]'));
+        assert.equal((await t.progress('hideseek')).misses, 1);
+      }
+      assert.ok(await t.makesSound(() => t.tap(all.find(p => p.animal === target))), 'the right animal was silent');
+      await won(t, 'hideseek', 2 + i);
+    }
   },
 
-  sounds: t => choose(t, 'sounds', '.option-card'),
   colors: t => choose(t, 'colors', '.balloon'),
   shapes: t => choose(t, 'shapes', '.shape-opt'),
   bigsmall: t => choose(t, 'bigsmall', '.options-row button'),
   pattern: t => choose(t, 'pattern', '.options-row button'),
-
-  shadow: async t => {
-    const target = (await t.box('.shadow-target')).img;
-    await choose(t, 'shadow', '.option-card', b => b.img === target);
-  },
 
   counting: async t => {
     for (const item of await t.boxes('.count-item')) {
