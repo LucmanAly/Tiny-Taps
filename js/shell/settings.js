@@ -76,7 +76,8 @@ export function showSettings(focusChildId = null) {
     </label>
     <p class="set-note">The timer starts when Tiny Taps is opened (or when you choose a time). Near the end, only calm games stay on the menu and the sound softens; then a goodnight screen appears. Hold the moon for two seconds to unlock it.</p>
     <h3>Your voice</h3>
-    <p>Record yourself for praise and encouragement. These recordings remain
+    <p>Record yourself for praise and encouragement, and say each child’s name: Trace It plays it
+    when the whole name has been traced (without a recording it chimes). These recordings remain
     active even though general computer narration is off.${canRecord ? '' : ' (Not supported on this browser.)'}</p>
     <div id="rec-rows"></div>
     <h3>Games on the menu${whose}</h3>

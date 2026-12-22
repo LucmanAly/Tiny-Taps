@@ -532,18 +532,80 @@ export const DRIVERS = {
 
 
   trace: async t => {
-    // A tap can never finish a letter; following the path does.
-    await t.tapAt(t.w / 2, t.h / 2);
-    assert.equal((await t.progress('trace')).wins, 0);
-    const strokes = await t.page.$$eval('.trace-guide', guides => guides.map(g => {
-      const m = g.getScreenCTM(), total = g.getTotalLength();
-      return Array.from({ length: 41 }, (_, i) => {
-        const p = g.getPointAtLength(total * i / 40);
-        return { x: p.x * m.a + p.y * m.c + m.e, y: p.x * m.b + p.y * m.d + m.f };
-      });
-    }));
-    for (const points of strokes) { await t.stroke(points, { step: 8, pause: 0 }); await t.sleep(150); }
-    await won(t, 'trace');
+    const look = () => t.page.evaluate(() => document.querySelector('.tz').look());
+    const state = (name, ms = 25000) => t.until(s => document.querySelector('.tz')?.look?.().state === s, name, ms);
+    const at = ([x, y]) => ({ x, y });
+    // Follows every stroke of what is there to its end.
+    const trace = async () => {
+      const { ride: { strokes } } = await look();
+      for (let i = 0; i < strokes; i++) {
+        await t.until(n => { const { ride } = document.querySelector('.tz').look(); return ride && ride.stroke === n && ride.ready; }, i, 12000);
+        await t.stroke((await look()).path.map(at), { step: 12, pause: 0 });
+      }
+      await state('whole');
+    };
+    // Touches whatever an act or the party asks for, until it is over.
+    const play = async (kind, over) => {
+      for (const until = Date.now() + 40000; !await t.page.evaluate(over);) {
+        const l = await look(), what = l.act || {};
+        assert.ok(Date.now() < until, `${kind} never ended: ${JSON.stringify([l.state, what, l.party])}`);
+        const p = what.pieces?.[0] || (what.x ? [what.x, what.y] : [t.w * (0.2 + 0.6 * Math.random()), t.h * (0.35 + 0.3 * Math.random())]);
+        await t.stroke([at(p), { x: p[0] + 24, y: p[1] - 24 }], { hold: 60 });
+        await t.sleep(130);
+      }
+    };
+    await state('trace');
+
+    if (t.w < 600) {
+      // Neither a tap nor a jump to the end can finish a letter; following it does.
+      await t.until(() => document.querySelector('.tz').look().ride.ready);
+      const { path, item, ride: { total } } = await look(), end = path.at(-1);
+      assert.equal(item, 'a');
+      await t.tapAt(...path[0]);
+      assert.ok(await t.makesSound(() => t.tapAt(...end)), 'a tap on the slide was silent');
+      await t.stroke([at(path[0]), at(path[0])], { hold: 300 });
+      const l = await look();
+      assert.ok(l.state === 'trace' && l.ride.stroke === 0 && l.ride.len < total * 0.2, `tapping traced ${l.ride && l.ride.len} of ${total}`);
+      assert.equal((await t.progress('trace')).wins, 0);
+      // Half the way counts, and whoever let go can take hold again there.
+      await t.stroke(path.slice(0, Math.ceil(path.length / 2)).map(at), { step: 12, pause: 0 });
+      const half = await look();
+      assert.ok(half.ride.stroke === 0 && half.ride.len > total * 0.3 && half.ride.len < total * 0.7, 'half a stroke is half a stroke');
+      await t.stroke(path.slice(Math.floor(path.length / 2) - 1).map(at), { step: 12, pause: 0 });
+      await t.until(() => (document.querySelector('.tz').look().ride || {}).stroke === 1);
+      for (let i = 1; i < half.ride.strokes; i++) {
+        await t.until(n => { const { ride } = document.querySelector('.tz').look(); return ride && ride.stroke === n && ride.ready; }, i, 12000);
+        await t.stroke((await look()).path.map(at), { step: 12, pause: 0 });
+      }
+      await won(t, 'trace');
+      // The race, a surprise, and the letter goes for a swim.
+      await state('rush');
+      await play('the race and the surprise', () => document.querySelector('.tz').look().toys === 1);
+      await t.until(() => { const l = document.querySelector('.tz').look(); return l.state === 'trace' && l.item === 'b'; }, null, 25000);
+      assert.equal((await t.savedJson('tinytaps-trace-place')).alphabet, 1, 'tomorrow starts with B');
+    } else {
+      // Another set, and every surprise once.
+      await t.tap('.tz-switch');
+      await t.tap('.tz-set[data-set="shapes"]');
+      await t.until(() => { const l = document.querySelector('.tz')?.look?.(); return l && l.state === 'trace' && l.set === 'shapes'; }, null, 25000);
+      assert.equal(await t.saved('tinytaps-trace-category'), 'shapes');
+      await trace();
+      for (const kind of ['stuck', 'snake', 'ice', 'whale', 'slurp']) {
+        await t.page.evaluate(k => document.querySelector('.tz').play({ item: 'circle', act: k }), kind);
+        await t.until(() => { const l = document.querySelector('.tz').look(); return l.state === 'trace' && l.item === 'circle' && l.toys === 0; }, null, 25000);
+        await t.page.evaluate(k => document.querySelector('.tz').skip(k), kind);
+        await t.until(k => (document.querySelector('.tz').look().act || {}).kind === k, kind, 12000);
+        assert.ok(await t.makesSound(() => t.tapAt(t.w / 2, t.h * 0.45)), `a tap was silent: ${kind}`);
+        await play(kind, () => document.querySelector('.tz').look().state === 'toy');
+      }
+      // The pool runs over, and a new park opens.
+      await t.page.evaluate(() => document.querySelector('.tz').skip('party'));
+      await t.until(() => document.querySelector('.tz').look().party?.state === 'play', null, 25000);
+      assert.ok(await t.makesSound(() => t.tapAt(t.w / 2, t.h / 2)), 'a tap at the party was silent');
+      await play('the party', () => document.querySelector('.tz').look().state !== 'party');
+      await state('trace');
+    }
+    assert.deepEqual(await t.page.evaluate(() => window.__spoken), [], 'Trace It plays recordings');
   },
 
   animals: async t => {

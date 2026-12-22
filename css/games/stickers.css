@@ -1,4 +1,25 @@
 /* ---------- sticker book ---------- */
+.puzzle-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 1.2vmin;
+  flex-wrap: wrap;
+  z-index: 20;
+}
+.puzzle-tab {
+  border: 3px solid rgba(58,51,87,0.15);
+  border-radius: 100px;
+  background: rgba(255,255,255,0.86);
+  color: var(--ink);
+  min-height: 44px;
+  padding: 0.7vmin 2.4vmin;
+  font: 800 max(2.1vmin, 15px) var(--font);
+  box-shadow: 0 3px 0 rgba(58,51,87,0.12);
+}
+.puzzle-tab.selected {
+  background: var(--sun);
+  border-color: #e8a416;
+}
 .sticker-shell {
   flex: 1;
   width: 100%;

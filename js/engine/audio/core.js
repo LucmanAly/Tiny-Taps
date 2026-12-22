@@ -187,6 +187,11 @@ export function hasBuffer(name) {
   return buffers.has(name);
 }
 
+// Forgets a clip, such as a recording that a parent deletes.
+export function dropBuffer(name) {
+  buffers.delete(name);
+}
+
 // The recording itself, for the band (band.js), which plays pieces of it in tune.
 export const bufferOf = name => buffers.get(name) || null;
 

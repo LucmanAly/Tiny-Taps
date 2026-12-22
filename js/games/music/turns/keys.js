@@ -5,7 +5,7 @@
 import { randFloat as rand, pick } from '../../../engine/rand.js';
 import { drawDancer, drawTumbling } from '../dancer.js';
 import { INK, RAINBOW } from '../instruments.js';
-import { TUNE } from '../songs.js';
+import { TUNE } from '../../../engine/audio/songs.js';
 
 const SCALE = [0, 2, 4, 5, 7, 9, 11, 12], ENOUGH = 22;
 

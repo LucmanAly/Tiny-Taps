@@ -223,12 +223,11 @@ if (manifestIconSources.join(',') !==
   errors.push('PWA manifest must use the new Tiny Taps touch icon set');
 }
 
-// Computer speech during gameplay is restricted to three game modules:
-// Big/Small round start, Trace It completion, and Play House interaction cues.
-// Numbers, Bubble Pop, Paint Pots and My First Words use bundled Piper audio.
+// Computer speech during gameplay is restricted to two game modules: Big/Small
+// round start and Play House interaction cues. Every other game that says a word
+// uses bundled Piper audio.
 const voiceGames = new Set([
   'js/games/bigsmall.js',
-  'js/games/trace.js',
   'js/games/playhouse.js',
 ]);
 for (const file of files.filter(f => f.includes(`${path.sep}games${path.sep}`))) {
@@ -247,7 +246,6 @@ for (const rel of voiceGames) {
 }
 const exactVoiceCalls = new Map([
   ['js/games/bigsmall.js', "ctx.speech.speakWord(target.size === 'big' ? 'Big' : 'Small')"],
-  ['js/games/trace.js', 'speech.speakWord(current.spoken'],
   ['js/games/playhouse.js', 'speech.speakWord(word'],
 ]);
 for (const [rel, expected] of exactVoiceCalls) {
@@ -276,7 +274,7 @@ const [
 ] = await Promise.all([
   import('../js/data/animals.js'),
   import('../js/data/trace-items.js'),
-  import('../js/games/trace.js'),
+  import('../js/games/trace/follow.js'),
   import('../js/data/words.js'),
   import('../js/data/numbers.js'),
   import('../js/games/numbers/book.js'),
@@ -376,6 +374,38 @@ let linePoint = 0;
 for (let x = 6; x <= 102; x += 6) linePoint = nextPathPoint(line, linePoint, { x: Math.min(x, 100), y: 0 }, 6);
 if (linePoint !== 100) errors.push('Trace does not follow valid sampled movement to completion');
 
+// Trace It: every thing to trace has a line and a recorded name, every park its
+// own picture, water and pool animals, and every surprise somebody to happen to.
+const [{ TRACE_CATEGORIES }, traceCast, { parkArt, SNACKS }, { measure: measurePark }, { STYLES: PARTY_STYLES }] = await Promise.all([
+  import('../js/data/trace-items.js'), import('../js/games/trace/cast.js'), import('../js/games/trace/art.js'),
+  import('../js/games/trace/layout.js'), import('../js/engine/audio/songs.js'),
+]);
+if (Object.keys(TRACE_CATEGORIES).join(',') !== 'alphabet,shapes,numbers,animals') errors.push('Trace It must keep its four sets, whose names children have saved');
+for (const [set, { items }] of Object.entries(TRACE_CATEGORIES)) for (const item of items) {
+  if (!item.paths?.length || !['glyph', 'shape', 'animal'].includes(item.kind)) errors.push(`Trace It: ${set} ${item.id} has nothing to trace`);
+  for (const file of [item.voice, item.art, item.sound]) {
+    if (file && !fs.existsSync(path.join(root, file))) errors.push(`Trace It misses ${file}`);
+    if (file && !file.includes('/numbers/') && !sw.includes(`'${file}'`)) errors.push(`Service worker does not precache ${file}`);
+  }
+  if (!item.voice) errors.push(`Trace It: ${set} ${item.id} has no recorded name`);
+}
+for (const [w, h] of [[390, 844], [844, 390], [820, 1180]]) {
+  const L = measurePark(w, h, { top: 0, bottom: 0, left: 0, right: 0 });
+  for (const park of traceCast.PARKS) if (/NaN|undefined/.test(parkArt(park, L).body)) errors.push(`Trace It: ${park.id} is not drawn at ${w} by ${h}`);
+}
+for (const park of traceCast.PARKS) {
+  if (!SNACKS[park.snack]) errors.push(`Trace It: nothing to collect in ${park.id}`);
+  if (!PARTY_STYLES[park.style]) errors.push(`Trace It: no music for ${park.id}`);
+}
+if (traceCast.PARKS.length < 4 || traceCast.ACTS.length < 5) errors.push('Trace It needs four parks and five surprises');
+for (const kind of traceCast.ACTS) if (!fs.existsSync(path.join(root, `js/games/trace/acts/${kind}.js`))) errors.push(`Trace It: ${kind} is not there`);
+for (const level of [1, 2, 3]) if (!traceCast.LEVELS[level]) errors.push(`Trace It has no level ${level}`);
+if (traceCast.company(11).length < 11) errors.push('Trace It needs eleven animals that slide');
+for (const who of [...traceCast.RIDERS, ...traceCast.HEAVY, ...traceCast.DIVERS, traceCast.WHALE]) for (const file of [who.art, who.sound].filter(Boolean)) {
+  if (!fs.existsSync(path.join(root, file))) errors.push(`Trace It misses ${file}`);
+  if (!sw.includes(`'${file}'`)) errors.push(`Service worker does not precache ${file}`);
+}
+
 const firstWordCategoryNames = Object.keys(FIRST_WORD_CATEGORIES);
 if (firstWordCategoryNames.join(',') !== 'animals,shark-family,objects') {
   errors.push('My First Words categories must be Animals, Shark Family, and Objects');
@@ -465,7 +495,7 @@ for (const file of FANS.flatMap(fan => [fan.art, fan.sound]).filter(Boolean)) {
 // Music: every song must fill its bars, every instrument needs its picture, its
 // sound in the band and a turn, and everybody who comes to a festival a picture.
 const [{ PLAYERS, SINGERS, TOYS, TURN, TURNS, LEVELS: BAND_LEVELS, SHOWS: FESTIVALS, toys: choose }, { TUNES, STYLES, arrange }, { HOLD, INSTRUMENT_ART }] = await Promise.all([
-  import('../js/games/music/cast.js'), import('../js/games/music/songs.js'), import('../js/games/music/instruments.js'),
+  import('../js/games/music/cast.js'), import('../js/engine/audio/songs.js'), import('../js/games/music/instruments.js'),
 ]);
 const bandSource = fs.readFileSync(path.join(root, 'js/engine/audio/band.js'), 'utf8');
 for (const toy of TOYS) {

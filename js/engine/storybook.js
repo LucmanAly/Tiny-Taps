@@ -100,6 +100,17 @@ export async function rasterize(def, pxPerWu) {
   return { canvas, vb: def.vb };
 }
 
+// A picture drawn once and for all, in two sizes. A canvas that an SVG was
+// painted on is worked out again every time it is used, which is far too slow
+// for a scene with many of them. close() both when they are done with.
+export async function still(art) {
+  if (!art) return null;
+  const half = document.createElement('canvas'), { width, height } = art.canvas;
+  half.width = Math.ceil(width * 0.42); half.height = Math.ceil(height * 0.42);
+  const p = half.getContext('2d'); p.imageSmoothingQuality = 'high'; p.drawImage(art.canvas, 0, 0, half.width, half.height);
+  try { const [canvas, little] = await Promise.all([createImageBitmap(art.canvas), createImageBitmap(half)]); return { vb: art.vb, canvas, little }; } catch (e) { return { ...art, little: half }; }
+}
+
 // Draws a rasterized piece with its local origin at the current transform's
 // origin, in world units.
 export function blit(g, sprite, x = 0, y = 0) {

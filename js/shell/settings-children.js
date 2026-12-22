@@ -5,6 +5,7 @@ import {
   children, activeChild, setActive, addChild, updateChild, removeChild,
   avatarArt, displayName, isFirst, AVATARS,
 } from '../engine/children.js';
+import { forgetName, setupRecordings } from './settings-voice.js';
 import { el, esc } from './dom.js';
 
 // The Children rows: picture (tap to change), name, who is playing, remove.
@@ -30,6 +31,7 @@ export function setupChildren(panel, reopen) {
       audio.pop();
     });
     row.querySelector('.kid-name').addEventListener('input', e => updateChild(child.id, { name: e.target.value }));
+    row.querySelector('.kid-name').addEventListener('change', () => setupRecordings(panel));
     row.querySelector('.kid-play').addEventListener('click', () => {
       if (child.id === playing) return;
       setActive(child.id);
@@ -41,6 +43,7 @@ export function setupChildren(panel, reopen) {
       const name = displayName(children().find(c => c.id === child.id));
       if (!window.confirm(`Remove ${name} and all of their stickers, pictures and progress from this device?`)) return;
       removeChild(child.id);
+      forgetName(child.id);
       reopen();
     });
   });

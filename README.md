@@ -19,7 +19,7 @@ nothing to buy, works offline once loaded:
 9. **Stickers** — big wins award animal stickers into a collection book
 10. **Big or Small** — tap the big (or little) version of the animal
 11. **Patterns** — a color sequence marches by; tap what comes next
-12. **Trace It** — choose Alphabet, Shapes, Numbers, or Animals and follow each dotted stroke
+12. **Trace It** — a water park where every letter, number, shape and animal is a slide. A finger pulls an animal in a swim ring along it, the way it is written, picks up rubber ducks on the way, and the water shoots in behind them. Then everybody races down, animals splat against the glass, and the whole slide gets a surprise: a bear gets stuck, it turns into a hungry snake, freezes and is smashed, rides on a whale's fountain, or is slurped up like a noodle by a shark. After three of them the pool runs over and everybody sails out on the wave. Four parks, from a lagoon to a sea of chocolate; a picture button chooses the own name, letters, numbers, shapes or animals
 13. **Play House** — a storybook dollhouse and garden to swipe between. Everything answers a touch and almost everything can be picked up and carried: toys, the pram, the big brother, even his baby sister. She asks for things with a picture in a thought bubble (her teddy, her bottle, her brother…); helping her, giving her a ride or playing peekaboo snaps one of ten "Play Together" photos that fill the frames on the wall. Put him to bed to bring the night, drag the sun down or tap the moon for morning, tap the cloud for rain (puddles to jump in), snow (build a snowman) and a rainbow, dress him for the weather, find animals hiding in the bushes (and feed them from the garden), bounce higher with every tap on the trampoline, lay the baby in her cot for a lullaby, and grow carrots, tomatoes, strawberries, pumpkins and flowers in the vegetable patch, then pick them with the brother for his sister
 14. **Baby Boo** — explore the lavender house, jungle path and moonlit pond with Boo and Purple Monster; carry objects, glow, share candies, send a candy or flower on a leaf boat, and return to Mommy and Daddy. Tap or drag, with per-child saved adventures and optional sound.
 15. **My First Words** — a funfair with a dragon that is a roller coaster. Words hang from balloons and the dragon says one of them. Tap it and it comes to life as big as the screen: the lion roars, the sea comes in for the whale, the chairs pile up to the sky. Then it jumps into a car, and when the train is full everybody rides: up, down, around loops, through a pool and into a bouncy castle. A picture button opens the quiet picture cards with Animals, Shark Family and Objects decks
@@ -36,7 +36,7 @@ game shows a single animal, it says hello with its real voice.
 Gameplay is intentionally quiet. Numbers says only recorded
 numbers, Bubble Pop says one recorded color, "big" or "little", Puzzle Fit says
 the recorded name of one shape, Big or Small speaks only the target size at round start, Trace It
-speaks only the completed letter, shape, number, or animal name, and Play House
+says the recorded name of the finished letter, shape, number, or animal, and Play House
 says only a single name (an animal, a toy, an outfit, the weather).
 Recorded parent praise and encouragement remain active. The Home button
 responds immediately to one normal tap.
@@ -98,6 +98,10 @@ and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
+- **v5.46** — Trace It is a water park: a finger pulls animals along slides in
+  the shape of letters, numbers, shapes and animals, and each finished slide
+  gets a surprise as big as the screen. All its words are recordings now, and a
+  parent can record each child's name in Settings.
 - **v5.45** — Music is a festival: animals join a band one by one, the song
   breaks loose, one instrument takes over the whole screen, and at the end the
   child conducts a choir. The rainbow xylophone, its kept tunes and its animal

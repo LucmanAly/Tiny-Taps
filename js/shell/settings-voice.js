@@ -3,7 +3,8 @@
 import * as audio from '../engine/audio.js';
 import * as recordings from '../engine/recordings.js';
 import * as speech from '../engine/speech.js';
-import { el } from './dom.js';
+import { children, displayName } from '../engine/children.js';
+import { el, esc } from './dom.js';
 
 export function setupVoicePicker(panel) {
   panel.querySelector('#set-rate').addEventListener('change', e => {
@@ -29,13 +30,26 @@ export function setupVoicePicker(panel) {
   });
 }
 
-// One category per row: what the recording replaces + example phrase.
+// One category per row: what the recording replaces + example phrase. Every child
+// also has a row for the name itself, which Trace It plays when the name is
+// whole (js/games/trace/party.js); no computer ever says a child's name.
 const REC_ITEMS = [
   { key: 'praise', label: 'Praise', hint: 'e.g. “Great job!”' },
   { key: 'encourage', label: 'Encourage', hint: 'e.g. “Try again!”' },
 ];
 
 export const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+
+const nameKey = id => `name:${id}`;
+// Praise and encouragement belong to the parent voice; a name does not.
+const speak = (key, clip) => { if (!key.startsWith('name:')) speech.setRecordedCategory(key, clip); };
+const rows = () => [...REC_ITEMS, ...children().map(c => ({ key: nameKey(c.id), label: esc(displayName(c)), hint: 'the name, for Trace It' }))];
+
+// A child who is removed takes the recording of their name along.
+export async function forgetName(id) {
+  audio.dropBuffer('rec:' + nameKey(id));
+  try { await recordings.remove(nameKey(id)); } catch (e) { /* recordings are optional */ }
+}
 
 let activeRecorder = null;
 
@@ -49,15 +63,17 @@ export async function loadRecordings() {
   try {
     for (const [key, blob] of await recordings.loadAll()) {
       const buf = await audio.loadBlob('rec:' + key, blob);
-      if (buf) speech.setRecordedCategory(key, 'rec:' + key);
+      if (buf) speak(key, 'rec:' + key);
     }
   } catch (e) { /* recordings are optional */ }
 }
 
 export function setupRecordings(panel) {
   const recRows = panel.querySelector('#rec-rows');
-  REC_ITEMS.forEach(item => {
+  recRows.innerHTML = '';
+  rows().forEach(item => {
     const row = el('div', 'rec-row', recRows);
+    row.dataset.key = item.key;
     row.innerHTML = `
       <div class="rec-label">${item.label}<span>${item.hint}</span></div>
       <button class="big-btn rec-btn rec-record">● Record</button>
@@ -84,7 +100,7 @@ export function setupRecordings(panel) {
           const buf = await audio.loadBlob('rec:' + item.key, blob);
           if (buf) {
             await recordings.save(item.key, blob);
-            speech.setRecordedCategory(item.key, 'rec:' + item.key);
+            speak(item.key, 'rec:' + item.key);
             status.textContent = 'Saved! Playing it back…';
             // Immediate audible proof it actually works on this device —
             // if this can't be heard, the recording won't work in games
@@ -112,7 +128,8 @@ export function setupRecordings(panel) {
 
     delBtn.addEventListener('pointerdown', async () => {
       await recordings.remove(item.key);
-      speech.setRecordedCategory(item.key, null);
+      audio.dropBuffer('rec:' + item.key);
+      speak(item.key, null);
       status.textContent = 'Cleared';
     });
   });

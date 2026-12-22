@@ -2,7 +2,7 @@
 // and four ways to play them. arrange() works out what each instrument does, so
 // that any few of them together already sound like music.
 
-import { cycler } from '../../engine/rand.js';
+import { cycler } from '../rand.js';
 
 const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const CHORD = { C: [0, 4, 7], D: [2, 5, 9], F: [5, 9, 12], G: [7, 11, 14], A: [9, 12, 16] };

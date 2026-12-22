@@ -21,7 +21,7 @@ import { FLOOR, MOODS, reef } from './bubblepop/art.js';
 import { bubbleAt, drawBubble, makeBubble, moveBubbles, sprite } from './bubblepop/bubbles.js';
 import { COLORS, COLOR_IDS, EATERS, FAMILY, FRIENDS, eater as eaterNamed } from './bubblepop/cast.js';
 import { createEater } from './bubblepop/eater.js';
-import { makePuppet } from './bubblepop/puppet.js';
+import { makePuppet } from '../engine/puppet.js';
 import { createSealife, picture } from './bubblepop/sealife.js';
 
 const PLAN = {

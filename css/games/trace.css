@@ -1,117 +1,53 @@
 /* ---------- trace it ---------- */
-.trace-shell {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2vmin;
-  padding: calc(env(safe-area-inset-top, 0px) + max(68px, 11vmin)) 2vmin calc(env(safe-area-inset-bottom, 0px) + 2vmin);
-}
-.trace-tabs, .puzzle-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 1.2vmin;
-  flex-wrap: wrap;
-  z-index: 20;
-}
-.trace-tab, .puzzle-tab {
-  border: 3px solid rgba(58,51,87,0.15);
-  border-radius: 100px;
-  background: rgba(255,255,255,0.86);
-  color: var(--ink);
-  min-height: 44px;
-  padding: 0.7vmin 2.4vmin;
-  font: 800 max(2.1vmin, 15px) var(--font);
-  box-shadow: 0 3px 0 rgba(58,51,87,0.12);
-}
-.trace-tab.selected, .puzzle-tab.selected {
-  background: var(--sun);
-  border-color: #e8a416;
-}
-.trace-card {
-  width: min(92vw, 69vh, 650px);
-  background: var(--card);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 1vmin 2vmin 1.5vmin;
-  position: relative;
+/* The water park: everything is drawn on one canvas by js/games/trace/park.js.
+   The padding is only there to be read: how much room a notch or home bar takes. */
+.tz {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-}
-.trace-item-name {
-  text-align: center;
-  min-height: 1.2em;
-  color: var(--ink);
-  font-size: max(3.4vmin, 21px);
-  font-weight: 900;
-}
-.trace-svg {
-  width: 100%;
-  height: auto;
-  display: block;
   touch-action: none;
-  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: #38a8ee;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
-.trace-animal-preview { opacity: 0.1; pointer-events: none; }
-.trace-guide, .trace-fill {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.trace-guide {
-  stroke: #cbc4dc;
-  stroke-width: 16;
-  stroke-dasharray: 2 18;
-  opacity: 0.72;
-}
-.trace-guide.active { stroke: #8f84ad; opacity: 1; }
-.trace-fill { stroke: url(#trace-grad); stroke-width: 14; }
-/* Parent-chosen path width (Settings). */
-.trace-width-narrow .trace-guide { stroke-width: 11; }
-.trace-width-narrow .trace-fill { stroke-width: 10; }
-.trace-width-wide .trace-guide { stroke-width: 24; }
-.trace-width-wide .trace-fill { stroke-width: 21; }
-.trace-star { animation: pulse 1s ease-in-out infinite; }
-/* Watch first: the demo dot and the faint trail it leaves. */
-.trace-demo, .trace-demo-trail { opacity: 0; transition: opacity 0.25s; pointer-events: none; }
-.trace-demo { fill: #ffffff; stroke: #4db8d8; stroke-width: 4; filter: drop-shadow(0 0 6px rgba(77, 184, 216, 0.9)); }
-.trace-demo-trail {
-  fill: none;
-  stroke: #4db8d8;
-  stroke-width: 7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.trace-demo.on { opacity: 1; }
-.trace-demo-trail.on { opacity: 0.35; }
-/* My Name: the whole name above the card, the current letter big. */
-.trace-tab-name { text-transform: none; letter-spacing: 0.04em; }
-.trace-name-letter {
-  display: inline-block;
-  min-width: 0.9em;
-  margin: 0 0.06em;
-  color: #c7bfdb;
-  transition: color 0.2s, transform 0.2s;
-}
-.trace-name-letter.done { color: #4db84d; }
-.trace-name-letter.now { color: var(--ink); transform: scale(1.3); }
-.trace-name-done .trace-name-letter { animation: name-hop 0.6s ease-in-out; }
-.trace-name-done .trace-name-letter:nth-child(2n) { animation-delay: 0.08s; }
-.trace-name-done .trace-name-letter:nth-child(3n) { animation-delay: 0.16s; }
-@keyframes name-hop { 40% { transform: translateY(-10px) scale(1.15); } }
-.trace-stroke-dots {
-  min-height: 10px;
+.tz-play, .tz .fx-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tz-play { touch-action: none; }
+.tz .fx-layer { z-index: 10; pointer-events: none; }
+
+/* What to trace: big pictures over the park. */
+.tz-switch svg { width: 80%; height: 80%; }
+.tz-sets {
+  position: absolute;
+  inset: 0;
+  z-index: 480;
   display: flex;
+  flex-wrap: wrap;
+  align-content: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4vmin;
+  padding: calc(env(safe-area-inset-top, 0px) + 76px) 5vmin calc(env(safe-area-inset-bottom, 0px) + 4vmin);
+  background: rgba(24, 74, 130, 0.62);
+  touch-action: none;
 }
-.trace-stroke-dots span {
-  width: 9px; height: 9px; border-radius: 50%; background: #d7d0e6;
+.tz-set {
+  width: min(38vw, 25vh, 230px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0.9vmin solid #ffffff;
+  border-radius: 24%;
+  background: #eafaff;
+  box-shadow: 0 1.2vmin 0 rgba(58, 51, 87, 0.28);
+  cursor: pointer;
+  animation: tz-in 0.42s calc(var(--i) * 60ms) cubic-bezier(0.3, 1.7, 0.5, 1) both;
 }
-.trace-stroke-dots span.active { background: var(--sun); transform: scale(1.25); }
-.trace-stroke-dots span.done { background: var(--grass); }
-@media (orientation: landscape) and (max-height: 560px) {
-  .trace-shell { padding-top: calc(env(safe-area-inset-top, 0px) + 58px); gap: 1vmin; }
-  .trace-card { width: min(72vw, 70vh, 560px); }
+.tz-set.chosen { background: #ffe9a0; border-color: #ffd93a; }
+.tz-set svg { width: 94%; height: 94%; display: block; margin: auto; pointer-events: none; }
+@keyframes tz-in { from { transform: scale(0); } }
+@media (orientation: landscape) {
+  .tz-set { width: min(16vw, 46vh, 230px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tz-set { animation: none; }
 }

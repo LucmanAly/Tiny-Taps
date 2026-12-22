@@ -12,7 +12,7 @@ import { createPictures } from '../../engine/cutouts.js';
 import { createFx } from '../../engine/fx.js';
 import { cycler, pick, randFloat as rand } from '../../engine/rand.js';
 import { createSparks } from '../../engine/sparks.js';
-import { rasterize } from '../../engine/storybook.js';
+import { rasterize, still } from '../../engine/storybook.js';
 import { BOX, festivalArt } from './art.js';
 import { company, LEVELS, missing, SHOWS, toys, TURN } from './cast.js';
 import { createChoir } from './choir.js';
@@ -21,7 +21,7 @@ import { createDancer, drawDancer, jump, strike, updateDancer } from './dancer.j
 import { HOLD, INSTRUMENT_ART, RAINBOW } from './instruments.js';
 import { joiners, measure, order, places } from './layout.js';
 import { createLights } from './lights.js';
-import { arrange, ladder, LEADS, nextTune, TUNE } from './songs.js';
+import { arrange, ladder, LEADS, nextTune, TUNE } from '../../engine/audio/songs.js';
 import { createTurn } from './turns.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -29,17 +29,6 @@ const mix = (a, b, k) => a + (b - a) * k;
 const ease = k => k * k * (3 - 2 * k);
 const nextShow = cycler(SHOWS);
 const SONGS = 3, PEOPLE = 12;
-
-// A picture drawn once and for all, in two sizes. A canvas that an SVG was
-// painted on is worked out again every time it is used, which is far too slow
-// for a whole band.
-async function still(art) {
-  if (!art) return null;
-  const half = document.createElement('canvas'), { width, height } = art.canvas;
-  half.width = Math.ceil(width * 0.42); half.height = Math.ceil(height * 0.42);
-  const p = half.getContext('2d'); p.imageSmoothingQuality = 'high'; p.drawImage(art.canvas, 0, 0, half.width, half.height);
-  try { const [canvas, little] = await Promise.all([createImageBitmap(art.canvas), createImageBitmap(half)]); return { vb: art.vb, canvas, little }; } catch (e) { return { ...art, little: half }; }
-}
 
 export function openConcert(ctx) {
   const { stage, audio, speech, celebrate, setReprompt, difficulty, recordOutcome } = ctx;

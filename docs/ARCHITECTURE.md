@@ -56,15 +56,11 @@ these services rather than reaching into the app shell.
 `js/engine/speech.js` has one computer-speech function, `speakWord()`, for single
 number or name values. There is no sentence narration anywhere in the app.
 
-There are exactly three gameplay modules:
+There are exactly two gameplay modules:
 
 1. `js/games/bigsmall.js` calls `speakWord` after rendering each new round. The
    utterance is only `Big` or `Small`; idle reprompting does not repeat it.
-2. `js/games/trace.js` awaits `speakWord(current.spoken)` after the final valid
-   stroke. The utterance is only the completed letter, number word, shape, or animal.
-   In the My Name set each letter says itself and the last letter says the
-   whole name (one name value).
-3. `js/games/playhouse.js` routes every Play House cue through one `W.say(word)`
+2. `js/games/playhouse.js` routes every Play House cue through one `W.say(word)`
    helper wrapping a single `speakWord(word)` call. Each cue is one name: a
    weather word, an outfit, a toy, an animal (including a fed bush animal, a
    "Bee" or a "Butterfly"), a photo's name, a crop from the
@@ -73,10 +69,10 @@ There are exactly three gameplay modules:
    and never `speakWord`.
 
 `js/games/animals.js`, `js/games/bubblepop.js`, `js/games/numbers.js`,
-`js/games/paintpots.js` and `js/games/puzzle.js` do not use browser speech.
+`js/games/paintpots.js`, `js/games/puzzle.js` and `js/games/trace.js` do not use browser speech.
 My First Words loads Piper MP3s from `assets/audio/animals/` (at the fair the
 clip is the only prompt), Bubble Pop plays nine color and size
-words, Paint Pots seven of those colors and Puzzle Fit nine shape words from the same folder, and Numbers counts,
+words, Paint Pots seven of those colors, Puzzle Fit nine shape words and Trace It its letters, shapes and animals from the same folder, and Numbers counts,
 counts down, names its planets and reads its number book with 111 Piper MP3s from `assets/audio/numbers/`. All use the same
 `en_US-amy-medium` voice and remain consistent across devices. A failed clip
 load remains silent rather than falling back to device-dependent system speech.
@@ -223,7 +219,7 @@ win (a miss if at least half as many wrong pearls as it needs), filed as
 level. After four rounds `startParty()` sends the shark family through a storm of
 bubbles to a small tune, and the reef changes light with `crossfade()`.
 
-`makePuppet()` cuts a cutout into body and lower jaw along `jaw` in `cast.js`,
+`makePuppet()` (`js/engine/puppet.js`) cuts a cutout into body and lower jaw along `jaw` in `js/data/sharks.js`,
 turns the jaw on the corner of the mouth, and draws the result in upright strips
 so the belly can swell and the tail can wave. `paint` moves one range of hues, so
 every eater is clearly the color it asks for. To add an eater, trace its jaw as
@@ -478,7 +474,7 @@ recording, `wait()` says how long to hold a touch back so that it falls on the b
 `hear()` tells the picture which note sounds now. Its last stage is turned down, so that a
 game's effects on top do not crackle.
 
-**The songs** (`songs.js`). Six tunes in the public domain, written as letters with two
+**The songs** (`js/engine/audio/songs.js`, also played at Trace It's party). Six tunes in the public domain, written as letters with two
 chords for every bar, and four styles (rock, calypso, hoedown, parade). `arrange()` works out
 every part, so that any three instruments already sound like music; if nobody in the band
 can carry the tune, another part (`tune:piano`, or `tune:crowd`) does. `ladder()` gives a
@@ -544,31 +540,44 @@ adaptive difficulty and asks for the next color visually.
 
 ### Trace It
 
-`js/data/trace-items.js` defines alphabet, shape, number, and animal catalogs.
-Every one of the 23 animals has a distinct centre-line outline emphasizing its
-recognizable features; the faint animal artwork remains a visual reference.
+`js/data/trace-items.js` defines the letters, numbers, shapes and animals: an id, SVG paths in
+a box of 300 by 240, and the recorded name. The 23 animal outlines come from the pictures
+themselves (`scripts/outline-animals.py`), so the picture fits inside its slide. `js/games/trace.js`
+holds the parent's path width and the picture button; `sets.js` remembers the chosen set
+(`tinytaps-trace-category`) and how far each set has come (`tinytaps-trace-place`), so tomorrow
+goes on where today stopped. When the playing child has a name (Settings → Children; accents come
+off, A–Z are kept, up to 10 letters), it is the first set, one letter at a time.
 
-`js/games/trace.js` samples each SVG path into ordered points. A stroke can start
-only near its current expected point. Pointer movement is interpolated at short
-intervals, including coalesced browser events. `advanceSample()` searches only a
-bounded distance ahead, so progress is monotonic and cannot jump across a curve
-or from the shared start/end point of a closed shape. Completion requires both
-the final ordered point and meaningful finger travel. Multiple-stroke items
-activate strokes in order. A tap without movement cannot complete anything.
+**The rule** (`follow.js`). `path.js` samples each stroke into ordered points. A stroke can start
+only near its current point; pointer movement, including coalesced events, is cut into short
+steps, and `nextPathPoint()` searches only a bounded distance ahead, so progress is monotonic and
+cannot jump across a curve or from the start to the end of a closed shape. A stroke is finished
+by its last point and meaningful finger travel: a tap cannot complete anything. Letting go
+keeps what is done. Width (narrow 0.75, normal, wide 1.4) and level scale the tolerance.
 
-After the final stroke, Trace records the outcome, speaks exactly
-`current.spoken`, then runs the normal visual celebration and separate parent
-praise path.
+**The round** (`park.js`): `load` → `trace` → `whole` → `rush` → `act` → `toy`, three times (or
+once for every letter of a name), then `party`. In a name every second letter goes without a surprise.
+- `trace`: a rider jumps out of the pool to the start of the stroke. The water follows the
+  finger, the rider the water, the snacks the rider, and each is the next note of "Row,
+  Row, Row Your Boat". `show()` sends a glowing drop ahead; it never changes progress.
+- `whole`: the outcome is recorded and the name played.
+- `rush.js`: up to nine animals and one more for every tap run the strokes in order. A
+  finger on the slide is a dam. After ten seconds nothing holds them any more.
+- `acts.js` says what a surprise is (`update`, `draw`, `down`, `move`, `up`, `help`, `look`,
+  `done`, `exit`); `acts/` has the five. Each of them ends without a finger too, and also with one that
+  never lets go.
+- `toy.js`: what was traced, with a face, floats in the pool until the party. Toys and
+  letters lean but never turn over, because an upside-down letter is another letter.
+- `party.js`: the pool rises, each toy says its name, and the band plays. For a name, the
+  parent's recording `rec:name:<child id>` or a chime. Then a wave takes everybody away
+  and the next park opens.
 
-Before each stroke a glowing demo dot (`playDemo`) runs along it once, leaving
-a faint trail; it only draws and never changes progress, any touch on the card
-stops it, and the idle reprompt replays it silently. The parent's path width
-(`tinytaps-trace-width`, per child: narrow 0.75×, normal, wide 1.4×) scales
-the tracing tolerance, start tolerance and stroke widths. When the playing
-child has a name (Settings → Children; A–Z are kept, up to 10 letters), a Name
-tab comes first: `nameItems()` makes one item per letter, the strip above the card shows
-the whole name with the current letter large, and the last letter's spoken
-value is the whole name.
+**The water** (`water.js`) is a row of 73 columns that pull at one another. `hit` pushes it, `lift`
+raises it to a finger, and everything that floats (`rider.js` `swim`) rides on it. It is worked out
+in steps of at most 7 ms, because larger ones make it blow up on a slow device. `slide.js`
+draws the tube, bends it (`kick`), and shows bulges for whatever is inside. The four parks
+differ in what fills the pool (`thick`, colors, the sound of a splash), in what lies on the slide and
+in the style of the music.
 
 ### Play House
 
@@ -1074,7 +1083,8 @@ the playing child and say so ("for <name>") when there are several.
 
 Preferences use namespaced `localStorage` keys. `js/engine/progress.js` stores
 plays, outcomes, detail difficulty, and local observations. The progress view is
-informational and can reset data after confirmation. Recordings use IndexedDB
+informational and can reset data after confirmation. Recordings (praise, encouragement and
+one name per child, `name:<child id>`, which goes when the child is removed) use IndexedDB
 because audio blobs are unsuitable for localStorage.
 
 ## Children
@@ -1088,7 +1098,7 @@ becomes child one's name). Per-child keys: progress, stickers and wins,
 Coloring gallery/drafts/last page/category, sticker scenes and view, Music
 tunes and instrument, Silly Faces' faces, Play House photos, outfit and garden, learning
 stage, hidden games and the custom menu groups, and each game's mode choice
-(My First Words, Puzzle Fit, Trace It category and width,
+(My First Words, Puzzle Fit, Trace It category, place in each set and width,
 the number book's mode, the number Numbers is at). Shared keys: volume, voice and
 rate, Mix, tap-to-place, calm and bedtime, offline status, the number book's page
 delay, and the IndexedDB parent recordings.
