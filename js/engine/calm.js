@@ -21,7 +21,7 @@ export const CELEBRATION_LEVELS = ['full', 'gentle', 'calm'];
 export const BEDTIME_CHOICES = [0, 10, 15, 20, 30, 45, 60];
 // Games that suit winding down: slow, open-ended, no rounds to race through.
 // (Numbers opens on its quiet number book then, not on the rockets.)
-export const CALM_GAMES = ['babyboo', 'playhouse', 'coloring', 'music', 'stickers', 'animals', 'numbers'];
+export const CALM_GAMES = ['babyboo', 'playhouse', 'coloring', 'music', 'stickers', 'animals', 'numbers', 'paintpots'];
 
 function get(key) {
   try { return localStorage.getItem(key); } catch (e) { return null; }

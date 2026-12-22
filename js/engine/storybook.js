@@ -41,10 +41,11 @@ const DEFS = `
 </defs>`;
 
 // Wraps artwork so it gets the wobble and, on top, a grain pass clipped to
-// the artwork's own alpha. `id` keeps the <use> target unique per document.
+// the artwork's own alpha. `grain` may also say how strong it is, up to 1; a
+// pale scene needs less. `id` keeps the <use> target unique per document.
 export function painted(body, { wobble = true, grain = true } = {}) {
   const art = `<g id="art">${body}</g>`;
-  const g = grain ? `<use xlink:href="#art" href="#art" filter="url(#grain)" opacity="0.42"/>` : '';
+  const g = grain ? `<use xlink:href="#art" href="#art" filter="url(#grain)" opacity="${grain === true ? 0.42 : grain}"/>` : '';
   return wobble ? `<g filter="url(#wob)">${art}${g}</g>` : `${art}${g}`;
 }
 

@@ -595,14 +595,105 @@ export const DRIVERS = {
     for (const [i, job] of more.entries()) await work(job, i);
   },
 
+  // A phone paints three animals, fights the paint battle and wipes the screen;
+  // a tablet mixes the wrong color first, and paints on the paper.
   paintpots: async t => {
-    const drops = await t.boxes('.pp-drop');
-    await t.tap(drops[1]);
-    await t.sleep(700);
-    await t.tap(drops[2]);
-    await t.sleep(700);
-    for (let i = 0; i < 4; i++) { await t.tap('.pp-spoon'); await t.sleep(250); }
-    await t.page.waitForSelector('.pp-made');
+    const phone = t.w < 600, look = () => t.page.evaluate(() => document.querySelector('.pp').look());
+    const state = (name, ms = 25000) => t.until(s => { const l = document.querySelector('.pp').look(); return l.state === s && !l.covered; }, name, ms);
+    const inside = (x, y) => t.tapAt(Math.min(t.w - 4, Math.max(4, x)), Math.min(t.h - 4, Math.max(t.w < t.h ? 90 : 70, y)));
+    const pour = async id => {
+      await t.until(want => document.querySelector('.pp').look().paints.some(p => p.id === want && p.home), id, 8000);
+      const before = (await look()).pot.inside.length, drop = (await look()).paints.find(p => p.id === id);
+      assert.ok(await t.makesSound(() => t.tapAt(drop.x, drop.y)), 'a paint was silent');
+      await t.until(n => document.querySelector('.pp').look().pot.inside.length > n, before, 8000);
+    };
+    const stir = async () => {
+      const { pot } = await look();
+      const round = Array.from({ length: 40 }, (_, i) => ({ x: pot.x + Math.cos(i * 0.5) * pot.rx * 0.6, y: pot.y + Math.sin(i * 0.5) * pot.rx * 0.24 }));
+      await t.stroke(round, { step: 40 });
+      for (let i = 0; i < 12 && (await look()).state === 'mix'; i++) { await t.tapAt(pot.x, pot.y); await t.sleep(90); }
+    };
+    const cover = async name => {
+      const until = Date.now() + 40000;
+      for (;;) {
+        const l = await look();
+        if (l.state !== name) return;
+        assert.ok(Date.now() < until, `${name}: ${l.tool} never got done`);
+        if (l.bare) {
+          const [x, y] = l.bare;
+          if (name === 'paint' && l.tool === 'shots') await t.tapAt(x, y);
+          else await t.stroke([[0, 0], [22, 14], [-20, 28], [14, -12]].map(([dx, dy]) => ({ x: Math.min(t.w - 4, Math.max(4, x + dx)), y: Math.min(t.h - 4, Math.max(4, y + dy)) })), { step: 24 });
+        }
+        await t.sleep(60);
+      }
+    };
+    if (phone) {
+      await state('mix');
+      const { card } = await look();
+      assert.ok(await t.makesSound(() => t.tapAt(t.w * 0.1, t.h * 0.3)), 'the wall was silent');
+      for (const [a, b, made] of [['red', 'yellow', 'orange'], ['yellow', 'blue', 'green'], ['blue', 'red', 'purple']]) {
+        await state('mix');
+        await pour(a);
+        await pour(b);
+        await stir();
+        await state('paint');
+        assert.equal((await look()).model.id, made, `${a} and ${b} make ${made}`);
+        await cover('paint');
+        await state('alive', 4000);
+        assert.ok(await t.makesSound(() => t.tapAt(t.w / 2, t.h * 0.4)), 'a painted animal was silent');
+      }
+      await state('battle');
+      const until = Date.now() + 45000;
+      for (let i = 0; (await look()).state === 'battle'; i++) {
+        assert.ok(Date.now() < until, 'the bomb never went off');
+        const { targets: [spot] } = await look();
+        await (spot ? inside(spot.x, spot.y) : inside(t.w * (0.2 + i * 0.37 % 0.6), t.h * (0.3 + i * 0.23 % 0.4)));
+        await t.sleep(110);
+      }
+      await state('wipe');
+      await cover('wipe');
+      await state('mix');
+      const after = await look();
+      assert.notEqual(after.card, card, 'somebody else is waiting');
+      assert.equal(after.hung.length, 0, 'the frames are empty again');
+      assert.equal((await t.progress('paintpots')).wins, 3, 'every color made is one win');
+      return;
+    }
+    // A wrong color is only a big sneeze.
+    await t.page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('tinytaps-progress-v1'));
+      Object.assign(saved.games.paintpots, { level: 2, momentum: 0 });
+      localStorage.setItem('tinytaps-progress-v1', JSON.stringify(saved));
+      document.querySelector('.pp').play({ tool: 'brush', act: 'pump' });
+    });
+    await t.until(() => { const l = document.querySelector('.pp').look(); return l.state === 'mix' && l.level === 2 && l.paints.every(p => p.home); }, null, 20000);
+    const { ask } = await look(), parts = { orange: ['red', 'yellow'], green: ['yellow', 'blue'], purple: ['blue', 'red'] }[ask];
+    assert.ok(parts, `level 2 asked for ${ask}`);
+    await pour(parts[0]);
+    await pour(parts[0]);
+    await stir();
+    await t.until(() => { const l = document.querySelector('.pp').look(); return l.state === 'mix' && l.slips === 1 && !l.covered; }, null, 20000);
+    await pour(parts[0]);
+    await pour(parts[1]);
+    await stir();
+    await state('paint');
+    assert.equal((await look()).model.id, ask, 'the color it was hoping for');
+    await cover('paint');
+    const saved = await t.progress('paintpots');
+    assert.deepEqual([saved.wins, saved.misses], [1, 1], 'one slip, one win');
+    await t.tap('.view-switch');
+    await t.until(() => document.querySelector('.pp-paper')?.look().pots.length === 4, null, 8000);
+    await t.sleep(500);
+    const paper = await t.page.evaluate(() => document.querySelector('.pp-paper').look()), color = (x, y) => t.page.evaluate(([a, b]) => document.querySelector('.pp-paper').colorAt(a, b), [x, y]);
+    for (const [id, from, to] of [['red', [0.2, 0.3], [0.8, 0.3]], ['yellow', [0.5, 0.15], [0.5, 0.5]]]) {
+      const pot = paper.pots.find(p => p.id === id);
+      await t.tapAt(pot.x, pot.y);
+      await t.sleep(120);
+      await t.stroke([from, to].map(([x, y]) => ({ x: x * t.w, y: y * t.h })), { step: 30 });
+    }
+    assert.deepEqual([await color(t.w * 0.25, t.h * 0.3), await color(t.w * 0.5, t.h * 0.45), await color(t.w * 0.5, t.h * 0.3)], ['red', 'yellow', 'orange'], 'paints mix where they meet');
+    await t.tapAt(paper.sponge.x, paper.sponge.y);
+    await t.until(([x, y]) => document.querySelector('.pp-paper').colorAt(x, y) === null, [t.w * 0.25, t.h * 0.3], 6000);
   },
 
   faces: async t => {

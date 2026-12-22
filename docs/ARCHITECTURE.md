@@ -13,8 +13,8 @@ and animal-shaped toys. `js/data/animal-art.js` owns canonical IDs and aliases
 transparent WebP cutouts; Hide and Seek applies its black filter to the same
 alpha. My First Words keeps its existing card IDs, bundled recordings, filters
 and practice history, with animal cards resolved to this library and everyday
-object photographs retained. Paint Pots colors the new frog and pig with an SVG
-filter that retains their shading. Play House uses matching perched/flight bird
+object photographs retained. Paint Pots turns them into white plaster and into
+any color on a canvas, keeping their shading. Play House uses matching perched/flight bird
 art, preserves its movement and feeding logic, and tints garden birds at draw time.
 
 Coloring retains its original twelve inline animal sketches in
@@ -72,11 +72,11 @@ There are exactly three gameplay modules:
    are suppressed for 1.6 s. The modules in `js/games/playhouse/` call `W.say`
    and never `speakWord`.
 
-`js/games/animals.js`, `js/games/bubblepop.js`, `js/games/numbers.js` and
-`js/games/puzzle.js` do not use browser speech.
+`js/games/animals.js`, `js/games/bubblepop.js`, `js/games/numbers.js`,
+`js/games/paintpots.js` and `js/games/puzzle.js` do not use browser speech.
 My First Words loads Piper MP3s from `assets/audio/animals/` (at the fair the
 clip is the only prompt), Bubble Pop plays nine color and size
-words and Puzzle Fit nine shape words from the same folder, and Numbers counts,
+words, Paint Pots seven of those colors and Puzzle Fit nine shape words from the same folder, and Numbers counts,
 counts down, names its planets and reads its number book with 111 Piper MP3s from `assets/audio/numbers/`. All use the same
 `en_US-amy-medium` voice and remain consistent across devices. A failed clip
 load remains silent rather than falling back to device-dependent system speech.
@@ -109,7 +109,7 @@ computer-voice triggers.
 `beepBeep`, `puttPutt`, `chopChop`, `foghorn`, `jet`, `ringRing`, plus the
 existing `honk` and `toot`, and `digger`, `grinder`, `crane` and `jingle`) and one per
 kind of work (`hose`, `sizzle`, `scoop`, `strain`, `drain`, `crash`, `rollDoor`, `phone`,
-`rev`, `skid`); Paint Pots and Silly Faces use effects only. The Play House vegetable patch adds `trickle` (pouring water),
+`rev`, `skid`); Paint Pots adds the recorded color words, Silly Faces uses effects only. The Play House vegetable patch adds `trickle` (pouring water),
 `sprout` (a plant growing a stage) and `pluck` (pulling up a harvest); its
 garden and house add `chirp` (a bird's tweet) and `click` (the lamp's pull
 cord). Authentic animal sounds and the bundled My First Words
@@ -165,8 +165,7 @@ prompt/choice games can use `js/engine/roundgame.js` `makeRoundGame()`, which
 handles target construction, answer buttons, feedback, parent voice, progress,
 stickers, and fade transitions.
 
-`js/engine/drag.js` `makeDraggable()` (Animal Care, Puzzle Fit Animals,
-Paint Pots) also provides tap-to-place: a press that moves less than 10 px in
+`js/engine/drag.js` `makeDraggable()` (Animal Care, Animal Homes) also provides tap-to-place: a press that moves less than 10 px in
 under 600 ms is a tap. With one destination the item glides straight there;
 otherwise it is lifted (`.tap-selected`) and every destination pulses
 (`.tap-target`) until a capture-phase document listener sees the next tap —
@@ -930,14 +929,51 @@ and `root.play(jobs, place)` lets it choose the jobs.
 
 ### Paint Pots
 
-`js/games/paintpots.js` has four paint jars (red, yellow, blue, white) whose
-blobs use `makeDraggable` with the pot as the only destination, so a tap pours.
-Two paints show as a swirl; stirring (finger angle travel around the pot, three
-turns, or three spoon taps) blends both layers toward a hand-picked mix
-(`MIXES`, so yellow and blue make green, not grey). Mix mode keeps the last
-eight colors on a shelf and celebrates every third. Make it shows a picture
-(carrot, frog, grapes; pig, raindrop and star at higher levels) and its swatch;
-the right color paints it, the wrong one boings and empties the pot.
+`js/games/paintpots.js` only holds the icon and the picture button, which swaps the
+studio (`studio.js`) for a sheet of paper (`paper.js`). Near bedtime the paper opens
+first, and the game is one of `calm.CALM_GAMES`.
+
+**A picture.** `load -> mix -> (sneeze -> mix) -> paint -> alive -> hang`, three
+times, then `battle -> burst -> wipe -> bow`. In `mix` the paints are creatures
+(`creature.js`) in tins: a tap makes one leap into the pot, a drag or a throw does the
+same, and one thrown at the wall bursts there and wells up in its tin again. With two
+in the pot (`pot.js`) any stirring counts, round or to and fro, and taps do too.
+At 1 the pot explodes: `flood.js` covers the whole screen with the new color and a
+face, and everything behind it changes meanwhile. The recorded name of the color is
+said there, when the bubble is tapped, and when two paints first meet on the paper.
+
+**Levels.** `cast.js` `LEVELS`: at level 1 whatever comes out is right; level 2 shows a
+splat of the wanted color in a thought bubble; level 3 adds white, six colors and a
+thing instead of a splat. A wrong color covers the animal, it itches and sneezes
+everything onto the glass; then the two right paints show under the bubble and the
+others fall asleep. `MIXES` is picked by hand, so yellow and blue make green, not grey.
+Outcomes keep the detail names `mix:<color>` and `make:<color>`.
+
+**Painting.** `model.js` `mould` turns an animal cutout into white plaster and into any
+color, pixel by pixel: light and shade stay, the tone most of the body has becomes
+the color, and the brightest spots stay nearly white. A dab copies a ragged
+patch out of the colored picture, so paint is exactly where the finger was; a 24 by 24 grid of solid
+cells says how much is done and where it is still bare, and above 93 percent the
+rest fills itself in. `tools.js` has the three tools; what misses lands on the wall.
+
+**Alive.** `alive.js`: `shake`, `bounce`, `pump`, `rainbow`, each once before any comes
+again, and each plays along with a finger. The painted animal then hangs in its frame
+at the top. `battle.js` lets the three pop up behind planks, at the sides and from the
+ceiling; `cover.js` is the rainbow paint that a finger wipes off, and the next studio
+(day, evening, night) is already underneath.
+
+**The paint layer.** `paint.js` keeps one canvas for the wall (splats, strokes, drips
+that run while they are drawn, the rainbow) and a short list of splats on the glass that
+slide off by themselves. It is `world.paints`; `world.paint` draws a sprite.
+
+**The paper.** Finger paint on a grid that remembers which two paints are where, so
+colors mix where they meet; the sponge wipes it. Nothing is asked and nothing is saved.
+
+A turned screen repaints and starts the same animal again with the finished ones still in
+their frames. `quietMotion()` takes away the shaking and slows the shaking animal. The
+old `tinytaps-paintpots-mode` key is no longer read, and not deleted.
+`root.look()` tells the browser test what is where, `root.play({ cards, room, tool, act })`
+lets it choose, and `colorAt(x, y)` reads the paper.
 
 ### Silly Faces
 
@@ -982,7 +1018,7 @@ Coloring gallery/drafts/last page/category, sticker scenes and view, Music
 tunes and instrument, Silly Faces, Play House photos, outfit and garden, learning
 stage, hidden games and the custom menu groups, and each game's mode choice
 (My First Words, Puzzle Fit, Trace It category and width,
-Paint Pots, the number book's mode, the number Numbers is at). Shared keys: volume, voice and
+the number book's mode, the number Numbers is at). Shared keys: volume, voice and
 rate, Mix, tap-to-place, calm and bedtime, offline status, the number book's page
 delay, and the IndexedDB parent recordings.
 

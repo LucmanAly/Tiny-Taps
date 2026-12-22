@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.42';
+const VERSION = 'tiny-taps-v5.43';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -474,6 +474,11 @@ const ASSETS = [
   'js/games/vehicles/jobs/flood.js', 'js/games/vehicles/jobs/lift.js', 'js/games/vehicles/jobs/smash.js',
   'js/games/vehicles/jobs/track.js', 'js/games/vehicles/jobs/trash.js', 'js/games/vehicles/jobs/tug.js',
   'js/games/paintpots.js',
+  'js/games/paintpots/alive.js', 'js/games/paintpots/art.js', 'js/games/paintpots/battle.js',
+  'js/games/paintpots/cast.js', 'js/games/paintpots/cover.js', 'js/games/paintpots/creature.js',
+  'js/games/paintpots/flood.js', 'js/games/paintpots/layout.js', 'js/games/paintpots/model.js',
+  'js/games/paintpots/paint.js', 'js/games/paintpots/paper.js', 'js/games/paintpots/pot.js',
+  'js/games/paintpots/studio.js', 'js/games/paintpots/tools.js',
   'js/games/faces.js',
 
   'assets/art/parrot-coloring.svg', 'assets/art/daddy-shark-coloring.svg',

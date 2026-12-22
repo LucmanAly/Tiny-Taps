@@ -225,7 +225,7 @@ if (manifestIconSources.join(',') !==
 
 // Computer speech during gameplay is restricted to three game modules:
 // Big/Small round start, Trace It completion, and Play House interaction cues.
-// Numbers, Bubble Pop and My First Words use bundled Piper audio.
+// Numbers, Bubble Pop, Paint Pots and My First Words use bundled Piper audio.
 const voiceGames = new Set([
   'js/games/bigsmall.js',
   'js/games/trace.js',
@@ -423,6 +423,23 @@ for (const who of [...Object.values(town.EVERYBODY), ...town.SEA, ...town.DINOS]
     if (!fs.existsSync(path.join(root, file))) errors.push(`Things That Go: ${who.id} misses ${file}`);
     if (!sw.includes(`'${file}'`)) errors.push(`Service worker does not precache ${file}`);
   }
+}
+
+// In the studio every two paints must make something, and everybody who can be
+// painted needs a picture and, if they have one, their sound.
+const studio = await import('../js/games/paintpots/cast.js');
+const { paints: allPaints } = studio.LEVELS[3];
+for (const a of allPaints) for (const b of allPaints) if (!studio.COLORS[studio.mixOf(a, b)]) errors.push(`Paint Pots: ${a} and ${b} make nothing`);
+for (const [level, { paints, asks }] of Object.entries(studio.LEVELS)) {
+  for (const ask of asks || []) if (!studio.partsOf(ask).every(part => paints.includes(part)) || studio.mixOf(...studio.partsOf(ask)) !== ask) errors.push(`Paint Pots level ${level} cannot make ${ask}`);
+}
+if (new Set(studio.MODELS.map(model => model.id)).size !== studio.MODELS.length || studio.MODELS.length < 12) errors.push('Paint Pots needs many different animals');
+for (const file of [
+  ...studio.MODELS.flatMap(model => [model.art, model.sound]),
+  ...Object.values(studio.COLORS).map(({ word }) => word && `assets/audio/animals/${word}.mp3`),
+].filter(Boolean)) {
+  if (!fs.existsSync(path.join(root, file))) errors.push(`Paint Pots misses ${file}`);
+  if (!sw.includes(`'${file}'`)) errors.push(`Service worker does not precache ${file}`);
 }
 
 const [{ BUILDS, VISITORS }, { ANIMALS: puzzleAnimals }, { TOKENS, WORDS: SHAPE_WORDS, busBuild }, effects] = await Promise.all([

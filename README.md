@@ -24,7 +24,7 @@ nothing to buy, works offline once loaded:
 14. **Baby Boo** — explore the lavender house, jungle path and moonlit pond with Boo and Purple Monster; carry objects, glow, share candies, send a candy or flower on a leaf boat, and return to Mommy and Daddy. Tap or drag, with per-child saved adventures and optional sound.
 15. **My First Words** — a funfair with a dragon that is a roller coaster. Words hang from balloons and the dragon says one of them. Tap it and it comes to life as big as the screen: the lion roars, the sea comes in for the whale, the chairs pile up to the sky. Then it jumps into a car, and when the train is full everybody rides: up, down, around loops, through a pool and into a bouncy castle. A picture button opens the quiet picture cards with Animals, Shark Family and Objects decks
 16. **Things That Go** — a town where something is always going wrong. The telephone rings, a bubble shows the trouble, and the right vehicle bursts out of its garage. Then a finger does the work: spray the flames, dig out a sleeping dinosaur, pull up a giant carrot, draw the train's rails, feed the garbage truck, swing the wrecking ball, rescue everybody by helicopter or boat, or fly a plane through the rain clouds. After three jobs all the vehicles ride through town in a parade
-17. **Paint Pots** — add two paints, stir to mix, and keep the colors made; Make it asks for a picture's color
+17. **Paint Pots** — a snow-white art studio, until somebody touches it. Little creatures made of paint leap into a big pot, a finger stirs until it explodes in a new color, and with that color a huge white animal gets painted: with paint balls, a hose or a giant brush. Then it comes alive, shakes like a wet dog, bounces off the walls, paints a rainbow or bursts into nine little ones. After three animals there is a paint battle, a rainbow bomb and a whole screen to wipe clean. A picture button opens a quiet sheet for finger painting
 18. **Silly Faces** — dress up a kid, monster, potato, or robot with playful face parts, hats, and extras
 19. **Boo Crew** — a friendly monster quiz with its own pictures and voices
 20. **Animal Homes** — farm, jungle, sea or air? Take each animal to where it lives in one big picture and watch the world fill up; a wrong place sends it back in a bubble or under a balloon
@@ -98,6 +98,12 @@ and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
+- **v5.43** — Paint Pots is an art studio: stir two living paints until they
+  explode in a new color, paint a huge white animal with it and watch it come
+  alive, then a paint battle and a screen to wipe clean. A picture button opens
+  quiet finger painting, which is also offered at wind-down time.
+- **v5.42** — Things That Go is a rescue town: the telephone rings, the right
+  vehicle bursts out of its garage, and a finger does one of nine jobs.
 - **v5.41** — My First Words is a funfair: the dragon says a word, the right one
   comes to life as big as the screen, and a full train turns into a roller
   coaster. The picture cards stay behind a picture button. All 73 words, the
