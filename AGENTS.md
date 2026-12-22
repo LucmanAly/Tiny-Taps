@@ -23,7 +23,7 @@ usable without reading.
   helpers), Puzzle Fit Shape Builder blueprints (`builds.js`, whose `buildSvg`
   also draws the Sticker Book's toy stickers), and displayed version.
 - `css/main.css` — global screens, chrome, settings, safe areas, and shared controls.
-- `css/games.css` — mini-game layouts and interaction visuals.
+- `css/games/` — one stylesheet per mini-game, plus `shared.css` (option cards, tap-to-place, round fade, sticker toast). Each is linked in `index.html` and cached in `sw.js`.
 - `assets/` — generated storybook animal art, editable coloring SVGs, licensed animal audio, and credits.
   `assets/animal-art/` is the single animal-image library; `js/data/animal-art.js`
   resolves shared and flashcard aliases. All animal displays use its transparent WebP cutouts.

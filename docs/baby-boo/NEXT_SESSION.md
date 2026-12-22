@@ -113,7 +113,7 @@ existing front image. New scenery/signs use Canvas at up to 2x resolution.
   minimum-48px overlay buttons. Reused hit targets update their current action
   for both pointer and keyboard input when hiding spots change.
 - `babyboo/art.js`: anchored stock art, scenery, pumpkins, glow and bubbles.
-- `css/games.css`: styles under `.bb-*`.
+- `css/games/babyboo.css`: styles under `.bb-*`.
 
 Extend the vanilla JS PWA; no framework/build step or separate app. Every game
 returns cleanup. Preserve Home/mute, parent praise and Calm/reduced motion.

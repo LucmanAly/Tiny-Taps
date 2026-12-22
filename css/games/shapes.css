@@ -1,0 +1,22 @@
+/* ---------- shapes ---------- */
+.shape-target {
+  width: 34vmin;
+  height: 34vmin;
+  min-width: 140px;
+  min-height: 140px;
+}
+.shape-target svg, .shape-opt svg { width: 100%; height: 100%; }
+.shape-opt {
+  width: 22vmin;
+  height: 22vmin;
+  min-width: 88px;
+  min-height: 88px;
+  background: var(--card);
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  padding: 2.6vmin;
+  transition: transform 0.12s ease-out;
+}
+.shape-opt:active { transform: scale(0.94); }

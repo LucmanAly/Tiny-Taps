@@ -1,0 +1,29 @@
+/* ---------- big or small ---------- */
+.bigsmall-prompt { min-height: 10vmin; }
+.bigsmall-label {
+  font-size: 7vmin;
+  font-weight: 700;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 0.6vmin 5vmin;
+  border-radius: 100px;
+  box-shadow: 0 4px 0 rgba(58, 51, 87, 0.12);
+  letter-spacing: 0.04em;
+}
+.bigsmall-row {
+  align-items: flex-end;
+  gap: 6vmin;
+  margin-top: 3vmin;
+  padding-bottom: 2vmin;
+}
+.bigsmall-opt {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+.bigsmall-opt img { display: block; pointer-events: none; }
+.bigsmall-opt.bigsmall-big { width: 34vmin; min-width: 140px; }
+.bigsmall-opt.bigsmall-small { width: 12vmin; min-width: 56px; }
+.bigsmall-opt.bigsmall-big img,
+.bigsmall-opt.bigsmall-small img { width: 100%; height: auto; }

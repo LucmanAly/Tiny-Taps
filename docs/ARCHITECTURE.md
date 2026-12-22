@@ -776,7 +776,7 @@ to safe corners/edges; standalone mode adds menu breathing room. Screen entry
 animation changes opacity only so it does not create a transformed containing
 block that would displace fixed controls.
 
-Game-specific top padding in `css/games.css` keeps toggles below Home and mute.
+Game-specific top padding in `css/games/` keeps toggles below Home and mute.
 Any layout change must be checked in a normal Safari tab and an Added-to-Home-
 Screen launch, in both orientations where the game supports them.
 

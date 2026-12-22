@@ -1,0 +1,9 @@
+/* ---------- matching pairs ---------- */
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--memory-cols, 2), 1fr);
+  gap: 3vmin;
+  width: min(92vw, 82vh);
+  margin: auto;
+}
+.memory-card { cursor: pointer; }

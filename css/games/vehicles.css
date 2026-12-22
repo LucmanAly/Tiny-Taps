@@ -1,0 +1,126 @@
+/* ---------- things that go ---------- */
+.tg-shell {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(max(1.5vmin, env(safe-area-inset-top)) + 4px) 2vmin 0;
+}
+.tg-tabs { position: relative; z-index: 2; }
+.tg-sky {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 70%;
+  pointer-events: none;
+}
+.tg-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12vh);
+}
+.tg-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom, 0px) + 12vh);
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.85) 0 40px, transparent 40px 70px) 0 calc(50% - env(safe-area-inset-bottom, 0px) / 2) / 70px 6px repeat-x,
+    #8f93a8;
+  border-top: 8px solid #6fbf4a;
+}
+.tg-garages {
+  width: min(100%, 1100px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.4vmin;
+  align-items: end;
+}
+.tg-garage {
+  position: relative;
+  aspect-ratio: 1 / 0.9;
+  max-height: 46vh;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.tg-house { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tg-bay {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 44%;
+  bottom: 0;
+  overflow: hidden;
+  border-radius: 6px 6px 0 0;
+  background: #4a4560;
+}
+.tg-inside { position: absolute; inset: 8% 3% 0; }
+.tg-inside svg, .tg-mover svg, .tg-choice-art svg { width: 100%; height: 100%; display: block; }
+.tg-door {
+  position: absolute;
+  inset: 0;
+  /* Opaque door colour under the slat lines, so nothing shows through. */
+  background-color: var(--door);
+  background-image: repeating-linear-gradient(180deg, transparent 0 13%, rgba(58,51,87,0.25) 13% 15%);
+  border: 3px solid #3a3357;
+  border-radius: 6px 6px 0 0;
+  transform-origin: 50% 0;
+  transition: transform 0.36s cubic-bezier(0.4, 0, 0.3, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tg-door span { color: #fff; font-size: max(6vmin, 30px); font-weight: 900; text-shadow: 0 3px 0 rgba(58,51,87,0.25); }
+.tg-door.up { transform: scaleY(0.05); }
+.tg-gone { visibility: hidden; }
+.tg-mover { position: absolute; z-index: 300; pointer-events: none; }
+.tg-mover .tg-wheel { animation: tg-spin 0.45s linear infinite; }
+.tg-mover .tg-rotor { animation: tg-rotor 0.16s linear infinite alternate; }
+@keyframes tg-spin { to { transform: rotate(360deg); } }
+@keyframes tg-rotor { to { transform: scaleX(0.15); } }
+.tg-listen-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3vmin;
+}
+.tg-choices {
+  width: min(100%, 980px);
+  display: grid;
+  justify-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(min(30vw, 160px), 1fr));
+  gap: 3vmin;
+}
+.tg-choice {
+  width: 100%;
+  max-width: calc(40vh * 1.45);
+  aspect-ratio: 1.45;
+  border: 5px solid #fff;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow);
+  padding: 10px;
+  cursor: pointer;
+}
+.tg-choice-art { width: 100%; height: 100%; }
+@media (orientation: portrait) {
+  .tg-garages { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 520px); }
+  .tg-garage { max-height: 30vh; }
+  .tg-choices { grid-template-columns: 1fr; width: min(100%, 360px); }
+  .tg-choice { max-width: calc(22vh * 1.45); }
+}

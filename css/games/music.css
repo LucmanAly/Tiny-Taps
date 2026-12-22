@@ -1,0 +1,93 @@
+/* ---------- music ---------- */
+.music-shell {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Clears the Home/mute row, where the replay controls sit between them. */
+  padding-top: calc(max(1.5vmin, env(safe-area-inset-top)) + max(9vmin, 52px) + 1.2vmin);
+}
+.music-controls {
+  position: absolute;
+  top: max(1.5vmin, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 2vmin;
+  pointer-events: none;
+  z-index: 400;
+}
+.music-ctl {
+  pointer-events: auto;
+  width: 9vmin;
+  height: 9vmin;
+  min-width: 52px;
+  min-height: 52px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 0 rgba(58, 51, 87, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.12s;
+}
+.music-ctl:active { transform: scale(0.9); }
+.music-ctl svg, .music-ctl img { width: 64%; height: 64%; object-fit: contain; pointer-events: none; }
+.music-ctl:disabled { opacity: 0.35; cursor: default; }
+.music-ctl.bounce { animation: pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.music-replay { background: #4db84d; }
+.music-keep { background: #ffb627; }
+.music-replay.playing, .music-chip.playing { animation: music-playing 0.7s ease-in-out infinite; }
+@keyframes music-playing {
+  50% { box-shadow: 0 0 0 8px rgba(77, 184, 77, 0.35); }
+}
+.music-favs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.6vmin;
+  min-height: 44px;
+  padding: 0 3vmin;
+}
+.music-chip {
+  width: 44px;
+  height: 44px;
+  border: 3px solid #fff;
+  border-radius: 14px;
+  background: #fffaf0;
+  box-shadow: 0 3px 0 rgba(58, 51, 87, 0.15);
+  padding: 4px;
+  cursor: pointer;
+}
+.music-chip svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.music-row {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.6vmin;
+  padding: 1.6vmin 3vmin max(4vmin, env(safe-area-inset-bottom));
+}
+.music-bar.lit { filter: brightness(1.25) saturate(1.2); box-shadow: 0 0 0 5px #fff, 0 0 18px 6px rgba(255, 255, 255, 0.9); }
+.music-bar {
+  flex: 1;
+  max-width: 11vmax;
+  min-width: 30px;
+  border: none;
+  border-radius: 100px;
+  box-shadow: 0 5px 0 rgba(58, 51, 87, 0.2);
+  cursor: pointer;
+}
+.music-bar.bounce { animation: bar-bounce 0.3s ease-out; }
+@keyframes bar-bounce {
+  0%, 100% { transform: scaleY(1); }
+  40% { transform: scaleY(0.92) scaleX(1.08); }
+}

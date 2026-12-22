@@ -1,0 +1,50 @@
+/* ---------- sort it ---------- */
+.sort-bins {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6vmin;
+  padding: max(14vmin, 80px) 3vmin 1vmin;
+}
+.sort-bin {
+  position: relative;
+  width: 32vmin;
+  max-width: 220px;
+  border-radius: var(--radius);
+  transition: transform 0.15s ease-out;
+}
+.sort-bin svg { width: 100%; height: auto; display: block; }
+.sort-bin-label {
+  position: absolute;
+  bottom: -1vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: max(2.2vmin, 15px);
+  padding: 0.3vmin 2.4vmin;
+  border-radius: 100px;
+  box-shadow: 0 3px 0 rgba(58, 51, 87, 0.12);
+}
+.sort-tray {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: 2vmin 2vmin max(4vmin, env(safe-area-inset-bottom));
+}
+.sort-item {
+  width: 22vmin;
+  height: 22vmin;
+  min-width: 92px;
+  min-height: 92px;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  padding: 1.8vmin;
+  cursor: grab;
+}
+.sort-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }

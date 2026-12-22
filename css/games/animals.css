@@ -1,0 +1,191 @@
+/* ---------- animals ---------- */
+.animals-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.4vmin;
+}
+.animals-card {
+  width: min(78vmin, 86vw);
+  max-width: 560px;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4vmin;
+  padding: 4vmin 4vmin 3vmin;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  cursor: default;
+  user-select: none;
+}
+.animals-photo {
+  width: 100%;
+  max-height: 74%;
+  object-fit: contain;
+  cursor: pointer;
+  border-radius: calc(var(--radius) * 0.6);
+}
+.animals-label {
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: clamp(1.4rem, 5vmin, 2.4rem);
+  color: var(--ink);
+  pointer-events: none;
+}
+.words-config {
+  position: absolute;
+  right: max(1.5vmin, env(safe-area-inset-right, 0px));
+  bottom: max(1.5vmin, env(safe-area-inset-bottom, 0px));
+  z-index: 450;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.words-config-button {
+  width: 9vmin;
+  height: 9vmin;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.94);
+  box-shadow: 0 3px 0 rgba(58,51,87,0.15);
+  color: var(--ink);
+  font-size: max(3.6vmin, 24px);
+  line-height: 1;
+  touch-action: manipulation;
+}
+.words-config-button:active { transform: scale(0.9); }
+.words-category-panel {
+  width: min(72vw, 270px);
+  padding: 10px;
+  border: 3px solid rgba(58,51,87,0.12);
+  border-radius: calc(var(--radius) * 0.8);
+  background: rgba(255,255,255,0.97);
+  box-shadow: var(--shadow);
+}
+.words-category-panel[hidden] { display: none; }
+.words-category-button {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  font: 800 max(2.3vmin, 16px) var(--font);
+  text-align: left;
+  touch-action: manipulation;
+}
+.words-category-button + .words-category-button { margin-top: 6px; }
+.words-category-button span:first-child {
+  width: 32px;
+  font-size: 25px;
+  text-align: center;
+}
+.words-category-button.selected { background: var(--sun); }
+.words-category-button:active { transform: scale(0.97); }
+/* Flashcards / Find it, above the deck choices. */
+.words-mode-row {
+  display: flex;
+  gap: 6px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid rgba(58,51,87,0.08);
+}
+.words-mode-button {
+  flex: 1;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 14px;
+  background: #f4f1fa;
+  color: var(--ink);
+  font: 800 max(2vmin, 14px) var(--font);
+  touch-action: manipulation;
+}
+.words-mode-button.selected { background: var(--aqua); }
+/* Find it: the word's speaker on top, two or three photos below. */
+.words-find {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3vmin;
+  padding: calc(max(1.5vmin, env(safe-area-inset-top)) + 4px) 3vmin calc(env(safe-area-inset-bottom, 0px) + max(9vmin, 52px) + 3vmin);
+}
+.words-listen {
+  flex: none;
+  width: max(13vmin, 72px);
+  height: max(13vmin, 72px);
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: #2ba49a;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+.words-listen svg { width: 58%; height: 58%; pointer-events: none; }
+.words-listen:active { transform: scale(0.92); }
+.words-choices {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: min(100%, 1000px);
+  display: grid;
+  justify-items: center;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: 3vmin;
+}
+.words-choices[data-count="3"] { --cols: 3; }
+.words-choice {
+  width: 100%;
+  max-width: 56vh;
+  aspect-ratio: 1;
+  border: 6px solid #fff;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.words-choice img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.words-choice.right { border-color: var(--grass); animation: zoom-win 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+@media (orientation: portrait) {
+  .words-choices { --cols: 1; width: min(100%, 36vh); }
+  .words-choices[data-count="3"] { --cols: 1; width: min(100%, 26vh); }
+}
+.animals-nav {
+  display: flex;
+  gap: 4vmin;
+}
+.animals-arrow {
+  width: 9vmin;
+  height: 9vmin;
+  min-width: 56px;
+  min-height: 56px;
+  border-radius: 50%;
+  font-size: 3.4vmin;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

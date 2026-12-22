@@ -29,10 +29,12 @@ const versionSource = fs.readFileSync(path.join(root, 'js/data/version.js'), 'ut
 const releaseVersion = (versionSource.match(/VERSION = '([^']+)'/) || [])[1];
 if (!releaseVersion) errors.push('Could not read displayed release version');
 else {
-  for (const asset of ['css/main.css', 'css/games.css', 'js/app.js']) {
-    if (!indexHtml.includes(`${asset}?v=${releaseVersion}`)) {
+  const styles = fs.readdirSync(path.join(root, 'css/games')).map(name => `css/games/${name}`);
+  for (const asset of ['css/main.css', ...styles, 'js/app.js']) {
+    if (!indexHtml.includes(`"${asset}?v=${releaseVersion}"`)) {
       errors.push(`index.html does not use the ${releaseVersion} cache key for ${asset}`);
     }
+    if (!sw.includes(`'${asset}'`)) errors.push(`${asset} is missing from the offline cache`);
   }
   if (!sw.includes(`tiny-taps-v${releaseVersion}`)) {
     errors.push(`Service-worker cache does not match displayed version ${releaseVersion}`);
