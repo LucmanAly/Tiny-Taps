@@ -283,6 +283,7 @@ function showMenu(showAll = false) {
 
   for (const game of visible) {
     const card = el('button', 'menu-card', grid);
+    card.dataset.game = game.id;
     card.style.backgroundColor = ACCENTS[game.id] || '#ffffff';
     card.innerHTML = `<div class="card-icon">${game.icon}</div><div class="card-label">${game.title}</div>`;
     addTap(card, () => {

@@ -1,0 +1,256 @@
+// One driver per game: how a child would play it, and what must happen.
+// The test fails if a registered game has no driver, so adding a game means
+// saying here how it is played. `t` comes from harness.mjs.
+import assert from 'node:assert/strict';
+
+const won = async (t, id, n = 1) => t.until(
+  ([key, min]) => ((JSON.parse(localStorage.getItem('tinytaps-progress-v1') || '{}').games || {})[key] || {}).wins >= min,
+  [id, n],
+);
+
+// Tap choices until the round is won, wrong ones first where possible.
+async function choose(t, id, selector, isRight = null) {
+  const before = (await t.progress(id)).wins;
+  let list = await t.boxes(selector);
+  assert.ok(list.length >= 2, `${id} should offer choices`);
+  if (isRight) list = [...list].sort((a, b) => isRight(a) - isRight(b));
+  for (const box of list) {
+    assert.ok(await t.makesSound(() => t.tap(box)), `${id} stayed silent on a tap`);
+    if ((await t.progress(id)).wins > before) return;
+  }
+  assert.fail(`${id}: no choice won the round`);
+}
+
+export const DRIVERS = {
+  boocrew: async t => {
+    const frame = t.page.frameLocator('iframe[title="Boo Crew"]');
+    await frame.locator('body').waitFor();
+    await t.sleep(900);
+    await t.tapAt(t.w / 2, t.h * 0.58);
+    await t.sleep(500);
+    assert.ok(await t.page.locator('.home-btn').isHidden(), 'Boo Crew uses its own home button');
+  },
+
+  babyboo: async t => {
+    await t.page.locator('.bb-loading').waitFor({ state: 'hidden' });
+    const hit = name => t.page.locator(`.bb-hit[data-target="${name}"]`).tap({ force: true });
+    await hit('basket');
+    await t.until(() => document.querySelector('.bb-world').dataset.held === 'candy');
+    await hit('monster');
+    await t.until(() => document.querySelector('.bb-world').dataset.shared === 'true');
+    assert.ok(await t.saved('tinytaps-babyboo-v1'), 'Baby Boo saves the adventure');
+  },
+
+  playhouse: async t => {
+    await t.page.waitForSelector('canvas');
+    await t.sleep(1800);
+    assert.ok(await t.makesSound(() => t.tapAt(t.w * 0.15, t.h * 0.8)), 'tapping the brother is silent');
+    await t.stroke([{ x: t.w * 0.8, y: t.h * 0.3 }, { x: t.w * 0.2, y: t.h * 0.3 }], { pause: 10 });
+    await t.sleep(300);
+  },
+
+  peekaboo: async t => {
+    for (const tile of await t.boxes('.peek-tile')) {
+      assert.ok(await t.makesSound(() => t.tap({ x: tile.x, y: tile.y + tile.h * 0.2 })), 'a tile was silent');
+    }
+    await won(t, 'peekaboo', 6);
+  },
+
+  sounds: t => choose(t, 'sounds', '.option-card'),
+  colors: t => choose(t, 'colors', '.balloon'),
+  shapes: t => choose(t, 'shapes', '.shape-opt'),
+  bigsmall: t => choose(t, 'bigsmall', '.options-row button'),
+  pattern: t => choose(t, 'pattern', '.options-row button'),
+
+  shadow: async t => {
+    const target = (await t.box('.shadow-target')).img;
+    await choose(t, 'shadow', '.option-card', b => b.img === target);
+  },
+
+  counting: async t => {
+    for (const item of await t.boxes('.count-item')) {
+      assert.ok(await t.makesSound(() => t.tap(item)), 'counting was silent');
+    }
+    await won(t, 'counting');
+  },
+
+  numberbook: async t => {
+    const number = () => t.page.locator('.number-book-number').textContent();
+    assert.equal((await number()).trim(), '0');
+    assert.ok(await t.makesSound(() => t.tap('.number-book-page')), 'the number was not spoken');
+    await t.until(() => document.querySelector('.number-book-number').textContent.trim() === '1');
+    await t.tap((await t.boxes('.number-book-tab'))[1]);
+    await t.until(() => document.querySelector('.number-book-tab:nth-child(2)').classList.contains('selected'));
+    assert.equal(await t.saved('tinytaps-number-book-mode'), 'big');
+  },
+
+  puzzle: async t => {
+    const slots = await t.boxes('.puzzle-slot');
+    const pieces = await t.boxes('.puzzle-piece');
+    const home = piece => slots.find(s => s.img === piece.img);
+    // One piece by tap-to-place, the rest by dragging.
+    await t.tap(pieces[0]);
+    await t.sleep(60);
+    await t.tap(home(pieces[0]));
+    await t.sleep(420);
+    for (const piece of pieces.slice(1)) { await t.drag(piece, home(piece)); await t.sleep(120); }
+    await won(t, 'puzzle');
+    await t.tap((await t.boxes('.puzzle-tab'))[1]);
+    await t.page.waitForSelector('.sb-slot');
+    assert.equal(await t.saved('tinytaps-puzzle-mode'), 'shapes');
+  },
+
+  feedme: async t => {
+    for (const food of await t.boxes('.food-item')) {
+      await t.tap(food);
+      await t.sleep(500);
+      if ((await t.progress('feedme')).wins) return;
+    }
+    assert.fail('no food was eaten');
+  },
+
+  coloring: async t => {
+    const pic = await t.box('.color-pic');
+    await t.tap((await t.boxes('.palette-dot'))[0]);
+    for (const [x, y] of [[0, 0], [-0.1, -0.15], [0.05, 0.1], [-0.15, -0.3]]) {
+      await t.tapAt(pic.x + pic.w * x, pic.y + pic.h * y);
+      await t.sleep(60);
+    }
+    const drafts = await t.savedJson('tinytaps-coloring-drafts', {});
+    assert.ok(Object.values(drafts).some(d => d && d.length), 'a filled region is kept as a draft');
+    await t.tap('.coloring-pictures-toggle');
+    await t.page.waitForSelector('.coloring-picture-button');
+    await t.tap('.coloring-sidebar-close');
+    await t.sleep(300);
+    await t.tap('.done-btn');
+    await t.until(() => JSON.parse(localStorage.getItem('tinytaps-gallery') || '[]').length > 0);
+  },
+
+  memory: async t => {
+    await t.sleep(1500);
+    const cards = await t.boxes('.memory-card');
+    const pairs = new Map();
+    cards.forEach(c => pairs.set(c.img, [...(pairs.get(c.img) || []), c]));
+    const [first, second] = [...pairs.values()];
+    await t.tap(first[0]);
+    await t.tap(second[0]);       // a miss: both turn back over
+    await t.sleep(1600);
+    for (const pair of pairs.values()) { await t.tap(pair[0]); await t.tap(pair[1]); await t.sleep(80); }
+    await won(t, 'memory', pairs.size);
+  },
+
+  music: async t => {
+    for (const bar of (await t.boxes('.music-bar')).slice(0, 5)) {
+      assert.ok(await t.makesSound(() => t.tap(bar)), 'a bar was silent');
+    }
+    const controls = await t.boxes('.music-ctl');
+    await t.tap(controls[2]);
+    await t.until(() => JSON.parse(localStorage.getItem('tinytaps-music-tunes') || '[]').length === 1);
+    assert.ok(await t.makesSound(() => t.tap(controls[1])), 'replay was silent');
+  },
+
+  bubbles: async t => {
+    const heard = await t.sounds();
+    for (let i = 0; i < 120 && await t.sounds() === heard; i++) {
+      await t.tapAt(t.w * (0.12 + 0.25 * (i % 4)), t.h * (0.3 + 0.1 * (i % 6)));
+    }
+    assert.ok(await t.sounds() > heard, 'no bubble popped');
+  },
+
+  stickers: async t => {
+    await t.tap((await t.boxes('.sticker-tab'))[1]);
+    await t.page.waitForSelector('.sticker-scene');
+    const tray = await t.boxes('.tray-sticker');
+    if (tray.length) {
+      await t.tap(tray[0]);
+      await t.until(() => (localStorage.getItem('tinytaps-sticker-scenes') || '').includes('"id"'));
+    }
+  },
+
+  sort: async t => {
+    for (const n of [0, 1]) {
+      await t.tap('.sort-item');
+      await t.sleep(60);
+      await t.tap((await t.boxes('.sort-bin'))[n]);
+      await t.sleep(900);
+      if ((await t.progress('sort')).wins) return;
+    }
+    assert.fail('neither home took the animal');
+  },
+
+  wash: async t => {
+    const c = await t.box('.wash-canvas');
+    const rows = Array.from({ length: 11 }, (_, i) => c.top + c.h * (0.04 + 0.092 * i));
+    const path = rows.flatMap((y, i) => (i % 2 ? [{ x: c.right - 4, y }, { x: c.left + 4, y }] : [{ x: c.left + 4, y }, { x: c.right - 4, y }]));
+    // One pass only thins the mud, so keep rubbing like a child would.
+    for (let pass = 0; pass < 8 && !(await t.progress('wash')).wins; pass++) await t.stroke(path, { step: 40, pause: 3 });
+    await won(t, 'wash');
+  },
+
+  trace: async t => {
+    // A tap can never finish a letter; following the path does.
+    await t.tapAt(t.w / 2, t.h / 2);
+    assert.equal((await t.progress('trace')).wins, 0);
+    const strokes = await t.page.$$eval('.trace-guide', guides => guides.map(g => {
+      const m = g.getScreenCTM(), total = g.getTotalLength();
+      return Array.from({ length: 41 }, (_, i) => {
+        const p = g.getPointAtLength(total * i / 40);
+        return { x: p.x * m.a + p.y * m.c + m.e, y: p.x * m.b + p.y * m.d + m.f };
+      });
+    }));
+    for (const points of strokes) { await t.stroke(points, { step: 8, pause: 0 }); await t.sleep(150); }
+    await won(t, 'trace');
+  },
+
+  animals: async t => {
+    // Only the pictured object answers, so try a few spots on it.
+    const photo = await t.box('.animals-photo');
+    const heard = await t.sounds();
+    for (const [x, y] of [[0, 0], [0, 0.15], [-0.15, 0.1], [0.15, 0.1], [0, -0.15]]) {
+      if (await t.sounds() === heard) await t.tapAt(photo.x + photo.w * x, photo.y + photo.h * y);
+      await t.sleep(120);
+    }
+    assert.ok(await t.sounds() > heard, 'the word was not spoken');
+    const name = await t.page.locator('.animals-label').textContent();
+    await t.stroke([{ x: t.w * 0.8, y: t.h * 0.5 }, { x: t.w * 0.2, y: t.h * 0.5 }]);
+    await t.until(old => document.querySelector('.animals-label').textContent !== old, name);
+    await t.sleep(300);
+    await t.tap('.words-config-button');
+    await t.page.locator('.words-mode-button').nth(1).tap();
+    await t.page.waitForSelector('.words-choice');
+    await t.sleep(500);
+    await choose(t, 'animals', '.words-choice');
+  },
+
+  vehicles: async t => {
+    for (const door of (await t.boxes('.tg-garage')).slice(0, 2)) {
+      assert.ok(await t.makesSound(() => t.tap(door)), 'a garage was silent');
+    }
+    await t.tap((await t.boxes('.sticker-tab'))[1]);
+    await t.page.waitForSelector('.tg-choice');
+    await t.sleep(700);
+    await choose(t, 'vehicles', '.tg-choice');
+  },
+
+  paintpots: async t => {
+    const drops = await t.boxes('.pp-drop');
+    await t.tap(drops[1]);
+    await t.sleep(700);
+    await t.tap(drops[2]);
+    await t.sleep(700);
+    for (let i = 0; i < 4; i++) { await t.tap('.pp-spoon'); await t.sleep(250); }
+    await t.page.waitForSelector('.pp-made');
+  },
+
+  faces: async t => {
+    const kinds = await t.boxes('.fc-kind');
+    for (const n of [0, 1, 2]) {
+      await t.tap(kinds[n]);
+      await t.sleep(120);
+      await t.tap((await t.boxes('.fc-item'))[0]);
+      await t.sleep(120);
+    }
+    const face = await t.savedJson('tinytaps-faces', {});
+    assert.ok(JSON.stringify(face).length > 30, 'the face is kept');
+  },
+};

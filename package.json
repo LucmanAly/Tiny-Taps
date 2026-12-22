@@ -8,6 +8,8 @@
     "check": "node scripts/check.mjs && node scripts/check-babyboo.mjs",
     "generate:animal-audio": "node scripts/generate-animal-audio.mjs",
     "generate:number-audio": "node scripts/generate-number-audio.mjs",
+    "test:games": "node scripts/test-games-browser.mjs",
+    "test:migration": "node scripts/test-migration-browser.mjs",
     "test:babyboo:browser": "node scripts/test-babyboo-browser.mjs"
   }
 }
