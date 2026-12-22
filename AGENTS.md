@@ -8,7 +8,13 @@ usable without reading.
 ## Folder map
 
 - `index.html` — app shell and PWA metadata links.
-- `js/app.js` — boot, menus, game shell, settings, navigation, and shared context.
+- `js/app.js` — boot only: registers the screens and starts the opening.
+- `js/shell/` — everything around the games: `screens.js` (the one `#screen`,
+  `go(view)`, cleanup, idle re-prompt), `menu.js` (menu, Who's playing),
+  `library.js` (learning stages, hidden games, Home/More groups, card tints),
+  `game.js` (Home, mute, the `ctx` a game receives), `settings.js` with
+  `settings-*.js` for its sections, `goodnight.js`, `splash.js`, `credits.js`,
+  `device.js` (offline worker, wake lock, storage size).
 - `js/games/` — one module per mini-game plus the registry in `js/games/index.js`.
 - `js/games/babyboo/` — `model.js` owns serializable item/boat/adventure rules; `peekaboo.js` owns interruptible round timing/choices; `grove.js` owns temporary musical-log responses and sound coalescing; `world.js` owns lifecycle, gestures, movement, scene transitions and accessible hit targets; `art.js` draws scenery and animates anchored approved cutouts. `assets/babyboo/manifest.json` records layers, pivots, joints and provenance; `docs/baby-boo/` contains the game brief, combined project bible and asset catalog.
 - `js/games/playhouse/` — Play House's world modules (camera/input, scenery art,
@@ -19,7 +25,7 @@ usable without reading.
 - `js/engine/` — audio, speech, dragging (with tap-to-place), rounds, progress,
   celebrations, stickers, calm & bedtime (`calm.js`), child profiles
   (`children.js`), and UI helpers.
-- `js/data/` — animal catalog, strings, trace catalogs (including the My Name
+- `js/data/` — animal catalog, trace catalogs (including the My Name
   helpers), Puzzle Fit Shape Builder blueprints (`builds.js`, whose `buildSvg`
   also draws the Sticker Book's toy stickers), and displayed version.
 - `css/main.css` — global screens, chrome, settings, safe areas, and shared controls.
@@ -36,6 +42,11 @@ usable without reading.
   from Commons recordings by `scripts/cut-playhouse-voices.py`.
 - `scripts/check.mjs` — import, offline-asset, manifest, voice-boundary, and
   Play House voice-clip checks.
+- `scripts/test-games-browser.mjs` (`npm run test:games`) — opens and plays every
+  registered game at phone and tablet size. Each game needs a driver in
+  `scripts/browser/drivers.mjs`. `scripts/test-migration-browser.mjs`
+  (`npm run test:migration`) — updates a two-child device full of 5.33 data and
+  checks nothing a child made is lost.
 - `sw.js` — offline precache and network-first code/cache-first media strategy.
 - `docs/ARCHITECTURE.md` — deeper system and game behavior reference.
 
@@ -99,7 +110,6 @@ Calm or reduced motion). These are Play House features, not extra games.
 - For Baby Boo continuation, start with `docs/baby-boo/NEXT_SESSION.md` and its linked current sources.
 - Baby Boo keeps the approved front-view cast and lavender house. Follow `docs/baby-boo/PROJECT_BIBLE.md`; no image generation or Sora. The original renderer/atlases were not supplied: preserve the extracted stock art and its shared anchors. Do not treat game adventures as Episode 1 history.
 - Computer voice and saved parent voice are separate systems.
-- `speech.speak` is intentionally silent legacy compatibility; do not re-enable it.
 - Computer voice uses `speech.speakWord` only in four gameplay modules:
   Counting tapped numbers, Big/Small round-start target, Trace It completed
   item name, and Play House interaction cues (one name each, routed through
@@ -119,7 +129,7 @@ Calm or reduced motion). These are Play House features, not extra games.
   toy), never sequence continuation, and never a single-choice quiz (the separate
   Shapes game already covers outline matching).
 - Bump `js/data/version.js` and the cache name in `sw.js` together for releases.
-- Add runtime files needed offline to `sw.js` and run `npm run check`.
+- Add runtime files needed offline to `sw.js` and run `npm run check`, `npm run test:games` and `npm run test:migration`.
 
 ## Display-mode constraints
 
@@ -133,15 +143,15 @@ Avoid transformed ancestors around fixed controls because they change containing
 | Topic | Read | Main code entry points |
 |---|---|---|
 | Voice or parent recordings | `docs/ARCHITECTURE.md` Voice and audio | `js/engine/speech.js` `speakWord`, `praise`, `encourage`; `js/engine/recordings.js` |
-| Navigation or game lifecycle | `docs/ARCHITECTURE.md` Navigation | `js/app.js` `clearScreen`, `showMenu`, `startGame`, `makeHomeButton` |
+| Navigation or game lifecycle | `docs/ARCHITECTURE.md` Navigation | `js/shell/screens.js` `go`, `openScreen`, `onLeave`; `menu.js` `showMenu`; `game.js` `startGame` |
 | Shared round behavior | `docs/ARCHITECTURE.md` Game architecture | `js/engine/roundgame.js` `makeRoundGame` |
 | Trace detection or catalogs | `docs/ARCHITECTURE.md` Trace It | `js/games/trace.js` `advanceSample`, `advanceTo`; `js/data/trace-items.js` |
 | Puzzle Fit modes | `docs/ARCHITECTURE.md` Puzzle Fit | `js/games/puzzle.js` `buildAnimals`, `buildShapes`, `layout`; `js/data/builds.js` |
 | Baby Boo adventure | `docs/baby-boo/GAME.md` and `ASSET_CATALOG.md` | `js/games/babyboo/model.js`, `world.js`, `art.js`; `scripts/check-babyboo.mjs`, `test-babyboo-browser.mjs` |
 | Play House world | `docs/ARCHITECTURE.md` Play House | `js/games/playhouse/world.js` `createWorld`; `kids.js`, `sky.js`, `home.js`, `garden.js`, `patch.js` `createPatch` |
-| Settings or local data | `docs/ARCHITECTURE.md` Settings | `js/app.js` `showSettings`, `showProgress`; `js/engine/progress.js` |
-| Children (profiles) | `docs/ARCHITECTURE.md` Children | `js/engine/children.js` `childKey`, `children`, `setActive`; `js/app.js` `showWhoIsPlaying`, `setupChildren` |
-| Calm mode, bedtime timer, keep mute | `docs/ARCHITECTURE.md` Calm and bedtime | `js/engine/calm.js`; `js/app.js` `showGoodnight`, `mixPool` |
+| Settings or local data | `docs/ARCHITECTURE.md` Settings | `js/shell/settings.js` `showSettings`; `settings-progress.js`; `js/engine/progress.js` |
+| Children (profiles) | `docs/ARCHITECTURE.md` Children | `js/engine/children.js` `childKey`, `children`, `setActive`; `js/shell/menu.js` `showWhoIsPlaying`; `settings-children.js` |
+| Calm mode, bedtime timer, keep mute | `docs/ARCHITECTURE.md` Calm and bedtime | `js/engine/calm.js`; `js/shell/goodnight.js`; `library.js` `mixPool` |
 | Tap-to-place dragging | `docs/ARCHITECTURE.md` Game architecture | `js/engine/drag.js` `makeDraggable`, `tapPlaceEnabled` |
 | Stickers and scenes | `docs/ARCHITECTURE.md` Sticker Book | `js/engine/stickers.js` `STICKER_SETS`, `recordWin`; `js/games/stickers.js` |
 | Safari, PWA, or safe areas | `docs/ARCHITECTURE.md` PWA and display modes | `css/main.css`; `sw.js` `install`, `activate`, `fetch` |

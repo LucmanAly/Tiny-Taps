@@ -2,7 +2,6 @@
 
 import { shuffle, pickN, cycler } from '../engine/rand.js';
 import { fadeSwap } from '../engine/ui.js';
-import { S } from '../data/strings.js';
 
 const SHAPES = [
   { id: 'circle',   name: 'circle',   d: 'M50 8 A42 42 0 1 1 49.9 8 Z', c: ['#ff9c8a', '#f04e3e'] },
@@ -47,7 +46,7 @@ const ICON = `
 </svg>`;
 
 function start(ctx) {
-  const { stage, audio, speech, celebrate, setReprompt, difficulty, recordOutcome } = ctx;
+  const { stage, audio, speech, celebrate, difficulty, recordOutcome } = ctx;
   let alive = true;
   let target = null;
   let busy = false;
@@ -64,10 +63,6 @@ function start(ctx) {
   row.style.paddingBottom = 'max(3vmin, env(safe-area-inset-bottom))';
   stage.appendChild(promptArea);
   stage.appendChild(row);
-
-  function say(first) {
-    if (target) speech.speak(S.shapesPrompt(target.name), { interrupt: false });
-  }
 
   function newRound(first) {
     const build = () => {
@@ -126,13 +121,11 @@ function start(ctx) {
       });
       row.appendChild(b);
     });
-    say(first);
     };
     if (first) build();
     else fadeSwap(row, build);
   }
 
-  setReprompt(() => say(false));
   newRound(true);
   return () => { alive = false; };
 }

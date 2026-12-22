@@ -34,10 +34,13 @@ runtime references to the other retired animal libraries.
 
 ## Application shell and module boundaries
 
-`index.html` provides `#app`, `#screen`, and the celebration Canvas, loads the
-two CSS files, and starts `js/app.js`. `js/app.js` imports the game registry and
-engine modules, owns screen transitions, and passes a small context object into
-each game's `start(ctx)` function. A game owns everything it adds to `ctx.stage`
+`index.html` provides `#app`, `#screen`, and the celebration Canvas, loads
+`css/main.css` and one stylesheet per game from `css/games/`, and starts
+`js/app.js`. That file only boots: it registers the screens in `js/shell/` and
+opens the first one. `js/shell/screens.js` owns `#screen`; `go(view, ...args)`
+shows a registered view (`splash`, `who`, `menu`, `game`, `goodnight`), so the
+views never import each other in circles. `js/shell/game.js` passes a small
+context object into each game's `start(ctx)` function. A game owns everything it adds to `ctx.stage`
 and returns a cleanup callback for timers, animation frames, listeners, or speech.
 
 The shared context contains `stage`, `audio`, `speech`, `celebrate`, `setReprompt`,
@@ -50,10 +53,8 @@ these services rather than reaching into the app shell.
 
 ### Computer voice boundary
 
-`js/engine/speech.js` deliberately separates active single-value synthesis from
-legacy narration. `speak()` returns a resolved promise without producing audio;
-old calls remain harmless so unrelated games do not need invasive rewrites.
-`speakWord()` is the only active computer-speech function during gameplay.
+`js/engine/speech.js` has one computer-speech function, `speakWord()`, for single
+number or name values. There is no sentence narration anywhere in the app.
 
 There are exactly four gameplay modules:
 
@@ -90,7 +91,7 @@ this prevents number names from inheriting a non-English system locale.
 
 Parent praise and encouragement are independent of computer speech. Settings
 records blobs with `MediaRecorder`; `js/engine/recordings.js` stores the `praise`
-and `encourage` categories in IndexedDB. At boot, `js/app.js` loads and decodes
+and `encourage` categories in IndexedDB. At boot, `js/shell/settings-voice.js` loads and decodes
 them through `js/engine/audio.js`, then registers their buffer names with
 `speech.setRecordedCategory()`.
 
@@ -102,8 +103,9 @@ computer-voice triggers.
 
 ### Other audio
 
-`js/engine/audio.js` owns Web Audio effects, decoded buffers, global volume, and
-per-game mute state. Things That Go adds one effect per vehicle (`siren`,
+`js/engine/audio.js` is the one sound module games use. Behind it,
+`js/engine/audio/core.js` owns decoded buffers, global volume and mute,
+`effects.js` every synthesized one-shot, and `weather.js` the rain and wind beds. Things That Go adds one effect per vehicle (`siren`,
 `beepBeep`, `puttPutt`, `chopChop`, `foghorn`, `jet`, `ringRing`, plus the
 existing `honk` and `toot`); Things That Go, Paint Pots and Silly Faces use
 effects only. The Play House vegetable patch adds `trickle` (pouring water),
@@ -127,25 +129,25 @@ when a clip is not loaded so the caller can fall back to the synthesized
 
 ## Navigation and lifecycle
 
-`showSplash()` unlocks audio on the first gesture and opens `showMenu()`, or
+`js/shell/splash.js` unlocks audio on the first gesture and opens `showMenu()`, or
 `showWhoIsPlaying()` first when more than one child is set up. With several
 children the menu shows the playing child's avatar chip (top-left; avatar only
 on phones), which returns to that chooser.
-`showMenu()` filters the registry by the selected learning profile and hidden
-games, builds the card grid, and anchors Settings, Mix, and Info controls.
+`showMenu()` asks `library.js` `menuGames()` for the games the learning stage,
+hidden games and bedtime allow, builds the card grid, and anchors Settings, Mix, and Info controls.
 Every preset profile includes Baby Boo and the Sticker Book; My First Words, Things That Go
 and Silly Faces are on the younger home screens, Paint Pots and Number Book on
 the older ones. While the bedtime timer is winding down, the menu shows only
 `calm.CALM_GAMES` (title "Wind-down time"), and `mixPool()` applies the same
 filter to Mix. `showGoodnight()` replaces any screen when the timer ends, and
-boot shows it instead of the splash while the goodnight lock is active.
+`go()` leads there instead of anywhere else while the goodnight lock is active.
 
 `startGame()` guards against multi-touch duplicate launches, clears the previous
 screen, creates the game stage and chrome, records a play, constructs `ctx`, and
 stores the cleanup returned by the game. Mix mode wraps cleanup with its own
 90-second switch timer.
 
-`clearScreen()` runs cleanup, cancels reprompts and computer speech, stops active
+Changing view (`openScreen()`) runs cleanup, cancels reprompts and computer speech, stops active
 buffer playback, and removes the prior DOM. `makeHomeButton()` returns to the
 menu immediately on one pointerdown; there is no hold timer.
 
@@ -158,7 +160,7 @@ speech and affects both Web Audio and speech synthesis through engine checks.
 Games with specialized gestures implement their own `start(ctx)`. Simple
 prompt/choice games can use `js/engine/roundgame.js` `makeRoundGame()`, which
 handles target construction, answer buttons, feedback, parent voice, progress,
-stickers, fade transitions, and reprompt registration.
+stickers, and fade transitions.
 
 `js/engine/drag.js` `makeDraggable()` (Feed Me, Sort It, Puzzle Fit Animals,
 Paint Pots) also provides tap-to-place: a press that moves less than 10 px in
@@ -705,7 +707,9 @@ builds a surprise face; the face button changes the base. The face persists in
 
 ## Settings and local state
 
-`js/app.js` `showSettings()` creates the modal dynamically. Its red sticky Close
+`js/shell/settings.js` `showSettings()` creates the modal dynamically; its larger
+sections live in `settings-children.js`, `settings-games.js`, `settings-voice.js`
+and `settings-progress.js`. Its red sticky Close
 button is the first control. Settings includes learning profile, volume, voice
 speed/voice selection, optional Mix, local progress, offline/install status,
 parent recordings, and per-game menu visibility.
@@ -782,8 +786,13 @@ Screen launch, in both orientations where the game supports them.
 
 ## Validation
 
-Run `npm run check` after every change (it normalizes Windows path separators
-and CRLF line endings, so it runs the same on every OS). It verifies relative JS imports, service
+Run `npm run check`, `npm run test:games` and `npm run test:migration` after every
+change. The two browser tests use the preinstalled Playwright Chromium: the first
+plays every registered game at phone and tablet size (drivers in
+`scripts/browser/drivers.mjs`), the second loads two children's saved data from
+version 5.33 (`scripts/browser/saved-family.mjs`) and checks every keepsake,
+hidden game and hand-made menu survives. `npm run check` (it normalizes Windows path separators
+and CRLF line endings, so it runs the same on every OS) verifies relative JS imports, service
 worker assets, animal media references, manifest icons, the four-game
 computer-speech boundary, the exact My First Words category partition, and that
 every Play House voice clip exists and is precached. Also

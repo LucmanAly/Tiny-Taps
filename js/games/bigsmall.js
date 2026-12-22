@@ -40,9 +40,8 @@ export default makeRoundGame({
       },
     }));
   },
-  speakPrompt(target, first, ctx) {
+  speakPrompt(target, ctx) {
     ctx.speech.speakWord(target.size === 'big' ? 'Big' : 'Small');
   },
-  reprompt() {},
   nextAnimalId: target => target.animal.id,
 });

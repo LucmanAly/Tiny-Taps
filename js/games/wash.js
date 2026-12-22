@@ -3,7 +3,6 @@
 
 import { ANIMALS, preloadSounds, displayArt } from '../data/animals.js';
 import { cycler } from '../engine/rand.js';
-import { S } from '../data/strings.js';
 
 const nextAnimal = cycler(ANIMALS);
 const CLEAR_TARGET = 0.78; // fraction of mud that must be rubbed away to finish
@@ -22,7 +21,7 @@ const ICON = `
 </svg>`;
 
 function start(ctx) {
-  const { stage, audio, speech, celebrate, setReprompt, recordOutcome } = ctx;
+  const { stage, audio, celebrate, recordOutcome } = ctx;
   let alive = true;
   let current = null;
   let done = false;
@@ -145,10 +144,8 @@ function start(ctx) {
     img.src = displayArt(current);
     if (current.sound) preloadSounds(audio, [current.id]);
     resize();
-    if (first) speech.speak(S.washIntro(current.name), { interrupt: false });
   }
 
-  setReprompt(() => speech.speak(S.washReprompt));
   newRound(true);
 
   return () => {

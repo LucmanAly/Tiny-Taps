@@ -2,7 +2,6 @@
 
 import { shuffle, pickN, cycler } from '../engine/rand.js';
 import { fadeSwap } from '../engine/ui.js';
-import { S } from '../data/strings.js';
 
 const COLORS = [
   { id: 'red',    name: 'red',    main: '#f04e3e', light: '#ff9c8a', dark: '#c02a1e' },
@@ -48,7 +47,7 @@ const ICON = `
 </svg>`;
 
 function start(ctx) {
-  const { stage, audio, speech, celebrate, setReprompt, difficulty, recordOutcome } = ctx;
+  const { stage, audio, speech, celebrate, difficulty, recordOutcome } = ctx;
   let alive = true;
   let target = null;
   const nextColor = cycler(COLORS);
@@ -60,10 +59,6 @@ function start(ctx) {
   row.style.display = 'flex';
   stage.appendChild(promptArea);
   stage.appendChild(row);
-
-  function say(first) {
-    if (target) speech.speak(S.colorsPrompt(target.name), { interrupt: false });
-  }
 
   function newRound(first) {
     const build = () => {
@@ -100,13 +95,11 @@ function start(ctx) {
       });
       row.appendChild(b);
     });
-    say(first);
     };
     if (first) build();
     else fadeSwap(row, build);
   }
 
-  setReprompt(() => say(false));
   newRound(true);
   return () => { alive = false; };
 }

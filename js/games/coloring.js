@@ -2,7 +2,6 @@
 // Original animal sketches use chunky outlines and large regions to fill.
 
 import { animal } from '../data/animals.js';
-import { S as TXT } from '../data/strings.js';
 import { childKey } from '../engine/children.js';
 
 // Finished pictures, saved as colored SVG snapshots.
@@ -511,7 +510,7 @@ function pagesFor(category) {
 }
 
 function start(ctx) {
-  const { stage, audio, speech, celebrate, setReprompt } = ctx;
+  const { stage, audio, celebrate } = ctx;
   let alive = true;
   let selected = PALETTE[3].color;
   let finishing = false;
@@ -852,7 +851,6 @@ function start(ctx) {
         <button type="button" class="big-btn gallery-close" aria-label="Close saved pictures">✕</button>
       </div>`;
     document.body.appendChild(galleryOverlay);
-    speech.speak(TXT.galleryIntro);
     // Saving is a hold (so a toddler's tap never opens a share sheet). The
     // PNG starts rendering on press and is shared on release, which keeps the
     // share call inside a real user gesture as iOS requires.
@@ -891,7 +889,7 @@ function start(ctx) {
     close.focus();
   }
 
-  async function loadPage(page, first = false) {
+  async function loadPage(page) {
     if (!alive) return;
     const request = ++pageRequest;
     currentPage = page;
@@ -951,7 +949,6 @@ function start(ctx) {
         audio.sparkle();
       });
     });
-    if (first) speech.speak(TXT.colorIntro(page.name), { interrupt: false });
     const a = animal(page.id);
     const sound = page.sound || (a && a.sound);
     if (sound) {
@@ -963,8 +960,7 @@ function start(ctx) {
   }
 
   renderPictures();
-  setReprompt(() => speech.speak(TXT.colorReprompt));
-  loadPage(currentPage, true);
+  loadPage(currentPage);
   return () => {
     alive = false;
     ++pageRequest;

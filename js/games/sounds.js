@@ -3,7 +3,6 @@
 import { SOUND_ANIMALS, preloadSounds, displayArt } from '../data/animals.js';
 import { shuffle, pickN, cycler } from '../engine/rand.js';
 import { fadeSwap } from '../engine/ui.js';
-import { S } from '../data/strings.js';
 
 const EAR_ICON = `
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -49,7 +48,6 @@ function start(ctx) {
   async function playTarget() {
     if (!target) return;
     listen.classList.add('playing');
-    speech.stop();
     await audio.play('animal:' + target.id, { maxDuration: 2.2 });
     listen.classList.remove('playing');
   }
@@ -76,8 +74,6 @@ function start(ctx) {
           busy = true;
           card.classList.add('zoom-win');
           celebrate.burst(e.clientX, e.clientY, { count: 26 });
-          await speech.speak(S.soundsYes(a.name));
-          if (!alive) return;
           await audio.play('animal:' + a.id, { maxDuration: 2.2 });
           if (!alive) return;
           const upcoming = nextAnimal();
@@ -94,7 +90,6 @@ function start(ctx) {
       });
       row.appendChild(card);
     });
-    if (first) await speech.speak(S.soundsIntro, { interrupt: false });
     await preloadSounds(audio, [target.id]);
     // A flaky load can leave no buffer with no visible error; retry once
     // before giving up so playback fires reliably every round.
@@ -104,11 +99,7 @@ function start(ctx) {
     if (alive) playTarget();
   }
 
-  setReprompt(() => {
-    speech.speak(S.soundsReprompt).then(() => {
-      if (alive && !busy) playTarget();
-    });
-  });
+  setReprompt(() => { if (alive && !busy) playTarget(); });
   newRound(true);
   return () => { alive = false; };
 }

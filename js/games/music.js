@@ -7,7 +7,6 @@
 // on this device). The instrument button swaps the notes for a real animal
 // recording sung up the scale — a mooing, barking, quacking xylophone.
 
-import { S } from '../data/strings.js';
 import { animal } from '../data/animals.js';
 import { childKey } from '../engine/children.js';
 
@@ -75,7 +74,7 @@ function chipSvg(tune) {
 }
 
 function start(ctx) {
-  const { stage, audio, speech, celebrate, setReprompt } = ctx;
+  const { stage, audio, celebrate } = ctx;
   let alive = true;
   let taps = 0;
   let instIndex = Math.max(0, INSTRUMENTS.findIndex(x => x.id === localStorage.getItem(childKey(INSTRUMENT_KEY))));
@@ -279,8 +278,6 @@ function start(ctx) {
   warm(inst());
   renderFavs();
   syncButtons();
-  speech.speak(S.musicIntro, { interrupt: false });
-  setReprompt(null);
   return () => {
     alive = false;
     stopPlayback();

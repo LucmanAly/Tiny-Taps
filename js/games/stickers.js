@@ -6,7 +6,6 @@
 // it back to the tray to take it out. Scenes are kept on this device.
 
 import { STICKER_SETS, TOTAL, earned, sticker, stickerArt, playSticker } from '../engine/stickers.js';
-import { S } from '../data/strings.js';
 import { addTap } from '../engine/ui.js';
 import { childKey } from '../engine/children.js';
 
@@ -121,7 +120,7 @@ function readScenes() {
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 function start(ctx) {
-  const { stage, audio, speech, celebrate, setReprompt } = ctx;
+  const { stage, audio, celebrate } = ctx;
   let alive = true;
   let view = VIEWS.some(v => v.id === localStorage.getItem(childKey(VIEW_KEY))) ? localStorage.getItem(childKey(VIEW_KEY)) : 'book';
   const have = new Set(earned());
@@ -191,7 +190,6 @@ function start(ctx) {
             if (!alive) return;
             wiggle(cell);
             playSticker(audio, item);
-            speech.speak(`Your ${item.name} sticker!`);
           });
         }
         grid.appendChild(cell);
@@ -396,8 +394,6 @@ function start(ctx) {
   }
 
   render();
-  speech.speak(S.stickerBook(have.size), { interrupt: false });
-  setReprompt(null);
   return () => {
     alive = false;
     if (cleanupView) cleanupView();

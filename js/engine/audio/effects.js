@@ -1,0 +1,409 @@
+// Every synthesized one-shot sound, from pop() to ringRing(). No downloads.
+
+import { ctx, master, ensureCtx, ensureNoise } from './core.js';
+
+/* ---------------- synthesized earcons ---------------- */
+
+function tone(freq, start, dur, { type = 'sine', vol = 0.25, glide = 0 } = {}) {
+  const t0 = ctx.currentTime + start;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  if (glide) osc.frequency.exponentialRampToValueAtTime(glide, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(master);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.05);
+}
+
+export function pop() {
+  ensureCtx();
+  tone(520, 0, 0.09, { type: 'triangle', vol: 0.35, glide: 900 });
+}
+
+export function boing() {
+  ensureCtx();
+  tone(300, 0, 0.25, { type: 'sine', vol: 0.3, glide: 150 });
+  tone(450, 0.06, 0.22, { type: 'sine', vol: 0.15, glide: 220 });
+}
+
+export function chime() {
+  ensureCtx();
+  [523.25, 659.25, 783.99].forEach((f, i) => tone(f, i * 0.09, 0.5, { vol: 0.22 }));
+}
+
+export function sparkle() {
+  ensureCtx();
+  [1046, 1318, 1568, 2093].forEach((f, i) => tone(f, i * 0.05, 0.25, { vol: 0.12 }));
+}
+
+export function tada() {
+  ensureCtx();
+  const notes = [523.25, 523.25, 523.25, 659.25, 783.99, 1046.5];
+  const times = [0, 0.12, 0.24, 0.36, 0.48, 0.66];
+  notes.forEach((f, i) => tone(f, times[i], i === notes.length - 1 ? 0.7 : 0.18, { type: 'triangle', vol: 0.22 }));
+  sparkleAt(0.66);
+}
+
+function sparkleAt(offset) {
+  [1568, 2093, 2637].forEach((f, i) => tone(f, offset + i * 0.06, 0.3, { vol: 0.1 }));
+}
+
+// Single musical note for the music game.
+export function note(freq) {
+  ensureCtx();
+  tone(freq, 0, 0.55, { type: 'triangle', vol: 0.32 });
+  tone(freq * 2, 0, 0.3, { type: 'sine', vol: 0.08 });
+}
+
+// A happy "yum!" bite — ascending triangle glide with a soft sparkle tail,
+// matching pop()'s positive character (was previously a descending square
+// wave, which read as an error buzzer rather than a reward).
+export function chomp() {
+  ensureCtx();
+  tone(240, 0, 0.09, { type: 'triangle', vol: 0.32, glide: 520 });
+  tone(600, 0.07, 0.16, { type: 'sine', vol: 0.16, glide: 950 });
+}
+
+/* --- opening-sequence earcons ---
+   Deliberately quieter than the in-game set: these play under an animation
+   rather than as feedback for something the child did, so they should colour
+   the scene without demanding attention. */
+
+// A soft, round footfall. Low and short so it reads as a cosy step on carpet
+// rather than a thud.
+export function footstep() {
+  ensureCtx();
+  tone(160, 0, 0.10, { type: 'sine', vol: 0.09, glide: 104 });
+}
+
+// Friendly two-note "hello" for the wave.
+export function greet() {
+  ensureCtx();
+  tone(523.25, 0, 0.15, { type: 'triangle', vol: 0.17 });
+  tone(698.46, 0.12, 0.24, { type: 'triangle', vol: 0.15 });
+}
+
+// The baby, tapped. Three quick rising blips with a little pitch jitter so
+// repeated taps are not identical — a happy babble rather than a literal
+// giggle, which oscillators cannot honestly manage.
+export function babble() {
+  ensureCtx();
+  const base = 620 + Math.random() * 90;
+  [0, 1, 2].forEach(i => {
+    const jitter = 0.94 + Math.random() * 0.12;
+    tone(base * (1 + i * 0.22) * jitter, i * 0.085, 0.14,
+      { type: 'triangle', vol: 0.15 - i * 0.015 });
+  });
+}
+
+// A proper laugh: five quick blips alternating up and down in pitch (rather
+// than babble()'s single upward run), each with its own small upward glide,
+// so it reads as a rhythmic chuckle. Used for the baby's biggest delighted
+// moments — still an oscillator, so still an approximation, but a busier one.
+export function giggle() {
+  ensureCtx();
+  const base = 700 + Math.random() * 60;
+  [0, 1, 2, 3, 4].forEach(i => {
+    const jitter = 0.96 + Math.random() * 0.08;
+    const f = base * (i % 2 === 0 ? 1 : 1.16) * jitter;
+    tone(f, i * 0.09, 0.11,
+      { type: 'triangle', vol: 0.16 - i * 0.012, glide: f * 1.12 });
+  });
+}
+
+// A calm, content sound — two soft rising tones, slower and lower than
+// giggle(). Used when the baby is settled but still awake (e.g. back in the
+// pen after a cart ride).
+export function coo() {
+  ensureCtx();
+  tone(480, 0, 0.32, { type: 'sine', vol: 0.14, glide: 520 });
+  tone(500, 0.22, 0.34, { type: 'sine', vol: 0.12, glide: 560 });
+}
+
+// The "drifting off to sleep" cue: two slow, quiet *descending* tones —
+// coo()'s mirror image in contour, so it reads as settling down rather than
+// perking up.
+export function sleepyCoo() {
+  ensureCtx();
+  tone(450, 0, 0.4, { type: 'sine', vol: 0.10, glide: 340 });
+  tone(430, 0.28, 0.42, { type: 'sine', vol: 0.08, glide: 300 });
+}
+
+// Airy rising sweep as the wand comes down — the wind-up before the magic.
+export function whoosh() {
+  ensureCtx();
+  tone(300, 0, 0.30, { type: 'sine', vol: 0.09, glide: 1250 });
+}
+
+// One rainbow band sweeping in. Called on a pentatonic scale so the notes
+// still sound sweet together when they overlap.
+export function shimmer(freq) {
+  ensureCtx();
+  tone(freq, 0, 0.45, { type: 'sine', vol: 0.12 });
+  tone(freq * 2, 0, 0.20, { type: 'sine', vol: 0.04 });
+}
+
+// Warm resolving chord as the logo settles. A gentle finish rather than a
+// fanfare, because the menu appears immediately afterwards.
+export function softFanfare() {
+  ensureCtx();
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+    tone(f, i * 0.055, 0.8, { type: 'triangle', vol: 0.12 }));
+}
+
+/* ---------------- sibling-moment earcons ----------------
+   Four more one-shot sounds, alongside the library above, for the "Play
+   Together" moments. Two (the rattle and the claps) want a percussive,
+   noise-based character that a pure oscillator can't honestly produce, so
+   they reuse the same white-noise buffer built for the weather beds
+   (`ensureNoise()`), played once through rather than looped. */
+
+// A single short, filtered, fast-decaying burst of noise — the building
+// block for both rattleShake() and clapClap() below.
+function noiseBurst(start, dur, { type = 'bandpass', freq = 2200, q = 1.2, vol = 0.22 } = {}) {
+  const t0 = ctx.currentTime + start;
+  const src = ctx.createBufferSource();
+  src.buffer = ensureNoise();
+  const filter = ctx.createBiquadFilter();
+  filter.type = type;
+  filter.frequency.value = freq;
+  filter.Q.value = q;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(filter).connect(g).connect(master);
+  src.start(t0, Math.random() * 1.5, dur + 0.02);
+}
+
+// Offering a toy. Warmer and slower than pop() — two soft rising notes
+// rather than one quick one.
+export function gentleGift() {
+  ensureCtx();
+  tone(440, 0, 0.22, { type: 'triangle', vol: 0.18 });
+  tone(587.33, 0.12, 0.3, { type: 'triangle', vol: 0.2 });
+}
+
+// Three short shaker-like bursts, close together.
+export function rattleShake() {
+  ensureCtx();
+  [0, 0.12, 0.24].forEach(t => noiseBurst(t, 0.09, { freq: 2600 + Math.random() * 600, vol: 0.2 }));
+}
+
+// Two sharp, close percussive clicks.
+export function clapClap() {
+  ensureCtx();
+  noiseBurst(0, 0.05, { type: 'highpass', freq: 1800, q: 0.7, vol: 0.28 });
+  noiseBurst(0.16, 0.05, { type: 'highpass', freq: 1800, q: 0.7, vol: 0.26 });
+}
+
+// A short duck-like blip: a fast down-then-up pitch bend on a square wave.
+export function quack() {
+  ensureCtx();
+  const t0 = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(340, t0);
+  osc.frequency.exponentialRampToValueAtTime(180, t0 + 0.07);
+  osc.frequency.exponentialRampToValueAtTime(260, t0 + 0.14);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+  osc.connect(g).connect(master);
+  osc.start(t0);
+  osc.stop(t0 + 0.2);
+}
+
+/* ---------------- Play House world earcons ----------------
+   Short, soft one-shots for things the child touches in the Play House world.
+   Like the sibling-moment set above, the textured ones reuse the shared
+   white-noise buffer rather than any recording. */
+
+// Leaves shaking: a short wash of filtered noise that swells and fades.
+export function rustle() {
+  ensureCtx();
+  [0, 0.07, 0.15].forEach((t, i) => noiseBurst(t, 0.16, { freq: 1500 + i * 500, q: 0.8, vol: 0.12 }));
+}
+
+// Feet landing in a puddle: a low wet burst with a falling plop under it.
+export function splash() {
+  ensureCtx();
+  noiseBurst(0, 0.22, { type: 'lowpass', freq: 1400, q: 0.7, vol: 0.32 });
+  noiseBurst(0.04, 0.16, { freq: 3200, q: 1, vol: 0.12 });
+  tone(420, 0, 0.18, { type: 'sine', vol: 0.12, glide: 160 });
+}
+
+// A gentle camera shutter for the sibling photos: two dry clicks.
+export function shutter() {
+  ensureCtx();
+  noiseBurst(0, 0.035, { type: 'highpass', freq: 2400, q: 0.8, vol: 0.3 });
+  noiseBurst(0.09, 0.05, { type: 'highpass', freq: 1700, q: 0.8, vol: 0.24 });
+}
+
+// One music-box note. `step` walks up a pentatonic scale so any sequence of
+// taps sounds like a tune.
+const BELL_SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+export function bell(step = 0) {
+  ensureCtx();
+  const f = BELL_SCALE[((step % BELL_SCALE.length) + BELL_SCALE.length) % BELL_SCALE.length];
+  tone(f, 0, 0.9, { type: 'sine', vol: 0.16 });
+  tone(f * 3, 0, 0.25, { type: 'sine', vol: 0.03 });
+}
+
+// Packing snow: a soft, low crunch.
+export function crunch() {
+  ensureCtx();
+  noiseBurst(0, 0.12, { type: 'lowpass', freq: 900, q: 0.6, vol: 0.28 });
+  noiseBurst(0.06, 0.1, { type: 'bandpass', freq: 1800, q: 1.4, vol: 0.12 });
+}
+
+// Something soft landing on the floor.
+export function thud() {
+  ensureCtx();
+  tone(140, 0, 0.14, { type: 'sine', vol: 0.22, glide: 70 });
+  noiseBurst(0, 0.06, { type: 'lowpass', freq: 600, q: 0.7, vol: 0.12 });
+}
+
+// A squeaky toy or pram wheel: a quick up-down chirp.
+export function squeak() {
+  ensureCtx();
+  tone(900, 0, 0.08, { type: 'triangle', vol: 0.14, glide: 1500 });
+  tone(1400, 0.08, 0.1, { type: 'triangle', vol: 0.11, glide: 900 });
+}
+
+// Drinking from a bottle: three little rising gulps.
+export function glug() {
+  ensureCtx();
+  [0, 0.22, 0.44].forEach(t => tone(260, t, 0.12, { type: 'sine', vol: 0.16, glide: 420 }));
+}
+
+/* --- Play House vegetable patch --- */
+
+// Water pouring from the watering can: a soft hiss with a bright droplet
+// blip. Called repeatedly while it pours, so each call is very short.
+export function trickle() {
+  ensureCtx();
+  noiseBurst(0, 0.16, { type: 'bandpass', freq: 2800 + Math.random() * 900, q: 2.2, vol: 0.06 });
+  tone(1300 + Math.random() * 900, 0.02, 0.07, { type: 'sine', vol: 0.035, glide: 2100 });
+}
+
+// A plant growing a stage: a little rising "pip-pop".
+export function sprout() {
+  ensureCtx();
+  tone(392, 0, 0.12, { type: 'triangle', vol: 0.16, glide: 587.33 });
+  tone(783.99, 0.09, 0.22, { type: 'sine', vol: 0.12 });
+}
+
+// Pulling something up out of the soil: a round "thwop" and a sparkle.
+export function pluck() {
+  ensureCtx();
+  noiseBurst(0, 0.07, { type: 'lowpass', freq: 700, q: 0.7, vol: 0.18 });
+  tone(170, 0, 0.14, { type: 'triangle', vol: 0.3, glide: 540 });
+  sparkleAt(0.12);
+}
+
+/* --- Play House garden and house --- */
+
+// A little bird's tweet: two quick upward whistles, pitched a touch
+// differently each time so a flock does not sound like one bird.
+export function chirp() {
+  ensureCtx();
+  const f = 2300 + Math.random() * 700;
+  tone(f, 0, 0.07, { type: 'sine', vol: 0.09, glide: f * 1.35 });
+  tone(f * 1.08, 0.1, 0.09, { type: 'sine', vol: 0.08, glide: f * 1.5 });
+}
+
+// A lamp's pull-cord switch.
+export function click() {
+  ensureCtx();
+  noiseBurst(0, 0.025, { type: 'highpass', freq: 3000, q: 0.8, vol: 0.22 });
+  tone(1900, 0, 0.03, { type: 'square', vol: 0.04 });
+}
+
+/* --- Shape Builder toys coming alive --- */
+
+// A friendly two-beep toy-car horn.
+export function honk() {
+  ensureCtx();
+  [0, 0.2].forEach(t => {
+    tone(392, t, 0.14, { type: 'square', vol: 0.06 });
+    tone(494, t, 0.14, { type: 'square', vol: 0.05 });
+  });
+}
+
+// A toy train whistle: two soft chords that each slide up a touch.
+export function toot() {
+  ensureCtx();
+  [0, 0.34].forEach(t => {
+    tone(587.33, t, 0.28, { type: 'triangle', vol: 0.14, glide: 622 });
+    tone(739.99, t, 0.28, { type: 'triangle', vol: 0.11, glide: 784 });
+  });
+}
+
+// Rocket lift-off: a low, soft rumble under a slow rising sweep.
+export function rumble() {
+  ensureCtx();
+  noiseBurst(0, 1.1, { type: 'lowpass', freq: 420, q: 0.7, vol: 0.28 });
+  tone(110, 0, 1.2, { type: 'sine', vol: 0.12, glide: 440 });
+}
+
+/* --- Things That Go: one friendly, distinct sound per vehicle --- */
+
+// Fire engine: a two-tone "nee-naw", twice.
+export function siren() {
+  ensureCtx();
+  [0, 0.5].forEach(t => {
+    tone(740, t, 0.24, { type: 'triangle', vol: 0.12 });
+    tone(587.33, t + 0.25, 0.24, { type: 'triangle', vol: 0.12 });
+  });
+}
+
+// School bus: two quick, high "beep beep"s.
+export function beepBeep() {
+  ensureCtx();
+  [0, 0.17].forEach(t => tone(880, t, 0.11, { type: 'square', vol: 0.05 }));
+}
+
+// Tractor: a slow, low putt-putt-putt.
+export function puttPutt() {
+  ensureCtx();
+  [0, 0.16, 0.32, 0.48, 0.64].forEach(t => {
+    tone(92, t, 0.1, { type: 'square', vol: 0.06 });
+    noiseBurst(t, 0.07, { type: 'lowpass', freq: 500, q: 0.8, vol: 0.12 });
+  });
+}
+
+// Helicopter: rotor chops speeding up a little.
+export function chopChop() {
+  ensureCtx();
+  for (let i = 0, t = 0; i < 9; i++, t += 0.13 - i * 0.004) {
+    noiseBurst(t, 0.06, { type: 'lowpass', freq: 900, q: 1, vol: 0.2 });
+  }
+}
+
+// Boat: a deep, round foghorn.
+export function foghorn() {
+  ensureCtx();
+  tone(130.81, 0, 0.9, { type: 'sawtooth', vol: 0.05 });
+  tone(130.81, 0, 0.9, { type: 'sine', vol: 0.12 });
+}
+
+// Aeroplane: a soft rising jet whoosh.
+export function jet() {
+  ensureCtx();
+  noiseBurst(0, 1.2, { type: 'bandpass', freq: 900, q: 0.6, vol: 0.18 });
+  tone(220, 0, 1.2, { type: 'sine', vol: 0.06, glide: 520 });
+}
+
+// Bicycle: a bright ring-ring bell.
+export function ringRing() {
+  ensureCtx();
+  [0, 0.16].forEach(t => {
+    tone(2093, t, 0.3, { type: 'sine', vol: 0.09 });
+    tone(2637, t, 0.22, { type: 'sine', vol: 0.05 });
+  });
+}

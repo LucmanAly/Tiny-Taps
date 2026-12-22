@@ -4,7 +4,6 @@
 import { ANIMALS, preloadSounds, displayArt } from '../data/animals.js';
 import { groupCycler } from '../engine/rand.js';
 import { fadeSwap } from '../engine/ui.js';
-import { S } from '../data/strings.js';
 
 const COVER_COLORS = [
   ['#ff8a70', '#e85c40'], ['#ffd54a', '#f0a416'], ['#7ed67e', '#4aa84a'],
@@ -45,7 +44,7 @@ const ICON = `
 </svg>`;
 
 function start(ctx) {
-  const { stage, audio, speech, celebrate, setReprompt, recordOutcome } = ctx;
+  const { stage, audio, celebrate, recordOutcome } = ctx;
   let alive = true;
   let revealed = 0;
   const nextSix = groupCycler(ANIMALS, 6);
@@ -77,10 +76,8 @@ function start(ctx) {
         const done = revealed === 6;
         const r = tile.getBoundingClientRect();
         celebrate.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 18 });
-        speech.stop();
         if (a.sound) await audio.play('animal:' + a.id, { maxDuration: 2.2 });
         if (!alive) return;
-        speech.speak(S.reveal(a.name));
         if (done) {
           setTimeout(() => {
             if (!alive) return;
@@ -91,13 +88,11 @@ function start(ctx) {
       });
       grid.appendChild(tile);
     });
-    if (first) speech.speak(S.peekabooIntro, { interrupt: false });
     };
     if (first) build();
     else fadeSwap(grid, build);
   }
 
-  setReprompt(() => speech.speak(S.peekabooReprompt));
   newRound(true);
 
   return () => { alive = false; };

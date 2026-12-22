@@ -5,7 +5,6 @@
 import { ANIMALS, preloadSounds } from '../data/animals.js';
 import { shuffle, pickN, cycler } from '../engine/rand.js';
 import { makeRoundGame } from '../engine/roundgame.js';
-import { S } from '../data/strings.js';
 
 const nextAnimal = cycler(ANIMALS);
 
@@ -36,12 +35,6 @@ export default makeRoundGame({
     const shadow = ctx.stage.querySelector('.shadow-target');
     if (shadow) shadow.classList.add('revealed');
     if (target.sound) await ctx.audio.play('animal:' + target.id, { maxDuration: 2.2 });
-  },
-  speakPrompt(target, first, ctx) {
-    ctx.speech.speak(S.shadowPrompt(target.name), { interrupt: false });
-  },
-  reprompt(target, ctx) {
-    if (target) ctx.speech.speak(S.shadowReprompt(target.name));
   },
   nextAnimalId: target => target.id,
 });

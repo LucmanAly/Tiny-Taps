@@ -5,7 +5,6 @@ import { ANIMALS, preloadSounds, displayArt } from '../data/animals.js';
 import { cycler, pickN } from '../engine/rand.js';
 import { makeDraggable } from '../engine/drag.js';
 import { fadeSwap } from '../engine/ui.js';
-import { S } from '../data/strings.js';
 
 const nextAnimal = cycler(ANIMALS);
 
@@ -67,7 +66,7 @@ const ICON = `
 </svg>`;
 
 function start(ctx) {
-  const { stage, audio, speech, celebrate, setReprompt, recordOutcome } = ctx;
+  const { stage, audio, speech, celebrate, recordOutcome } = ctx;
   let alive = true;
   let current = null;
   let placed = false;
@@ -136,13 +135,11 @@ function start(ctx) {
         },
       });
 
-      if (first) speech.speak(S.sortIntro, { interrupt: false });
     };
     if (first) build();
     else fadeSwap(tray, build);
   }
 
-  setReprompt(() => speech.speak(S.sortReprompt));
   newRound(true);
   return () => { alive = false; };
 }

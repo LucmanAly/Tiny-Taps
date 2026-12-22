@@ -9,7 +9,6 @@
 
 import { ANIMALS, FOODS, displayArt } from '../data/animals.js';
 import { BUILDS, buildSvg } from '../data/builds.js';
-import * as speech from './speech.js';
 import { childKey } from './children.js';
 
 const KEY = 'tinytaps-stickers';
@@ -89,7 +88,7 @@ function award(preferredId) {
   }
   const list = [...have, s.id];
   try { localStorage.setItem(childKey(KEY), JSON.stringify(list)); } catch (e) { /* storage full */ }
-  return { ...s, bookComplete: list.length === ALL.length };
+  return s;
 }
 
 // Call once per completed round, from anywhere in the app. Awards a sticker
@@ -111,5 +110,4 @@ export function showToast(s) {
   t.innerHTML = `${stickerArt(s)}<div class="sticker-toast-star">★</div>`;
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 2200);
-  if (s.bookComplete) speech.speak('You collected every sticker! Amazing!');
 }
