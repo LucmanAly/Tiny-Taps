@@ -41,8 +41,14 @@ usable without reading.
   piece's place), `pieces.js` (loose shapes with faces: carry, throw, spit out),
   `toy.js` (one toy: its painted parts, how it moves, its face, the pile of
   friends on top), `ride.js` (the ride after it wakes), `scenery.js` (the moving
-  world), `art.js` (what that world is painted with, in three lights), `face.js`,
+  world), `art.js` (what that world is painted with, in three lights),
   `cast.js` (who rides along, shape words, the animal bus).
+- `js/games/memory/` — Matching: `layout.js` (the blanket and everybody's place),
+  `cast.js` (pairs per level, lookalikes, the five places, lid colors), `art.js`
+  (places, blanket, hiding places, food, cake), `cloth.js` (the blanket as a
+  trampoline), `boxes.js` (one hiding place and who springs out of it), `hug.js`
+  (two that match), `sky.js` (from the clouds to the moon), `flight.js` (the
+  jumps, the moon, the fall), `cream.js` (the screen full of cream and the tongue).
 - `js/games/homes/` — Animal Homes: `layout.js` (every position and which home a
   point belongs to, shared by the picture and the game), `art.js` (the whole
   world in one drawing, in three lights), `cast.js` (who lives where).
@@ -56,7 +62,8 @@ usable without reading.
   (`children.js`), merged-game save migration (`migrate.js`), the storybook
   drawing kit shared by scenes drawn in code (`storybook.js`), scene particles
   (`fx.js`), smoke, flames and fireworks on a game's own canvas (`sparks.js`),
-  landscape pieces such as the barn, palms and trees (`scenery.js`), and UI helpers.
+  landscape pieces such as the barn, palms, pines and clouds (`scenery.js`), the
+  drawn face of things that come alive (`face.js`), and UI helpers.
 - `js/data/` — animal catalog, trace catalogs (including the My Name
   helpers), number lists, words and clip paths (`numbers.js`), Puzzle Fit Shape Builder blueprints (`builds.js`, whose `buildSvg`
   also draws the Sticker Book's toy stickers), and displayed version.
@@ -92,7 +99,7 @@ The current registry contains 20 games: these 19 and Boo Crew (at the end of thi
 4. Puzzle Fit — build a toy, then ride it. 3–6 shapes with faces rain into a toy box; dragged, thrown or tapped into its dashed hole each says its recorded name and turns into part of the toy (a circle becomes a wheel); a wrong hole spits it out again. The last piece wakes the toy and it drives, sails, swims or flies off: a tap jumps or steers, a held finger is a turbo, animals leap onto a wobbling pile on top, there are ramps, mud, whales, hoops and block towers, and a wall of shape blocks to smash at the end. 19 toys by level, eight worlds, three lights. The picture button swaps the toys for a bus whose windows wait for animals. Replaces Shapes; `js/games/puzzle.js` `start`, modules in `js/games/puzzle/`, blueprints in `js/data/builds.js`.
 5. Animal Care — one story per animal in one garden: wash it (every finger is a sponge that takes off exactly the mud it touches; then the shower waits, and only pours while a finger holds it), feed it (2–4 foods by level; a wrong one is pushed back and a thought bubble shows its favorite), take it home (2–3 of barn, pond, jungle and sky; whoever lives in a wrong one pops out and waves). Drag or tap throughout; replaces Wash the Animal, Feed Me and Sort It; `js/games/care.js` `start`, steps in `js/games/care/`.
 6. Coloring — pick sketches from a collapsible thumbnail sidebar (All or Characters; an overlay that starts closed on every screen), fill grouped regions including the parrot, Undo fills one at a time, unfinished pictures persist (and reopen) between visits, save with the separate Done button, and grown-ups hold ⤓ in the gallery to export a PNG; `js/games/coloring.js` `start`.
-7. Matching — find the matching animal-card pair; `js/games/memory.js` `start`.
+7. Matching — a picnic: animals drop onto the blanket in baskets, pots, eggs, presents or under silver domes, show themselves and hide. A tapped lid flies off and somebody shoots out on a spring; two that match hug as big as the screen, two that do not get a pie, a dizzy spin or a sneeze that lifts every lid. Then the blanket throws everybody to the moon and back into the cake, and a giant tongue licks the screen clean. Level 1 has 2–3 pairs and the missing one giggles, level 2 up to 5, some big and little, level 3 up to 6, some with a shadow; five places; `js/games/memory.js` `start`, modules in `js/games/memory/`.
 8. Music — free-play rainbow xylophone that remembers the tune just tapped (replay button lights the bars), keeps up to six tunes as chips, and can swap notes for a pitched animal recording; `js/games/music.js` `start`.
 9. Sticker Book — a book of three sticker sets (Animals, Shape Builder Toys, Treats) plus Farm, Jungle and Ocean scenes to decorate with earned stickers (tap or drag in, drag around, drag back to the tray to remove); `js/games/stickers.js` `start`, sets in `js/engine/stickers.js`.
 10. Big or Small — choose the requested size; `js/games/bigsmall.js` `makeRoundGame` config.
@@ -190,6 +197,7 @@ Avoid transformed ancestors around fixed controls because they change containing
 | Hide and Seek | `docs/ARCHITECTURE.md` Hide and Seek | `js/games/hideseek.js` `newRound`; `js/games/hideseek/layout.js` `layout`, `poses` |
 | Bubble Pop | `docs/ARCHITECTURE.md` Bubble Pop | `js/games/bubblepop.js` `nextRound`, `pop`; `js/games/bubblepop/eater.js`; `puppet.js` `makePuppet` |
 | Numbers | `docs/ARCHITECTURE.md` Numbers | `js/games/numbers/trip.js` `createTrip`, `setup`; `layout.js` `plan`, `measure`; `book.js` `openBook` |
+| Matching | `docs/ARCHITECTURE.md` Matching | `js/games/memory.js` `prepare`, `tapBox`, `gag`, `everybody`; `js/games/memory/boxes.js` `createBoxes`; `flight.js`; `cream.js` |
 | Animal Homes | `docs/ARCHITECTURE.md` Animal Homes | `js/games/homes.js`; `js/games/homes/layout.js` `layout` |
 | Merging games, saved data | `docs/ARCHITECTURE.md` Children | `js/engine/migrate.js` `MERGED`, `migrateSavedGames` |
 | Tap-to-place dragging | `docs/ARCHITECTURE.md` Game architecture | `js/engine/drag.js` `makeDraggable`, `tapPlaceEnabled` |

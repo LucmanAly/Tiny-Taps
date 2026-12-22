@@ -515,3 +515,48 @@ export function crackle() {
   noiseBurst(0, 0.16, { type: 'lowpass', freq: 1300, q: 0.7, vol: 0.26 });
   [0.12, 0.2, 0.26, 0.35, 0.41].forEach(at => noiseBurst(at, 0.035, { type: 'highpass', freq: 3200, q: 0.8, vol: 0.1 }));
 }
+
+/* --- Matching --- */
+
+// A jack-in-the-box let out: the spring wobbles up.
+export function spring(step = 0) {
+  ensureCtx();
+  const base = 210 * 2 ** (step / 12);
+  for (let i = 0; i < 6; i++) tone(base * (i % 2 ? 1.5 : 1) * (1 + i * 0.13), i * 0.05, 0.1, { type: 'triangle', vol: 0.24 - i * 0.028, glide: base * (i % 2 ? 1.1 : 1.7) * (1 + i * 0.13) });
+}
+
+// Off a trampoline: a deep stretch, then up, higher with every step.
+export function trampoline(step = 0) {
+  ensureCtx();
+  const f = 110 * 2 ** (step / 6);
+  tone(f, 0, 0.16, { type: 'sine', vol: 0.4, glide: f * 0.62 });
+  tone(f * 0.8, 0.12, 0.5, { type: 'triangle', vol: 0.3, glide: f * 4.6 });
+}
+
+// Falling a very long way.
+export function plummet(len = 1.3) {
+  ensureCtx();
+  tone(1700, 0, len, { type: 'sine', vol: 0.13, glide: 230 });
+}
+
+// Cream, right in the face.
+export function splat() {
+  ensureCtx();
+  tone(210, 0, 0.2, { type: 'sine', vol: 0.4, glide: 58 });
+  noiseBurst(0, 0.16, { type: 'lowpass', freq: 1500, q: 0.8, vol: 0.42 });
+  noiseBurst(0.07, 0.2, { type: 'bandpass', freq: 620, q: 1.4, vol: 0.24 });
+}
+
+// One long lick.
+export function slurp(len = 0.32) {
+  ensureCtx();
+  tone(170, 0, len, { type: 'sawtooth', vol: 0.05, glide: 620 });
+  tone(260, 0, len, { type: 'sine', vol: 0.16, glide: 980 });
+  noiseBurst(0, len, { type: 'bandpass', freq: 1500, q: 1.6, vol: 0.13 });
+}
+
+// Excuse me!
+export function burp() {
+  ensureCtx();
+  for (let i = 0; i < 9; i++) tone(92 + (i % 3) * 12 - i * 2, i * 0.048, 0.075, { type: 'sawtooth', vol: 0.2 - i * 0.012, glide: 66 });
+}

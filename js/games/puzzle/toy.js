@@ -3,7 +3,7 @@
 
 import { blit, ink, painted, rasterize } from '../../engine/storybook.js';
 import { buildBox } from './layout.js';
-import { drawFace } from './face.js';
+import { drawFace } from '../../engine/face.js';
 
 const near = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
 const BUNCH = [[-62, -118, '#ff5f5f'], [4, -150, '#ffd93c'], [66, -116, '#4fa8f5'], [-30, -176, '#5fd068'], [40, -190, '#ff7eb6'], [-84, -170, '#a875ec'], [88, -172, '#ff9f3c']];

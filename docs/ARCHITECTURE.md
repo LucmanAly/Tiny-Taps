@@ -426,8 +426,37 @@ precached offline.
 
 ### Matching
 
-`js/games/memory.js` creates two pairs of animal cards, locks while resolving a
-pair, leaves matches open, and flips misses back after gentle feedback.
+A picnic on one full-screen canvas. `js/games/memory.js` runs the round
+(`load -> drop -> find -> jump -> cream -> drop`), handles fingers and draws; the
+modules in `js/games/memory/` each own one thing and share its `world` object
+(size, clock, audio, `fx`, `sparks`, `L` the layout, `cloth`, `shake`, `after`
+and `feast`, which throws food).
+
+- `cast.js` `PLAN` says how many pairs each level has (one entry per round, the
+  last one repeats) and how the two of a pair differ: `twins`, `sizes` (a big and
+  a little one) or `shadow`. `alike` keeps lookalikes apart below level 3.
+- `layout.js` `measure(w, h, safe, n)` tries every number of rows and keeps the
+  one that gives everybody the most room.
+- `boxes.js` holds one body per animal: `empty` (not there yet), `in` (dropped in
+  with its lid off), `shut`, `out` (on its spring) and `found`. Lids, springs and
+  the hop of a box are little spring simulations, so any tap may interrupt any
+  other. `lidDown` and `peek` let a box open without counting as a choice.
+- Nothing is ever locked. `first` is the one that is out; a second one either
+  meets it (`meet` -> `hug.js`) or becomes `odd`, which plays `gag` and closes
+  both. A third tap closes an `odd` pair at once.
+- Only a slip is recorded as a miss: the other half had already been seen, and
+  there were more slips than pairs. A finished picnic is recorded with the names
+  of its animals.
+- `flight.js` moves the camera (`cam`, stage pixels up). The ground is drawn
+  shifted by it and `sky.js` places everything by height, with the moon at `MOON`
+  screens. Under `quietMotion()` they hop low and there is no moon.
+- `cream.js` covers the screen on a canvas of its own that fingers and then the
+  tongue rub out. The next picnic is prepared and opened underneath meanwhile.
+- `prepare` takes a new `visitNo`, so a picnic still being painted when the
+  screen turns is dropped. Turning keeps the same guests while they are being
+  looked for; a change of height alone (Safari's toolbar) waits for the next one.
+
+`root.look()` tells the browser test where everybody is and what is going on.
 
 ### Music
 

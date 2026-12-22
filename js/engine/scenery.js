@@ -44,6 +44,16 @@ export function palm(x, foot, tall, lean, s = 1) {
     + `<g fill="#8a5733" ${ink(2, 0.6)}><circle cx="${f1(cx - 9 * s)}" cy="${f1(top + 9 * s)}" r="${f1(9 * s)}"/><circle cx="${f1(cx + 9 * s)}" cy="${f1(top + 10 * s)}" r="${f1(9 * s)}"/></g>`;
 }
 
+// A fir with its foot at (x, y), white with snow if asked for.
+export const pine = (x, y, s, snow = true) => `<g transform="translate(${f1(x)},${f1(y)}) scale(${s})"><rect x="-6" y="-14" width="12" height="18" fill="#8a5733"/>${[[0, 40], [-26, 33], [-50, 25]].map(([dy, r]) => `<path d="M0,${dy - 52} L${r},${dy - 10} Q0,${dy - 2} ${-r},${dy - 10} Z" fill="#5f9f78" ${ink(2.5, 0.5)}/>${snow ? `<path d="M0,${dy - 52} L${r * 0.55},${dy - 29} Q${r * 0.2},${dy - 22} 0,${dy - 29} T${-r * 0.55},${dy - 29} Z" fill="#fff"/>` : ''}`).join('')}</g>`;
+
+// A whole cloud drawing, light on top and shaded below, about 210 wide.
+export function cloud(light, shade) {
+  const p = [[-70, 6, 34], [-34, -20, 42], [16, -30, 50], [62, -10, 40], [88, 10, 28]];
+  const at = grow => p.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + grow}"/>`).join('') + `<rect x="${-96 - grow}" y="${2 - grow}" width="${206 + grow * 2}" height="${36 + grow * 2}" rx="${18 + grow}"/>`;
+  return { vb: [-125, -95, 260, 150], body: `<g fill="${C.ink}" opacity=".3">${at(2.5)}</g><g fill="${light}">${at(0)}</g><path d="M-82,30 Q-50,14 -26,28 Q10,8 44,28 Q74,14 98,28 Q100,38 90,38 H-78 Q-90,38 -82,30 Z" fill="${shade}"/>` };
+}
+
 // The red barn, in its own 340 x 300 space with its foot at y = 250.
 export function barnShape() {
   const boards = [74, 96, 244, 266].map(x => `<path d="M${x},134 V244" stroke="#a63f33" stroke-width="2.5" opacity="0.6"/>`).join('');

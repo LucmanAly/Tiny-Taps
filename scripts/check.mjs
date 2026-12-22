@@ -430,6 +430,16 @@ for (const id of VISITORS) {
   if (!soundAnimal(id)) errors.push(`Shape Builder visitor ${id} needs an animal recording`);
 }
 if (TOKENS.length !== 6) errors.push('Puzzle Fit collects six different shapes');
+const picnic = await import('../js/games/memory/cast.js');
+for (const animal of picnic.CAST) {
+  if (!animal.face || !animal.mouth) errors.push(`Matching needs to know where the face and mouth of ${animal.id} are`);
+}
+for (const [level, { pairs }] of Object.entries(picnic.PLAN)) {
+  // Below level 3 no two pairs may look alike, so the cast must have enough strangers.
+  const strangers = picnic.CAST.reduce((list, one) => list.some(other => picnic.alike(one, other)) ? list : [...list, one], []);
+  if (Math.max(...pairs) > (level > 2 ? picnic.CAST : strangers).length) errors.push(`Matching level ${level} asks for more pairs than there are animals`);
+  if (Math.max(...pairs) * 2 > picnic.LIDS.length) errors.push(`Matching level ${level} needs more lid colors`);
+}
 for (const word of Object.values(SHAPE_WORDS)) {
   const clip = `assets/audio/animals/${word}.mp3`;
   if (!fs.existsSync(path.join(root, clip))) errors.push(`Recorded shape word missing: ${clip}`);

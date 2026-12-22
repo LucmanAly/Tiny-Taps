@@ -4,7 +4,7 @@
 // among the clouds or out in space.
 
 import { rasterize } from '../../engine/storybook.js';
-import { drawFace } from './face.js';
+import { drawFace } from '../../engine/face.js';
 import { MOODS, SKY, STRIP, cloudArt, decor, groundOf, strips } from './art.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;

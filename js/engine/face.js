@@ -1,5 +1,5 @@
-// Eyes and a mouth, drawn live, so that everything in the game with a face can
-// follow a finger, blink, laugh, get dizzy or sleep.
+// Eyes and a mouth, drawn live on a game's canvas, so that anything with a face
+// can follow a finger, blink, laugh, get dizzy or sleep.
 
 const LINE = '#3a3357';
 

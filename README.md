@@ -14,7 +14,7 @@ nothing to buy, works offline once loaded:
 4. **Puzzle Fit** — shapes with faces tumble into a toy box; drag, throw or tap each one into its hole and it turns into part of a toy: a circle becomes a wheel. Then the toy wakes up and goes for a ride. Drive, sail, dive or fly it over ramps, through mud and hoops and off a whale's back, pick up animals who pile up on the roof, and smash through a wall of blocks. Nineteen toys, from a car and a submarine to a dinosaur and a house that flies away under balloons. A picture button brings the animal bus, whose windows wait for the right animals
 5. **Animal Care** — a muddy friend jumps in the tub: scrub off the mud, hold the shower to rinse it, find its favorite lunch, then take it home to its family
 6. **Coloring** — choose any sketch from the picture sidebar (including a parrot), fill complete grouped regions, and save with a separate Done button to an in-app gallery
-7. **Matching** — flip four cards, find the two matching friends
+7. **Matching** — a picnic where everybody hides in baskets, pots, eggs, presents or under silver lids. Tap a lid and somebody shoots out on a spring; find the same one again and the two leap into each other's arms. Two that do not match get a cream pie, a dizzy spin or a sneeze that lifts every lid. When all have found each other the blanket throws them up to the moon and back down into the cake, and somebody licks the screen clean. Two to six pairs; later some are a big one and a little one, or one and its shadow
 8. **Music** — a rainbow xylophone; pure free play
 9. **Stickers** — big wins award animal stickers into a collection book
 10. **Big or Small** — tap the big (or little) version of the animal
@@ -54,8 +54,8 @@ Tiny Taps 3.0 adds three developmentally focused menu presets:
 - **Early Learner (2½–3½ years)** — colors, shapes, sounds and first puzzles
 - **Growing Thinker (3½–4½ years)** — patterns, sorting, tracing and memory
 
-Parents can still make a custom menu. Bubble Pop, Shapes, Hide and Seek,
-Numbers, Matching and Patterns automatically adjust among three difficulty
+Parents can still make a custom menu. Bubble Pop, Puzzle Fit, Hide and
+Seek, Numbers, Matching and Patterns automatically adjust among three difficulty
 levels based on recent play. A private parent view shows favorite games,
 completed activities and concepts currently being practiced. This history
 never leaves the device and can be reset at any time.
@@ -98,6 +98,9 @@ and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
+- **v5.40** — Matching is a picnic: animals shoot out of baskets, pots, eggs and
+  presents, twins hug, and every round ends with a flight to the moon and a
+  landing in the cake. Two to six pairs, five places. Its progress stays.
 - **v5.39** — Puzzle Fit replaces Shapes: every toy is built from shapes with
   faces and then goes for a ride. Six new toys (hot-air balloon, flying saucer,
   kite, submarine, monster truck, dinosaur), which are stickers too, an animal bus

@@ -410,17 +410,42 @@ export const DRIVERS = {
     await t.until(() => JSON.parse(localStorage.getItem('tinytaps-gallery') || '[]').length > 0);
   },
 
+  // Level 1: a pair that does not match, then every pair, the flight to the
+  // moon, wiping the cream, and the next picnic.
   memory: async t => {
-    await t.sleep(1500);
-    const cards = await t.boxes('.memory-card');
-    const pairs = new Map();
-    cards.forEach(c => pairs.set(c.img, [...(pairs.get(c.img) || []), c]));
-    const [first, second] = [...pairs.values()];
-    await t.tap(first[0]);
-    await t.tap(second[0]);       // a miss: both turn back over
-    await t.sleep(1600);
-    for (const pair of pairs.values()) { await t.tap(pair[0]); await t.tap(pair[1]); await t.sleep(80); }
-    await won(t, 'memory', pairs.size);
+    const look = () => t.page.evaluate(() => document.querySelector('.mm').look());
+    const calm = (extra = 'true') => t.until(`(() => { const l = document.querySelector('.mm').look(); return l.state === 'find' && !l.odd && !l.hugging && l.boxes.every(b => b.state !== 'in') && (${extra}); })()`, null, PATIENT);
+    await calm();
+    const { boxes, pairs } = await look();
+    const by = id => boxes.filter(b => b.id === id), ids = [...new Set(boxes.map(b => b.id))];
+    assert.equal(ids.length, pairs);
+    for (const id of ids) assert.equal(by(id).length, 2, `${id} has no other half`);
+    // Everybody fits on the screen and can be hit with a small finger.
+    for (const b of boxes) assert.ok(b.s >= 90 && b.x - b.s * 0.45 > 0 && b.x + b.s * 0.45 < t.w && b.y > 60 && b.y < t.h, 'a box is too small or off the screen');
+
+    assert.ok(await t.makesSound(() => t.tapAt(by(ids[0])[0].x, by(ids[0])[0].y)), 'a lid was silent');
+    await t.until(() => document.querySelector('.mm').look().waiting !== null);
+    await t.tapAt(by(ids[1])[0].x, by(ids[1])[0].y);
+    await t.until(() => document.querySelector('.mm').look().odd);
+    await calm('l.boxes.every(b => b.state === "shut")');
+    assert.equal((await t.progress('memory')).misses, 0, 'a first look is not a mistake');
+
+    for (const [n, id] of ids.entries()) {
+      for (const b of by(id)) { await t.tapAt(b.x, b.y); await t.sleep(120); }
+      await t.until(k => Number(document.querySelector('.mm').dataset.found) === k, n + 1, PATIENT);
+      if (n + 1 < ids.length) await calm();
+    }
+    await won(t, 'memory');
+    await t.until(() => (document.querySelector('.mm').look().flight || {}).up > 100, null, PATIENT);
+    assert.ok(await t.makesSound(() => t.tapAt(t.w / 2, t.h / 2)), 'a tap in the air was silent');
+    await t.until(() => (document.querySelector('.mm').look().flight || {}).bonked, null, PATIENT);
+    await t.until(() => document.querySelector('.mm').dataset.state === 'cream' && document.querySelector('.mm').look().cream !== null, null, PATIENT);
+    await t.sleep(500);
+    await t.stroke([{ x: t.w * 0.2, y: t.h * 0.4 }, { x: t.w * 0.8, y: t.h * 0.5 }], { pause: 12 });
+    assert.ok((await look()).cream > 0, 'a finger should wipe the cream off');
+    await t.until(() => document.querySelector('.mm').look().licking, null, PATIENT);
+    await t.until(() => Number(document.querySelector('.mm').dataset.round) === 2 && document.querySelector('.mm').dataset.state === 'find', null, PATIENT);
+    assert.deepEqual(await t.page.evaluate(() => window.__spoken), [], 'Matching does not speak');
   },
 
   music: async t => {

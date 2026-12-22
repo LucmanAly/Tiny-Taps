@@ -10,7 +10,7 @@ import { rasterize } from '../../engine/storybook.js';
 import { pick, randFloat as rand } from '../../engine/rand.js';
 import { TOKENS, riders } from './cast.js';
 import { blockArt, hayArt, rampArt } from './art.js';
-import { drawFace } from './face.js';
+import { drawFace } from '../../engine/face.js';
 import { flies, isWater, waves } from './scenery.js';
 import { loadImage } from './toy.js';
 

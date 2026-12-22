@@ -5,7 +5,7 @@ import { ink, painted, rasterize } from '../../engine/storybook.js';
 import { quietMotion } from '../../engine/calm.js';
 import { randFloat as rand } from '../../engine/rand.js';
 import { chunky, loadImage } from './toy.js';
-import { drawFace } from './face.js';
+import { drawFace } from '../../engine/face.js';
 
 const near = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
 const dark = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 < 110; };

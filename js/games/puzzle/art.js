@@ -3,7 +3,7 @@
 // plus the toy box, the blocks and small things by the road. Drawings follow
 // engine/storybook.js: { vb, body }.
 
-import { barnShape, leafyTree, palm } from '../../engine/scenery.js';
+import { barnShape, cloud, leafyTree, palm, pine } from '../../engine/scenery.js';
 import { PALETTE as C, f1, flowerHead, ink, painted, rng } from '../../engine/storybook.js';
 import { TOKENS } from './cast.js';
 
@@ -37,7 +37,6 @@ const strip = (h, body) => ({ vb: [0, -h, STRIP, h + 20], body: painted(body, { 
 
 const house = (x, y, s, wall, roof) => `<g transform="translate(${f1(x)},${f1(y)}) scale(${s})"><rect x="-24" y="-32" width="48" height="34" rx="3" fill="${wall}" ${ink(3)}/><path d="M-32,-30 L0,-58 L32,-30 Z" fill="${roof}" ${ink(3)}/><rect x="-7" y="-18" width="14" height="20" rx="3" fill="#9a6440"/><rect x="11" y="-22" width="9" height="9" rx="2" fill="#fff3b0"/></g>`;
 const windmill = (x, y, s) => `<g transform="translate(${f1(x)},${f1(y)}) scale(${s})"><path d="M-17,2 L-10,-70 H10 L17,2 Z" fill="#fff4e0" ${ink(3)}/><path d="M-13,-68 Q0,-90 13,-68 Z" fill="${C.roof}" ${ink(3)}/><rect x="-6" y="-20" width="12" height="22" rx="4" fill="#9a6440"/>${[20, 110, 200, 290].map(a => `<path transform="translate(0,-68) rotate(${a})" d="M0,0 L-5,-14 V-52 H9 V-14 Z" fill="#fffaf0" ${ink(2.5)}/>`).join('')}<circle cy="-68" r="5" fill="#9a6440"/></g>`;
-const pine = (x, y, s, snow = true) => `<g transform="translate(${f1(x)},${f1(y)}) scale(${s})"><rect x="-6" y="-14" width="12" height="18" fill="#8a5733"/>${[[0, 40], [-26, 33], [-50, 25]].map(([dy, r]) => `<path d="M0,${dy - 52} L${r},${dy - 10} Q0,${dy - 2} ${-r},${dy - 10} Z" fill="#5f9f78" ${ink(2.5, 0.5)}/>${snow ? `<path d="M0,${dy - 52} L${r * 0.55},${dy - 29} Q${r * 0.2},${dy - 22} 0,${dy - 29} T${-r * 0.55},${dy - 29} Z" fill="#fff"/>` : ''}`).join('')}</g>`;
 
 function landFar(mood) {
   const c = LIGHT[mood].far, r = rng(5);
@@ -145,12 +144,8 @@ export function strips(scene, mood) {
 
 /* ---------------- small things ---------------- */
 
-export function cloudArt(mood) {
-  const c = { day: ['#ffffff', '#d5eaf8'], sunset: ['#fff4ea', '#f6cfcf'], night: ['#c9cdf2', '#9ba4dc'] }[mood];
-  const p = [[-70, 6, 34], [-34, -20, 42], [16, -30, 50], [62, -10, 40], [88, 10, 28]];
-  const at = grow => p.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + grow}"/>`).join('') + `<rect x="${-96 - grow}" y="${2 - grow}" width="${206 + grow * 2}" height="${36 + grow * 2}" rx="${18 + grow}"/>`;
-  return { vb: [-125, -95, 260, 150], body: `<g fill="${C.ink}" opacity=".3">${at(2.5)}</g><g fill="${c[0]}">${at(0)}</g><path d="M-82,30 Q-50,14 -26,28 Q10,8 44,28 Q74,14 98,28 Q100,38 90,38 H-78 Q-90,38 -82,30 Z" fill="${c[1]}"/>` };
-}
+const CLOUD = { day: ['#ffffff', '#d5eaf8'], sunset: ['#fff4ea', '#f6cfcf'], night: ['#c9cdf2', '#9ba4dc'] };
+export const cloudArt = mood => cloud(...CLOUD[mood]);
 export function decor(scene) {
   if (scene === 'snow') return [
     { vb: [-26, -80, 52, 90], body: painted(pine(0, 4, 0.62), { wobble: false }) },
