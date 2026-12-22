@@ -62,9 +62,15 @@ export function registerViews(map) {
   for (const [name, show] of Object.entries(map)) views.set(name, show);
 }
 
+// Something that must not interrupt a child: runs in place of the menu the
+// next time a game is left.
+let afterGame = null;
+export function whenGameEnds(fn) { afterGame = fn; }
+
 // Shows a registered view. Once bedtime has come, every way in leads to the
 // goodnight screen until a grown-up unlocks it.
 export function go(name, ...args) {
   if (calm.goodnightLocked()) name = 'goodnight';
+  if (name === 'menu' && view === 'game' && afterGame) return afterGame();
   return views.get(name)(...args);
 }

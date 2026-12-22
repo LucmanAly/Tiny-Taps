@@ -2,6 +2,7 @@
 // unlocking, zoom gestures, and the offline service worker.
 
 import * as audio from '../engine/audio.js';
+import { whenGameEnds } from './screens.js';
 
 const OFFLINE_KEY = 'tinytaps-offline-ready';
 
@@ -71,12 +72,13 @@ export function setupDevice() {
 }
 
 function registerOffline() {
-  let reloadingForUpdate = false;
+  // The offline copy takes over once it is downloaded. The first one belongs to
+  // the version already running; an update is loaded when the child leaves the
+  // game, never in the middle of it.
+  const isUpdate = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     localStorage.setItem(OFFLINE_KEY, '1');
-    if (reloadingForUpdate) return;
-    reloadingForUpdate = true;
-    location.reload();
+    if (isUpdate) whenGameEnds(() => location.reload());
   });
 
   navigator.serviceWorker.register('sw.js').then(reg => {

@@ -886,7 +886,9 @@ lists what has been done, so a parent's later choices are never undone.
 `manifest.webmanifest` runs with `display: fullscreen`, relative scope/start URL,
 and portrait/landscape support. `sw.js` precaches the shell, modules, styles,
 animal art/audio, and icons. Code requests are network-first with offline cache
-fallback; immutable media is cache-first. Release changes must bump both
+fallback; immutable media is cache-first. When the offline copy of a new version
+takes over, the app reloads the next time a game is left (`whenGameEnds()` in
+`screens.js`), never during one; a first visit does not reload at all. Release changes must bump both
 `js/data/version.js` and the service-worker cache name.
 
 Mobile Safari and standalone iOS PWAs report viewport and safe-area geometry

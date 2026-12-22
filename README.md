@@ -102,7 +102,7 @@ and the supplied artwork and photos are not licensed for reuse.
 - **v5.38** — Numbers replaces Counting and Number Book: a rocket for every
   number from 1 to 20, with a countdown, a flight, planets and number
   fireworks. The number book is one tap away. Progress and menu choices from the
-  two old games carry over.
+  two old games carry over. An app update no longer interrupts a game.
 - **v5.37** — Bubble Pop replaces Bubbles and Colors: hungry sharks, bubbles to
   blow, swipe and chain, and recorded color and size words. Progress and menu
   choices from the two old games carry over.
