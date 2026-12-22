@@ -702,3 +702,45 @@ export function jingle() {
   ensureCtx();
   [783.99, 659.25, 783.99, 1046.5, 987.77, 783.99].forEach((f, i) => { tone(f, i * 0.13, 0.26, { type: 'triangle', vol: 0.13 }); tone(f * 2, i * 0.13, 0.12, { type: 'sine', vol: 0.05 }); });
 }
+
+/* --- Silly Faces --- */
+
+// A wet nose, an ear or a mouth, slapped onto a face.
+export function slap() {
+  ensureCtx();
+  noiseBurst(0, 0.05, { type: 'bandpass', freq: 2600, q: 0.7, vol: 0.4 });
+  tone(420, 0, 0.09, { type: 'triangle', vol: 0.3, glide: 130 });
+  tone(240, 0.07, 0.12, { type: 'sine', vol: 0.2, glide: 380 });
+}
+
+// A rubber band that lets go.
+export function twang() {
+  ensureCtx();
+  for (let i = 0; i < 9; i++) tone(170 + (i % 2 ? 46 : 0) - i * 6, i * 0.045, 0.07, { type: 'sawtooth', vol: 0.2 - i * 0.02 });
+  tone(520, 0, 0.16, { type: 'triangle', vol: 0.26, glide: 170 });
+}
+
+// A light bulb that cannot take the high note any longer.
+export function glass() {
+  ensureCtx();
+  noiseBurst(0, 0.07, { type: 'highpass', freq: 4200, q: 0.7, vol: 0.26 });
+  [0, 0.035, 0.08, 0.13, 0.2, 0.28].forEach(t => tone(2300 + Math.random() * 2600, t, 0.12, { type: 'sine', vol: 0.07 }));
+}
+
+// A cheek comes off a window.
+export function unstick() {
+  ensureCtx();
+  tone(180, 0, 0.3, { type: 'sawtooth', vol: 0.06, glide: 640 });
+  tone(700, 0.3, 0.09, { type: 'triangle', vol: 0.34, glide: 1400 });
+  noiseBurst(0.29, 0.06, { type: 'bandpass', freq: 1700, q: 0.9, vol: 0.3 });
+}
+
+// The very biggest one: it starts deep and does not want to stop.
+export function bigBurp(len = 1.3) {
+  ensureCtx();
+  for (let t = 0; t < len; t += 0.045) {
+    const k = t / len, f = 78 + Math.sin(k * 3.14) * 46 + Math.random() * 14;
+    tone(f, t, 0.075, { type: 'sawtooth', vol: 0.26 * (1 - k * 0.6), glide: f * 0.7 });
+    if (Math.random() < 0.6) noiseBurst(t, 0.05, { type: 'lowpass', freq: 620, q: 1.4, vol: 0.16 * (1 - k) });
+  }
+}

@@ -442,6 +442,26 @@ for (const file of [
   if (!sw.includes(`'${file}'`)) errors.push(`Service worker does not precache ${file}`);
 }
 
+// Silly Faces: a saved face must always find its head and its parts again, and
+// everybody in the front row needs a picture and, if they have one, their sound.
+const [{ FANS, LEVELS: SHOW_LEVELS, SHOWS, needs }, { HEADS }, { PARTS, KINDS, partsOf: partsOfKind }] = await Promise.all([
+  import('../js/games/faces/cast.js'), import('../js/games/faces/heads.js'), import('../js/games/faces/parts.js'),
+]);
+const OLD_FACE_IDS = ['kid', 'monster', 'potato', 'robot',
+  'eyes-round', 'eyes-googly', 'eyes-sleepy', 'eyes-cyclops', 'eyes-stars', 'nose-button', 'nose-clown', 'nose-carrot', 'nose-pig',
+  'mouth-smile', 'mouth-open', 'mouth-grin', 'mouth-tongue', 'hat-top', 'hat-party', 'hat-crown', 'hat-cap', 'hair-curly',
+  'extra-glasses', 'extra-moustache', 'extra-blush', 'extra-bunny', 'extra-bow'];
+const faceIds = [...HEADS, ...PARTS].map(o => o.id);
+for (const id of OLD_FACE_IDS) if (!faceIds.includes(id)) errors.push(`Silly Faces no longer knows ${id}, which children have saved`);
+if (new Set(faceIds).size !== faceIds.length) errors.push('Silly Faces has two things with one name');
+for (const kind of KINDS) if (partsOfKind(kind).length < 6) errors.push(`Silly Faces needs more to choose from: ${kind}`);
+for (const [level, { choices }] of Object.entries(SHOW_LEVELS)) if (choices > 4 || needs(Number(level)).some(kind => !KINDS.includes(kind))) errors.push(`Silly Faces level ${level} asks for too much`);
+if (SHOWS.length < 4) errors.push('Silly Faces needs four theatres');
+for (const file of FANS.flatMap(fan => [fan.art, fan.sound]).filter(Boolean)) {
+  if (!fs.existsSync(path.join(root, file))) errors.push(`Silly Faces misses ${file}`);
+  if (!sw.includes(`'${file}'`)) errors.push(`Service worker does not precache ${file}`);
+}
+
 const [{ BUILDS, VISITORS }, { ANIMALS: puzzleAnimals }, { TOKENS, WORDS: SHAPE_WORDS, busBuild }, effects] = await Promise.all([
   import('../js/data/builds.js'),
   import('../js/data/animals.js'),

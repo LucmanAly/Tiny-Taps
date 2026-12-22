@@ -6,3 +6,4 @@ export {
 } from './audio/core.js';
 export * from './audio/effects.js';
 export * from './audio/weather.js';
+export { sing } from './audio/voice.js';

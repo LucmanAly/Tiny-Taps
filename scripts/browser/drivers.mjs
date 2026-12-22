@@ -697,14 +697,93 @@ export const DRIVERS = {
   },
 
   faces: async t => {
+    const look = () => t.page.evaluate(() => document.querySelector('.fc').look());
+    const state = (name, ms = 25000) => t.until(s => document.querySelector('.fc').look().state === s, name, ms);
+    const act = (name, ms = 25000) => t.until(s => document.querySelector('.fc').look().act?.state === s, name, ms);
+    const inside = (x, y) => t.tapAt(Math.min(t.w - 4, Math.max(4, x)), Math.min(t.h - 4, Math.max(90, y)));
+    // Everything somebody holds up is thrown until the face is whole.
+    const dress = async () => {
+      await state('dress');
+      for (const until = Date.now() + 40000; (await look()).state === 'dress';) {
+        assert.ok(Date.now() < until, 'the face never got whole');
+        const { seats, busy, left } = await look(), seat = seats.find(o => o.part && o.right);
+        if (seat && !busy && left.length) assert.ok(await t.makesSound(() => t.tapAt(seat.x, seat.y)), 'a thrown part was silent');
+        await t.sleep(200);
+      }
+    };
+    const whole = (base, ...parts) => t.page.evaluate(async ([base, parts]) => {
+      const { PART } = await import('/js/games/faces/parts.js');
+      return { base, parts: parts.map(id => ({ id, x: PART.get(id).at[0], y: PART.get(id).at[1] })) };
+    }, [base, parts]);
+    const play = wish => t.page.evaluate(o => document.querySelector('.fc').play(o), wish);
+    const poke = async (done, ms = 30000) => {
+      for (const until = Date.now() + ms; !(done(await look())); ) {
+        assert.ok(Date.now() < until, `stuck: ${JSON.stringify((await look()).act)}`);
+        const l = await look(), some = l.act?.little, at = some && some[Math.floor(Math.random() * some.length)];
+        if (at) await inside(...at); else if (l.face) await inside(l.face.x, l.face.y);
+        await t.sleep(180);
+      }
+    };
+    const star = await whole('monster', 'eyes-googly', 'nose-clown', 'mouth-grin', 'hat-top');
+
+    if (t.w < 600) {
+      await t.page.evaluate(() => document.querySelector('.fc').next('sling'));
+      await dress();
+      await won(t, 'faces');
+      await act('ready');
+      const { face } = await look();
+      await t.stroke([{ x: face.x, y: face.y }, { x: face.x - 40, y: face.y + 90 }, { x: face.x - 60, y: face.y + 180 }], { step: 40 });
+      await act('glass');
+      await poke(l => l.faces === 1);
+      assert.equal((await t.savedJson('tinytaps-faces')).wall.length, 1, 'a face of the show is kept');
+      // The third one eats until it bursts, and then the animals dress up too.
+      await play({ faces: [star, star, star], act: 'feast' });
+      await poke(l => l.state === 'party', 45000);
+      for (const until = Date.now() + 30000; (await look()).party?.state === 'dress';) {
+        assert.ok(Date.now() < until, 'the party never ended');
+        const { left } = (await look()).party;
+        if (left[0]) await inside(...left[0]);
+        await t.sleep(120);
+      }
+      await t.until(() => Number(document.querySelector('.fc').dataset.shows) >= 1, null, 25000);
+      await state('dress');
+    } else {
+      for (const kind of ['opera', 'sneeze', 'many']) {
+        await play({ faces: [star, star, star], act: kind });
+        await state('act');
+        assert.equal((await look()).act.kind, kind);
+        if (kind === 'opera') await t.stroke([[0.3, 0.7], [0.6, 0.4], [0.5, 0.12], [0.4, 0.5]].map(([x, y]) => ({ x: x * t.w, y: y * t.h })), { step: 60 });
+        await poke(l => l.state !== 'act');
+      }
+    }
+
+    // The dressing room.
+    const wall = ((await t.savedJson('tinytaps-faces')) || {}).wall || [];
+    await t.tap('.view-switch');
+    await t.sleep(300);
     const kinds = await t.boxes('.fc-kind');
+    assert.equal(kinds.length, 5);
     for (const n of [0, 1, 2]) {
       await t.tap(kinds[n]);
       await t.sleep(120);
       await t.tap((await t.boxes('.fc-item'))[0]);
       await t.sleep(120);
     }
-    const face = await t.savedJson('tinytaps-faces', {});
-    assert.ok(JSON.stringify(face).length > 30, 'the face is kept');
+    const room = () => t.page.evaluate(() => document.querySelector('.fc-room').look());
+    const { parts } = await room();
+    assert.equal(parts.length, 3);
+    // Any part can be moved, and dropped on the tray to take it off.
+    const nose = parts[1], tray = (await t.boxes('.fc-tray'))[0];
+    await t.stroke([nose, { x: nose.x + 20, y: nose.y - 20 }, { x: nose.x + 40, y: nose.y - 40 }], { step: 30 });
+    assert.ok((await room()).parts[1].x > nose.x + 20, 'the nose moved');
+    const eyes = (await room()).parts[0];
+    await t.stroke([{ x: eyes.x - 24, y: eyes.y }, { x: (eyes.x + tray.x) / 2, y: (eyes.y + tray.y) / 2 }, tray], { step: 30 });
+    const kept = await t.savedJson('tinytaps-faces');
+    assert.equal(kept.parts.length, 2, 'the eyes came off');
+    assert.deepEqual(kept.wall || [], wall, 'the faces of the show stay');
+    await t.tap('.view-switch');
+    await state('dress');
+    assert.equal((await look()).face.parts.length, 2, 'the face from the mirror opens the show');
   },
+
 };

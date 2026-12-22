@@ -83,7 +83,15 @@ await Promise.all([
     await t.passIntro();
     await play(t, 'Ada');
     await t.open('faces');
-    assert.equal(await page.locator('.fc-parts > g').count(), 3);
+    // The face Ada made is the first star of the show, and stays as it was.
+    await t.until(() => document.querySelector('.fc')?.look().face);
+    const { base, parts } = await page.evaluate(() => document.querySelector('.fc').look().face), kept = JSON.parse(KEEPSAKES['tinytaps-faces']);
+    assert.deepEqual({ base, parts }, kept);
+    await page.locator('.view-switch').tap();
+    await t.until(() => document.querySelector('.fc-room'));
+    assert.deepEqual((await page.evaluate(() => document.querySelector('.fc-room').look())).face, kept);
+    const { wall, ...own } = await t.savedJson('tinytaps-faces');
+    assert.deepEqual(own, kept);
     assert.equal(await t.saved('tinytaps-gallery'), KEEPSAKES['tinytaps-gallery']);
   }),
 

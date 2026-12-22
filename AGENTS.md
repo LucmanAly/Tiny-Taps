@@ -67,6 +67,12 @@ usable without reading.
   wall or the glass), `model.js` (the plaster animal and what is painted of it),
   `tools.js` (balls, hose, brush), `alive.js` (the four things an animal does),
   `battle.js`, `cover.js` (the screen to wipe), `paper.js` (quiet finger painting).
+- `js/games/faces/` — Silly Faces: `show.js` (the round: a head lands, parts are
+  thrown, it wakes, acts, hangs), `pen.js` (a pen whose lines are rubber), `parts.js`
+  and `heads.js` (43 parts, 12 heads), `face.js` (one face that can be pulled),
+  `crowd.js` (the front row), `acts.js` (the five things a face does), `party.js`,
+  `cast.js` (who sits there, levels, the four theatres), `layout.js`, `art.js`, and
+  `mirror.js` (the quiet dressing room).
 - `js/games/homes/` — Animal Homes: `layout.js` (every position and which home a
   point belongs to, shared by the picture and the game), `art.js` (the whole
   world in one drawing, in three lights), `cast.js` (who lives where).
@@ -129,7 +135,7 @@ The current registry contains 20 games: these 19 and Boo Crew (at the end of thi
 15. My First Words — a funfair with a dragon that is a roller coaster. Words hang from balloons, the dragon says one, and the right one comes to life as big as the screen in one of 24 acts (a lion roars, the sea comes in for a whale, chairs pile up, a bed is a trampoline) before it jumps into a car on the dragon's back; a wrong one says its own name and whizzes off like a leaking balloon. When every car is taken the dragon rides: up the hill, down, loops, a pool, a yawning mountain and off into a bouncy castle, where each word is thrown up and named once more. Level 1 starts with a single word, level 3 shows up to four with lookalikes; missed words come back more often. The picture button opens the quiet picture cards (swipe, tap to hear, decks Animals, Shark Family, Objects or All behind ⚙), which open first near bedtime; `js/games/animals.js` `start`, modules in `js/games/words/`, words in `js/data/words.js`.
 16. Things That Go — a rescue town. The telephone rings, a bubble shows what went wrong and the garage opens 1–4 doors (by level); the wrong vehicle races once around the town, the right one bursts out and speeds through the street (a tap is a jump and a turbo). Then a finger does the job, one of nine: hose the naughty flames, dig a sleeping dinosaur out of a heap, hang a chain of friends under the helicopter, tug out a giant vegetable, draw the train's rails, feed litter to the garbage truck until it burps out a robot, swing the wrecking ball, sail through the flooded street and pull the plug, fly the plane through rain clouds until the sun comes out. After three jobs everybody is in the parade. At level 3 one call is only the sound of the vehicle; day, sunset, night and snow; `js/games/vehicles.js` `openTown`, modules in `js/games/vehicles/`.
 17. Paint Pots — a white art studio. Two paints, alive and with faces, leap into a big pot (tap, drag or throw), a finger stirs until it explodes in the new color and says its recorded name; with that color a huge plaster animal is painted exactly where a finger goes (paint balls, hose or giant brush) and comes alive: it shakes, bounces off the walls, paints a rainbow or bursts into nine. After three animals come a paint battle, a rainbow bomb and a screen to wipe clean. Level 1: every mix is right; level 2: a bubble asks for a color, a wrong one is a giant sneeze; level 3: white too, and the bubble shows a thing of that color. The picture button opens a quiet sheet where finger paints mix, which opens first near bedtime; `js/games/paintpots.js` `start`, modules in `js/games/paintpots/`.
-18. Silly Faces — dress up a face (kid, monster, potato, robot) with eyes, noses, mouths, hats and extras; tap to pop a part in place or drag it anywhere, tap parts to make them react, dice for a surprise face; `js/games/faces.js` `start`.
+18. Silly Faces — a theatre of rubber faces. A blank head lands on the stage and the animals in the front row throw eyes, noses, mouths and hats at it (tap or drag); the old part flies off onto somebody's own nose. Whole, the face wakes up and does one of five things as big as the screen: shot from a catapult against the glass, singing as high as the finger goes until the lamps burst, a giant sneeze that blows its own face off, eating until it burps a rainbow, or bursting into fifteen little faces that sing. After three faces the animals get silly noses too and a photograph. Any face can be pulled like chewing gum at any time. Level 1: everything fits; level 2: copy a poster, a wrong part is blown back; level 3: four mixed choices. The picture button opens the quiet dressing room (a mirror, a tray with 43 parts, 12 heads, dice), which opens first near bedtime; its face is saved and opens the show; `js/games/faces.js` `start`, modules in `js/games/faces/`.
 19. Animal Homes — sort animals into farm, jungle, sea and air: one full-screen world, one animal at a time in the middle, drag it or tap a place; it moves in and lives there. A wrong place is a joke (balloon, bubble, hay bounce, spin) and then a see-through copy shows the way. 4, 6 or 8 animals by level, then everybody dances and the light changes; `js/games/homes.js` `start`, modules in `js/games/homes/`.
 
 Play House also has a pet budgie beside the trampoline: tap its cage to open
@@ -177,7 +183,8 @@ Calm or reduced motion). These are Play House features, not extra games.
   records them on push.
 - Those triggers contain one number/name value only. Do not add instructions or computer praise.
   Trace It's My Name set says each letter, then the whole name on its last letter.
-- Silly Faces uses Web Audio effects only. Things That Go and Animal
+- Silly Faces has no words: Web Audio effects, animal recordings, and the recorded
+  children's laughs and sneezes of Play House. Things That Go and Animal
   Homes add animal recordings; no vehicle or category names are spoken.
 - Parent praise/encouragement uses `speech.praise` and `speech.encourage`; preserve it.
 - Authentic animal recordings and Web Audio effects are not computer narration.
@@ -220,6 +227,7 @@ Avoid transformed ancestors around fixed controls because they change containing
 | My First Words | `docs/ARCHITECTURE.md` My First Words | `js/games/words/fair.js` `choose`, `right`, `wrong`, `go`; `acts.js` `createAct`; `ride.js` `buildTrack`, `createRide`; `js/data/words.js` |
 | Things That Go | `docs/ARCHITECTURE.md` Things That Go | `js/games/vehicles/town.js` `newCall`, `right`, `wrong`, `startJob`; `fleet.js` `FLEET`, `createRig`; `jobs/kit.js` (what a job is) |
 | Paint Pots | `docs/ARCHITECTURE.md` Paint Pots | `js/games/paintpots/studio.js` `nextPicture`, `boom`, `hit`, `wake`; `cast.js` `mixOf`, `LEVELS`; `model.js` `mould`, `createModel`; `alive.js` `createAct` |
+| Silly Faces | `docs/ARCHITECTURE.md` Silly Faces | `js/games/faces/show.js` `nextFace`, `fling`, `wake`, `startAct`; `face.js` `createFace`; `pen.js` `createPen`; `acts.js` `createAct`; `mirror.js` |
 | Animal Homes | `docs/ARCHITECTURE.md` Animal Homes | `js/games/homes.js`; `js/games/homes/layout.js` `layout` |
 | Merging games, saved data | `docs/ARCHITECTURE.md` Children | `js/engine/migrate.js` `MERGED`, `migrateSavedGames` |
 | Tap-to-place dragging | `docs/ARCHITECTURE.md` Game architecture | `js/engine/drag.js` `makeDraggable`, `tapPlaceEnabled` |

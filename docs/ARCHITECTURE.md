@@ -105,11 +105,12 @@ computer-voice triggers.
 
 `js/engine/audio.js` is the one sound module games use. Behind it,
 `js/engine/audio/core.js` owns decoded buffers, global volume and mute,
-`effects.js` every synthesized one-shot, and `weather.js` the rain and wind beds. Things That Go has one effect per vehicle (`siren`,
+`effects.js` every synthesized one-shot, `voice.js` a singing voice, and `weather.js` the rain and wind beds. Things That Go has one effect per vehicle (`siren`,
 `beepBeep`, `puttPutt`, `chopChop`, `foghorn`, `jet`, `ringRing`, plus the
 existing `honk` and `toot`, and `digger`, `grinder`, `crane` and `jingle`) and one per
 kind of work (`hose`, `sizzle`, `scoop`, `strain`, `drain`, `crash`, `rollDoor`, `phone`,
-`rev`, `skid`); Paint Pots adds the recorded color words, Silly Faces uses effects only. The Play House vegetable patch adds `trickle` (pouring water),
+`rev`, `skid`); Paint Pots adds the recorded color words. Silly Faces has `slap`, `twang`, `glass`, `unstick`
+and `bigBurp`, and `voice.js` `sing()`: a voice without words that follows a finger, note by note. The Play House vegetable patch adds `trickle` (pouring water),
 `sprout` (a plant growing a stage) and `pluck` (pulling up a harvest); its
 garden and house add `chirp` (a bird's tweet) and `click` (the lamp's pull
 cord). Authentic animal sounds and the bundled My First Words
@@ -122,7 +123,8 @@ the real beads of her rattle, in `assets/audio/playhouse/`. They are wordless
 vocalisations cut from public-domain and Creative Commons recordings
 (`scripts/cut-playhouse-voices.py`, credits in `assets/CREDITS.md`), so like
 the animal recordings they are not computer narration and carry no words,
-instructions or praise. `audio.playVoice(name, { channel })` plays them over
+instructions or praise. Silly Faces lets its rubber faces laugh and sneeze with the same
+clips, higher or lower for each head. `audio.playVoice(name, { channel })` plays them over
 other sound instead of taking turns like `audio.play`: one at a time per
 channel, and softer while a parent recording is speaking. It returns false
 when a clip is not loaded so the caller can fall back to the synthesized
@@ -977,15 +979,44 @@ lets it choose, and `colorAt(x, y)` reads the paper.
 
 ### Silly Faces
 
-`js/games/faces.js` builds one SVG (viewBox −20 −40 240 280) with a base face
-(kid, monster, potato, robot) and up to 16 parts from five kinds (eyes, nose,
-mouth, hat, extra). Tapping a tray part places it at its usual spot, swapping a
-same-kind part already there; dragging places it anywhere. Placed parts drag
-in SVG space, react to taps by kind (blink, honk, chatter, hop, wiggle) and are
-removed by dropping them on the tray. The face blinks on its own, giggles when
-tapped, and celebrates the first time it has eyes, nose and mouth. The dice
-builds a surprise face; the face button changes the base. The face persists in
-`tinytaps-faces`.
+`js/games/faces.js` holds the icon, the picture button and the child's book of faces.
+The button swaps the theatre (`show.js`) for a quiet dressing room (`mirror.js`), which
+opens first near bedtime; the game is one of `calm.CALM_GAMES`. No words are spoken.
+
+**Saved faces.** `tinytaps-faces` is still `{ base, parts: [{ id, x, y }] }`, the face made
+in the dressing room, with every old id at its old place (`check.mjs` guards them). New is
+`wall`, the last three faces of the show; they never overwrite the one from the mirror.
+`book.star()` picks who opens the show: the face just made, otherwise one of these.
+
+**The rubber.** `pen.js` draws everything on a face. It cuts each outline into short pieces
+and moves every point through `bend`, so skin, eyes and hats stretch alike when
+`face.js` is pulled (`grab`, `pull`, `letGo`), hit (`knock`) or set trembling (`jelly`).
+`parts.js` has 43 parts (9 eyes, 8 noses, 8 mouths, 10 hats, 8 extras), each a drawing for
+a feeling (blink, look, open, react); `heads.js` 12 heads with their voice. `portrait()`
+paints a face into a small canvas for frames, the poster and crowds.
+
+**A show.** `load -> enter -> dress -> wake -> act -> hang`, three times, then
+`party -> close`. A blank head lands; three or four animals of the front row (`crowd.js`)
+hold parts up in bubbles. Tapped, one is thrown; dragged, it lands where it is let go.
+A part that was already there is knocked off and lands on somebody's own nose.
+
+**Levels.** `cast.js` `LEVELS`: at level 1 every part fits. At level 2 a poster shows whose
+face it has to be, one kind at a time; at level 3 the four choices are of any missing
+kind. A wrong part is blown back onto the nose of the animal that threw it. Outcomes: one
+`face` for each face at level 1, `part:<kind>` with a poster; a face that was already
+finished when the show opened is not counted.
+
+**The acts.** `acts.js`: `sling` (shot from a catapult, flat against the glass), `opera` (sings as
+high as the finger is, until the lamps burst), `sneeze` (tickled until eyes, nose and mouth
+fly off and come back in the wrong places), `feast` (eats whatever is thrown and burps a
+rainbow), `many` (pumped up until it bursts into 15 faces). Each comes once before any
+comes again, plays along with a finger, and goes on by itself when nobody helps.
+`party.js` then dresses five animals up and takes their photograph; the next of four theatres opens.
+
+A turned screen keeps the theatre, the finished faces and what is already on the current one.
+`quietMotion()` takes away the shaking and the camera flash and thins out the fireworks.
+`root.look()` tells the browser test what is where, `root.play({ base, act, show, faces, party })`
+and `root.next(act)` let it choose; `.fc-room` has its own `look()`.
 
 ## Settings and local state
 
@@ -1015,7 +1046,7 @@ because audio blobs are unsuitable for localStorage.
 before profiles existed keeps its data as child one (and the old Trace It name
 becomes child one's name). Per-child keys: progress, stickers and wins,
 Coloring gallery/drafts/last page/category, sticker scenes and view, Music
-tunes and instrument, Silly Faces, Play House photos, outfit and garden, learning
+tunes and instrument, Silly Faces' faces, Play House photos, outfit and garden, learning
 stage, hidden games and the custom menu groups, and each game's mode choice
 (My First Words, Puzzle Fit, Trace It category and width,
 the number book's mode, the number Numbers is at). Shared keys: volume, voice and

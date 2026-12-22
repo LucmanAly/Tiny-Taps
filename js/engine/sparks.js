@@ -102,13 +102,13 @@ export function createSparks(world) {
       audio.whistle();
       climbing.push({ x0, y0, x, y, shape, size, age: 0, ttl: 0.42 });
     },
-    burst(x, y, shape, size) {
+    burst(x, y, shape, size, r = size * 0.04) {
       const list = typeof shape === 'number' ? numeral(shape, world.font) : SHAPES[shape]();
       const color = RAINBOW[Math.floor(Math.random() * 6)], other = RAINBOW[Math.floor(Math.random() * 6)];
       const skip = world.quiet || sparks.length > 420 ? 2 : 1;
       list.forEach(([dx, dy], i) => {
         if (i % skip) return;
-        sparks.push({ x0: x, y0: y, dx: dx * size, dy: dy * size, x, y, px: x, py: y, age: 0, ttl: (typeof shape === 'number' ? 2.6 : 1.7) * rand(0.85, 1.1), color: i % 3 ? color : other, r: Math.max(3.2, size * 0.04) });
+        sparks.push({ x0: x, y0: y, dx: dx * size, dy: dy * size, x, y, px: x, py: y, age: 0, ttl: (typeof shape === 'number' ? 2.6 : 1.7) * rand(0.85, 1.1), color: i % 3 ? color : other, r: Math.max(3.2, r) });
       });
       audio.crackle();
     },

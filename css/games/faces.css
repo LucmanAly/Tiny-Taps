@@ -1,53 +1,34 @@
 /* ---------- silly faces ---------- */
-.fc-shell {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  display: flex;
-  align-items: stretch;
-  gap: 2vmin;
-  /* Clears the Home/mute row so the tray never sits under the mute button. */
-  padding: calc(max(1.5vmin, env(safe-area-inset-top)) + max(9vmin, 52px) + 1vmin) calc(env(safe-area-inset-right, 0px) + 2vmin) calc(env(safe-area-inset-bottom, 0px) + 2vmin) calc(env(safe-area-inset-left, 0px) + 2vmin);
-}
-.fc-stage {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.fc-svg {
-  height: 100%;
-  max-width: 100%;
-  aspect-ratio: 240 / 280;
-  overflow: visible;
+/* The theatre: everything is drawn on one canvas by js/games/faces/show.js.
+   The padding is only there to be read: how much room a notch or home bar takes. */
+.fc {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: #3b2553;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
-.fc-base { cursor: pointer; }
-.fc-part { cursor: grab; touch-action: none; }
-.fc-part.held { cursor: grabbing; }
-.fc-part.leaving { opacity: 0.45; }
-.fc-part-art, .fc-svg { transform-box: fill-box; transform-origin: 50% 50%; }
-.fc-pop { animation: pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.fc-blink { animation: fc-blink 0.28s ease-in-out; }
-@keyframes fc-blink { 50% { transform: scaleY(0.08); } }
-.fc-boop { animation: fc-boop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
-@keyframes fc-boop { 40% { transform: scale(1.35); } }
-.fc-chatter { animation: fc-chatter 0.6s ease-in-out; }
-@keyframes fc-chatter { 20%, 60% { transform: scaleY(1.45); } 40%, 80% { transform: scaleY(0.6); } }
-.fc-hop { animation: fc-hop 0.5s ease-out; }
-@keyframes fc-hop { 40% { transform: translateY(-16px) rotate(-6deg); } }
-.fc-wiggle { animation: fc-wiggle 0.5s ease-in-out; }
-@keyframes fc-wiggle { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
-.fc-poof { animation: sticker-poof 0.26s ease-in forwards; }
-.fc-svg.fc-wobble { animation: fc-wobble 0.5s ease-in-out; }
-@keyframes fc-wobble { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
-.fc-svg.fc-happy { animation: fc-happy 0.7s ease-out; }
-@keyframes fc-happy { 30% { transform: translateY(-14px) scale(1.04); } 60% { transform: translateY(0) scale(0.98); } }
+.fc-play, .fc .fx-layer, .fc-room .fx-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fc-play { touch-action: none; }
+.fc .fx-layer, .fc-room .fx-layer { z-index: 10; pointer-events: none; }
+
+/* The dressing room: a mirror, and a tray with every part. */
+.fc-room {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 2vmin;
+  background: linear-gradient(#ffd9ea, #ffeedd);
+  /* Clears the Home/mute row so the tray never sits under the mute button. */
+  padding: calc(max(1.5vmin, env(safe-area-inset-top)) + max(9vmin, 52px) + 1vmin) calc(env(safe-area-inset-right, 0px) + 2vmin) calc(env(safe-area-inset-bottom, 0px) + 2vmin) calc(env(safe-area-inset-left, 0px) + 2vmin);
+}
+.fc-glass { position: relative; flex: 1; min-width: 0; min-height: 0; }
+.fc-glass canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
 .fc-tools {
   position: absolute;
   left: 0;
@@ -61,7 +42,7 @@
   height: max(9vmin, 52px);
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 3px 0 rgba(58,51,87,0.15);
   display: flex;
   align-items: center;
@@ -69,7 +50,7 @@
   padding: 0;
   cursor: pointer;
 }
-.fc-tool svg { width: 64%; height: 64%; pointer-events: none; }
+.fc-tool svg { width: 68%; height: 68%; pointer-events: none; }
 .fc-tool:active { transform: scale(0.9); }
 .fc-tray-wrap {
   width: min(36vw, 340px);
@@ -85,17 +66,17 @@
 .fc-kinds { display: flex; justify-content: space-between; gap: 0.8vmin; }
 .fc-kind {
   flex: 0 1 auto;
-  width: min(11vmin, 58px);
-  height: min(11vmin, 58px);
+  width: min(13vmin, 66px);
+  height: min(13vmin, 66px);
   min-width: 40px;
   min-height: 40px;
   border: 3px solid transparent;
   border-radius: 16px;
   background: #fff;
-  padding: 6px;
+  padding: 3px;
   cursor: pointer;
 }
-.fc-kind svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.fc-kind canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
 .fc-kind.selected { background: var(--sun); border-color: #e8a416; }
 .fc-tray {
   flex: 1;
@@ -108,16 +89,17 @@
   touch-action: pan-y;
 }
 .fc-item {
-  aspect-ratio: 1.3;
   border: none;
   border-radius: 18px;
   background: #fff;
   box-shadow: 0 3px 0 rgba(58,51,87,0.14);
-  padding: 8px;
+  padding: 4px;
+  display: flex;
+  justify-content: center;
   cursor: grab;
   touch-action: pan-y;
 }
-.fc-item svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.fc-item canvas { width: min(100%, 96px); aspect-ratio: 1; display: block; pointer-events: none; }
 .fc-ghost {
   position: fixed;
   z-index: 930;
@@ -125,10 +107,10 @@
   pointer-events: none;
   filter: drop-shadow(0 8px 6px rgba(58, 51, 87, 0.3));
 }
-.fc-ghost svg { width: 100%; height: 100%; display: block; }
+.fc-ghost canvas { display: block; }
 @media (orientation: portrait) {
-  .fc-shell { flex-direction: column; }
+  .fc-room { flex-direction: column; }
   .fc-tray-wrap { width: 100%; }
-  .fc-tray { flex: none; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max(20vw, 84px); overflow-x: auto; overflow-y: hidden; touch-action: pan-x; }
+  .fc-tray { flex: none; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max(22vw, 88px); overflow-x: auto; overflow-y: hidden; touch-action: pan-x; padding-bottom: 4px; }
   .fc-item { touch-action: pan-x; }
 }
