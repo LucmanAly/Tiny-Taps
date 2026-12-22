@@ -365,6 +365,7 @@ const ASSETS = [
   'js/engine/recordings.js',
   'js/engine/progress.js',
   'js/engine/roundgame.js',
+  'js/engine/scenery.js',
   'js/engine/speech.js',
   'js/engine/stickers.js',
   'js/engine/storybook.js',

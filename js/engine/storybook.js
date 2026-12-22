@@ -75,7 +75,7 @@ function loadSvg(markup) {
   return new Promise(resolve => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
+    img.onerror = () => { console.error('A drawing could not be read'); resolve(null); };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
   });
 }

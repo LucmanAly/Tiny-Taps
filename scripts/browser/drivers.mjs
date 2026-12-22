@@ -116,6 +116,16 @@ export const DRIVERS = {
     for (let pass = 0; pass < 3 && await mudLeft(); pass++) await t.stroke(zigzag, { step: 34, pause: 3 });
     assert.equal(await mudLeft(), 0, 'rubbing all over should clean the animal');
 
+    // The shower comes down and waits: nothing pours until a child touches it.
+    const suds = () => t.page.$eval('.care', n => n.dataset.suds);
+    await t.until(() => document.querySelector('.care-shower.show'));
+    await t.sleep(1500);
+    assert.equal(await suds(), undefined, 'the shower ran by itself');
+    assert.equal(await t.page.$eval('.care', n => n.dataset.step), 'wash', 'the wash finished by itself');
+    assert.ok(await t.makesSound(() => t.tapAt(box.x, box.y)), 'the shower was silent');
+    const across = Array.from({ length: 8 }, (_, i) => ({ x: i % 2 ? box.right : box.left, y: box.top + box.h * 0.2 }));
+    await t.stroke(across, { step: 10, pause: 12 });
+
     await step('feed');
     await t.sleep(900);
     const name = await t.page.$eval('.care-actor img', n => n.alt);

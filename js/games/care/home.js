@@ -6,13 +6,14 @@ import { makeDraggable, tapPlaceEnabled } from '../../engine/drag.js';
 import { pick, pickN, shuffle } from '../../engine/rand.js';
 import { drawing } from '../../engine/storybook.js';
 import { displayArt } from '../../data/animals.js';
-import { barn, jungle, pond } from './art.js';
+import { barn, jungle, pond, treetop } from './art.js';
 import { residents } from './cast.js';
 
 const HOMES = [
   { habitat: 'farm', name: 'barn', art: barn },
   { habitat: 'water', name: 'pond', art: pond },
   { habitat: 'wild', name: 'jungle', art: jungle },
+  { habitat: 'air', name: 'sky', art: treetop },
 ];
 const CHOICES = [2, 2, 3];     // by level
 

@@ -1,34 +1,10 @@
 // Everything drawn in code for Animal Care: the garden, the wash tub, the
 // picnic blanket and the three homes, in the shared storybook style.
 
+import { barnShape, hill, leafyTree, palm } from '../../engine/scenery.js';
 import { PALETTE as C, f1, flowerHead, ink, painted, rng } from '../../engine/storybook.js';
 
 /* ---------------- the garden ---------------- */
-
-function leafyTree(x, y, s, r) {
-  const blobs = [[-34, -118, 34], [30, -122, 36], [0, -152, 40], [-52, -84, 28], [50, -86, 30], [0, -96, 42]];
-  const at = ([bx, by, br]) => `cx="${f1(x + bx * s)}" cy="${f1(y + by * s)}" r="${f1(br * s)}"`;
-  let leaves = '';
-  for (let i = 0; i < 16; i++) {
-    const [bx, by, br] = blobs[Math.floor(r() * blobs.length)];
-    const a = r() * 6.3, d = r() * br * 0.7;
-    leaves += `<path transform="translate(${f1(x + (bx + Math.cos(a) * d) * s)},${f1(y + (by + Math.sin(a) * d) * s)}) rotate(${f1(r() * 360)}) scale(${f1(s)})" d="M-7,0 Q0,-5 7,0 Q0,5 -7,0 Z" fill="${r() < 0.5 ? C.leaf[3] : '#5f9d4f'}" opacity="0.8"/>`;
-  }
-  return `<path d="M${f1(x - 10 * s)},${f1(y)} Q${f1(x - 5 * s)},${f1(y - 50 * s)} ${f1(x - 8 * s)},${f1(y - 96 * s)} H${f1(x + 8 * s)} Q${f1(x + 5 * s)},${f1(y - 50 * s)} ${f1(x + 11 * s)},${f1(y)} Z" fill="#a8774f" ${ink(2.5)}/>`
-    + blobs.map(b => `<circle ${at(b)} fill="none" ${ink(5, 0.5)}/>`).join('')
-    + blobs.map((b, i) => `<circle ${at(b)} fill="${C.leaf[i % 3]}"/>`).join('') + leaves;
-}
-
-function hill(w, y, amp, seed, fill, bottom) {
-  let d = `M0,${f1(bottom)} L0,${f1(y)}`;
-  const step = w / 12;
-  for (let x = step; x <= w + 1; x += step) {
-    const px = x - step;
-    const at = q => y - amp * (Math.sin(q / w * 7 + seed) * 0.6 + Math.sin(q / w * 3.1 + seed * 2) * 0.5);
-    d += ` Q${f1(px + step / 2)},${f1(at(px + step / 2) - amp * 0.12)} ${f1(x)},${f1(at(x))}`;
-  }
-  return `<path d="${d} L${f1(w)},${f1(bottom)} Z" fill="${fill}" ${ink(2.5, 0.35)}/>`;
-}
 
 // Where the lawn starts, as a share of the screen height.
 export const HORIZON = { portrait: 0.4, landscape: 0.46 };
@@ -168,7 +144,7 @@ export function plate() {
 }
 
 /* ---------------- home time ----------------
-   Three places, all 340 x 300 with the ground along the bottom. */
+   Four places, all 340 x 300 with the ground along the bottom. */
 
 const VB = [0, 0, 340, 300];
 
@@ -178,21 +154,12 @@ function island(fill, extra = '') {
 }
 
 export function barn() {
-  const boards = [74, 96, 244, 266].map(x => `<path d="M${x},134 V244" stroke="#a63f33" stroke-width="2.5" opacity="0.6"/>`).join('');
   let hay = '';
   const r = rng(9);
   for (let i = 0; i < 26; i++) hay += `<path d="M${f1(262 + r() * 58)},${f1(238 + r() * 30)} l${f1(-9 + r() * 18)},${f1(-9 + r() * 6)}" stroke="${r() < 0.5 ? '#d9a137' : '#fbe08c'}" stroke-width="3" stroke-linecap="round"/>`;
   return { vb: VB, body: painted(`
   ${island('#a9d880')}
-  <path d="M52,128 L52,250 H288 V128 Z" fill="#d95f4d" ${ink(3.5)}/>${boards}
-  <path d="M36,136 L84,60 L170,18 L256,60 L304,136 L284,146 L244,76 L170,42 L96,76 L56,146 Z" fill="#8f7d74" ${ink(3.5)}/>
-  <path d="M58,140 L98,78 L170,44 L242,78 L282,140 Z" fill="#e56f5b" ${ink(2.5, 0.5)}/>
-  <rect x="142" y="78" width="56" height="44" rx="6" fill="#6b3a2a" stroke="#fff4e0" stroke-width="7"/>
-  <path d="M146,118 Q156,98 170,106 Q184,96 194,118 Z" fill="#f2c14f" ${ink(2, 0.5)}/>
-  <rect x="106" y="146" width="128" height="104" fill="#5b3226" ${ink(3)}/>
-  <path d="M110,250 Q134,220 170,232 Q206,218 230,250 Z" fill="#f2c14f" ${ink(2, 0.4)}/>
-  <g fill="#e0725f" stroke="#fff4e0" stroke-width="7" stroke-linejoin="round"><path d="M104,146 L72,154 V252 L104,250 Z"/><path d="M236,146 L268,154 V252 L236,250 Z"/></g>
-  <path d="M100,144 H240" stroke="#fff4e0" stroke-width="9" stroke-linecap="round"/>
+  ${barnShape()}
   <path d="M250,258 Q250,226 290,226 Q330,226 330,258 Q330,272 290,272 Q250,272 250,258 Z" fill="#f2c14f" ${ink(2.5, 0.6)}/>${hay}
   <g ${ink(2.5, 0.55)} fill="#fff7ea"><rect x="8" y="232" width="62" height="8" rx="3"/><rect x="8" y="250" width="62" height="8" rx="3"/><path d="M14,264 V224 l7,-7 l7,7 V264 Z M42,264 V224 l7,-7 l7,7 V264 Z"/></g>`) };
 }
@@ -219,10 +186,6 @@ export function pond() {
 
 export function jungle() {
   const r = rng(3);
-  const frond = (x, y, a, len, fill) => `<path transform="translate(${x},${y}) rotate(${a})" d="M0,0 Q${len * 0.5},${-len * 0.34} ${len},0 Q${len * 0.5},${len * 0.12} 0,0 Z" fill="${fill}" ${ink(2.5, 0.55)}/>`;
-  const palm = (x, top, lean) => `<path d="M${x - 9},252 Q${x - 6 + lean},${(top + 252) / 2} ${x + lean * 1.4 - 6},${top} h12 Q${x + 9 + lean},${(top + 252) / 2} ${x + 11},252 Z" fill="#b98450" ${ink(3)}/>`
-    + [-168, -128, -76, -40, 2, 30, 158].map((a, i) => frond(x + lean * 1.4, top, a, 58 + (i % 3) * 7, C.leaf[i % 3])).join('')
-    + `<g fill="#8a5733" ${ink(2, 0.6)}><circle cx="${x + lean * 1.4 - 9}" cy="${top + 9}" r="9"/><circle cx="${x + lean * 1.4 + 9}" cy="${top + 10}" r="9"/></g>`;
   let bush = '';
   for (let i = 0; i < 15; i++) bush += `<circle cx="${f1(24 + i * 21)}" cy="${f1(196 + Math.abs(i - 7) * 2.6 + r() * 14)}" r="${f1(22 + r() * 10)}" fill="${['#4f9a48', '#5fae52', '#72bf5e'][i % 3]}" ${ink(2, 0.35)}/>`;
   let blooms = '';
@@ -230,11 +193,32 @@ export function jungle() {
   return { vb: VB, body: painted(`
   ${island('#8fcf6e')}
   <path d="M46,236 Q28,96 122,72 Q170,40 222,72 Q312,96 294,236 Z" fill="#3f8a4a" ${ink(3, 0.45)}/>
-  ${palm(90, 92, -9)}${palm(248, 74, 10)}
+  ${palm(90, 252, 160, -9)}${palm(248, 252, 178, 10)}
   ${bush}
   <path d="M112,250 Q106,150 170,146 Q234,150 228,250 Z" fill="#8a6a4e" ${ink(3.5)}/>
   <path d="M126,250 Q124,166 170,162 Q216,166 214,250 Z" fill="#33402f"/>
   <path d="M116,162 Q136,128 170,136 Q206,126 226,164 Q200,150 170,152 Q140,150 116,162 Z" fill="${C.leaf[1]}" ${ink(2.5, 0.5)}/>
   <path d="M136,150 q-3,26 5,40 M200,150 q5,20 -2,34" stroke="${C.leaf[2]}" stroke-width="5" fill="none" stroke-linecap="round"/>
   ${blooms}`) };
+}
+
+export function treetop() {
+  const puff = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"`;
+  const puffs = [[52, 246, 34], [98, 228, 42], [152, 240, 46], [206, 230, 44], [256, 240, 40], [296, 252, 30]];
+  const arcs = ['#f58b83', '#f9b769', '#f8e27c', '#a6d98b', '#8fc9ee', '#c3a5e6'];
+  let straw = '';
+  const r = rng(6);
+  for (let i = 0; i < 30; i++) straw += `<path d="M${f1(104 + r() * 118)},${f1(166 + r() * 30)} l${f1(14 + r() * 16)},${f1(-8 + r() * 15)}" stroke="${r() < 0.5 ? '#8a5a2c' : '#e0ae62'}" stroke-width="3" stroke-linecap="round"/>`;
+  return { vb: VB, body: painted(`
+  ${arcs.map((c, i) => `<path d="M${22 + i * 11},232 A${148 - i * 11},${168 - i * 11} 0 0 1 ${318 - i * 11},232" fill="none" stroke="${c}" stroke-width="12" opacity="0.8"/>`).join('')}
+  <path d="M58,190 Q120,178 170,196 Q230,184 292,168" stroke="${C.woodDark}" stroke-width="17" fill="none" stroke-linecap="round"/>
+  <path d="M250,178 Q262,150 284,140" stroke="${C.woodDark}" stroke-width="9" fill="none" stroke-linecap="round"/>
+  ${[[62, 180, 200], [82, 184, 250], [284, 142, 300], [296, 164, 20], [270, 156, 210], [48, 192, 160]].map(([x, y, a], i) => `<path transform="translate(${x},${y}) rotate(${a})" d="M0,0 Q18,-15 38,0 Q18,13 0,0 Z" fill="${C.leaf[i % 3]}" ${ink(2, 0.5)}/>`).join('')}
+  <path d="M98,164 Q168,190 238,164 Q236,216 168,220 Q100,216 98,164 Z" fill="#c08a4a" ${ink(3.5)}/>${straw}
+  <path d="M98,164 Q168,144 238,164 Q168,190 98,164 Z" fill="#7a4f28" ${ink(3)}/>
+  <g ${ink(2.5, 0.6)}><ellipse cx="146" cy="160" rx="15" ry="19" fill="#cfeaf7"/><ellipse cx="176" cy="157" rx="15" ry="20" fill="#ffe9c9"/><ellipse cx="204" cy="161" rx="14" ry="18" fill="#f9d4df"/></g>
+  <path d="M100,166 Q168,192 236,166 Q234,184 168,194 Q102,184 100,166 Z" fill="#c08a4a"/>
+  ${puffs.map(q => `${puff(...q)} fill="none" ${ink(5, 0.35)}/>`).join('')}
+  ${puffs.map(q => `${puff(...q)} fill="#ffffff"/>`).join('')}
+  <path d="M30,262 Q100,284 170,276 Q250,284 318,262 Q300,288 170,290 Q40,288 30,262 Z" fill="#dcebf6"/>`) };
 }
