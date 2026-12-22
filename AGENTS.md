@@ -73,6 +73,13 @@ usable without reading.
   `crowd.js` (the front row), `acts.js` (the five things a face does), `party.js`,
   `cast.js` (who sits there, levels, the four theatres), `layout.js`, `art.js`, and
   `mirror.js` (the quiet dressing room).
+- `js/games/music/` — Music: `concert.js` (the round: who joins, the song, a turn, the
+  bow), `songs.js` (six old songs, four ways to play them, `arrange`), `cast.js` (who
+  plays, which tone each animal sings, levels, the four festivals), `instruments.js`
+  (ten instruments and how each is held), `dancer.js` (one dancing animal with its
+  instrument), `crowd.js`, `lights.js` (floor, beams, speakers, notes), `layout.js`,
+  `art.js`, `turns.js` and `turns/` (one file for each of the five turns), `choir.js`
+  (the end), and `xylophone.js` (the quiet side).
 - `js/games/homes/` — Animal Homes: `layout.js` (every position and which home a
   point belongs to, shared by the picture and the game), `art.js` (the whole
   world in one drawing, in three lights), `cast.js` (who lives where).
@@ -81,7 +88,7 @@ usable without reading.
   wall, pet bird and cage (`petbird.js`), outside-fence visitors (`visitors.js`),
   the children's recorded voices in `voices.js`); the entry and its
   single voice trigger stay in `js/games/playhouse.js`.
-- `js/engine/` — audio, speech, dragging (with tap-to-place), rounds, progress,
+- `js/engine/` — audio (with `audio/band.js`, a whole band worked out in code), speech, dragging (with tap-to-place), rounds, progress,
   celebrations, stickers, calm & bedtime (`calm.js`), child profiles
   (`children.js`), merged-game save migration (`migrate.js`), the storybook
   drawing kit shared by scenes drawn in code (`storybook.js`), scene particles
@@ -125,7 +132,7 @@ The current registry contains 20 games: these 19 and Boo Crew (at the end of thi
 5. Animal Care — one story per animal in one garden: wash it (every finger is a sponge that takes off exactly the mud it touches; then the shower waits, and only pours while a finger holds it), feed it (2–4 foods by level; a wrong one is pushed back and a thought bubble shows its favorite), take it home (2–3 of barn, pond, jungle and sky; whoever lives in a wrong one pops out and waves). Drag or tap throughout; replaces Wash the Animal, Feed Me and Sort It; `js/games/care.js` `start`, steps in `js/games/care/`.
 6. Coloring — pick sketches from a collapsible thumbnail sidebar (All or Characters; an overlay that starts closed on every screen), fill grouped regions including the parrot, Undo fills one at a time, unfinished pictures persist (and reopen) between visits, save with the separate Done button, and grown-ups hold ⤓ in the gallery to export a PNG; `js/games/coloring.js` `start`.
 7. Matching — a picnic: animals drop onto the blanket in baskets, pots, eggs, presents or under silver domes, show themselves and hide. A tapped lid flies off and somebody shoots out on a spring; two that match hug as big as the screen, two that do not get a pie, a dizzy spin or a sneeze that lifts every lid. Then the blanket throws everybody to the moon and back into the cake, and a giant tongue licks the screen clean. Level 1 has 2–3 pairs and the missing one giggles, level 2 up to 5, some big and little, level 3 up to 6, some with a shadow; five places; `js/games/memory.js` `start`, modules in `js/games/memory/`.
-8. Music — free-play rainbow xylophone that remembers the tune just tapped (replay button lights the bars), keeps up to six tunes as chips, and can swap notes for a pitched animal recording; `js/games/music.js` `start`.
+8. Music — a festival of animals. Whoever is touched leaps up as big as the screen, plays a flourish and lands in the band, and the song grows with every one of them; when the band is whole the lights go out, four clicks, and the song breaks loose (flames, fireworks, a dancing floor, lamps that follow a finger, every tap a note that fits, a tapped musician gets a solo). Then one instrument gets its turn over the whole screen, one of five: drums as trampolines, guitar strings to pull, a tuba that shoots animals against the glass, a piano to run over, a record to spin fast, slow and backwards. After three songs twelve animals sing and the child conducts, a note per tap. Level 1: three play and everybody fits; level 2: a shining place shows the missing instrument; level 3: a box only lets it be heard. Four festivals, six songs, four ways to play them, all sounds worked out in code. The picture button opens the quiet rainbow xylophone (remembers the tune just tapped, replay button, six tunes as chips, animal recordings instead of notes), which opens first near bedtime; `js/games/music.js` `start`, modules in `js/games/music/`.
 9. Sticker Book — a book of three sticker sets (Animals, Shape Builder Toys, Treats) plus Farm, Jungle and Ocean scenes to decorate with earned stickers (tap or drag in, drag around, drag back to the tray to remove); `js/games/stickers.js` `start`, sets in `js/engine/stickers.js`.
 10. Big or Small — choose the requested size; `js/games/bigsmall.js` `makeRoundGame` config.
 11. Patterns — select the next color in a sequence; `js/games/pattern.js` `makeRoundGame` config.
@@ -183,6 +190,7 @@ Calm or reduced motion). These are Play House features, not extra games.
   records them on push.
 - Those triggers contain one number/name value only. Do not add instructions or computer praise.
   Trace It's My Name set says each letter, then the whole name on its last letter.
+- Music has no words: instruments worked out in code, and animal recordings sung in tune.
 - Silly Faces has no words: Web Audio effects, animal recordings, and the recorded
   children's laughs and sneezes of Play House. Things That Go and Animal
   Homes add animal recordings; no vehicle or category names are spoken.
@@ -228,6 +236,7 @@ Avoid transformed ancestors around fixed controls because they change containing
 | Things That Go | `docs/ARCHITECTURE.md` Things That Go | `js/games/vehicles/town.js` `newCall`, `right`, `wrong`, `startJob`; `fleet.js` `FLEET`, `createRig`; `jobs/kit.js` (what a job is) |
 | Paint Pots | `docs/ARCHITECTURE.md` Paint Pots | `js/games/paintpots/studio.js` `nextPicture`, `boom`, `hit`, `wake`; `cast.js` `mixOf`, `LEVELS`; `model.js` `mould`, `createModel`; `alive.js` `createAct` |
 | Silly Faces | `docs/ARCHITECTURE.md` Silly Faces | `js/games/faces/show.js` `nextFace`, `fling`, `wake`, `startAct`; `face.js` `createFace`; `pen.js` `createPen`; `acts.js` `createAct`; `mirror.js` |
+| Music | `docs/ARCHITECTURE.md` Music | `js/games/music/concert.js` `offer`, `choose`, `ready`, `go`, `startTurn`; `songs.js` `arrange`; `js/engine/audio/band.js` `createBand`; `turns.js` (what a turn is); `xylophone.js` |
 | Animal Homes | `docs/ARCHITECTURE.md` Animal Homes | `js/games/homes.js`; `js/games/homes/layout.js` `layout` |
 | Merging games, saved data | `docs/ARCHITECTURE.md` Children | `js/engine/migrate.js` `MERGED`, `migrateSavedGames` |
 | Tap-to-place dragging | `docs/ARCHITECTURE.md` Game architecture | `js/engine/drag.js` `makeDraggable`, `tapPlaceEnabled` |

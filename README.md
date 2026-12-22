@@ -15,7 +15,7 @@ nothing to buy, works offline once loaded:
 5. **Animal Care** — a muddy friend jumps in the tub: scrub off the mud, hold the shower to rinse it, find its favorite lunch, then take it home to its family
 6. **Coloring** — choose any sketch from the picture sidebar (including a parrot), fill complete grouped regions, and save with a separate Done button to an in-app gallery
 7. **Matching** — a picnic where everybody hides in baskets, pots, eggs, presents or under silver lids. Tap a lid and somebody shoots out on a spring; find the same one again and the two leap into each other's arms. Two that do not match get a cream pie, a dizzy spin or a sneeze that lifts every lid. When all have found each other the blanket throws them up to the moon and back down into the cake, and somebody licks the screen clean. Two to six pairs; later some are a big one and a little one, or one and its shadow
-8. **Music** — a rainbow xylophone; pure free play
+8. **Music** — a festival of animals. Whoever is touched leaps up as big as the screen, plays a flourish and joins the band, and the song grows with everyone. When the band is whole the lights go out, four clicks, and it breaks loose: flames, fireworks, a dancing floor, and every tap a note that fits. Then one instrument gets its turn: drums that are trampolines, giant guitar strings, a tuba that shoots animals at the glass, a piano to run over, or a record that a finger spins faster, slower and backwards. After three songs the child conducts a choir of twelve. A picture button opens the quiet rainbow xylophone, with every tune that was kept
 9. **Stickers** — big wins award animal stickers into a collection book
 10. **Big or Small** — tap the big (or little) version of the animal
 11. **Patterns** — a color sequence marches by; tap what comes next
@@ -98,6 +98,10 @@ and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
+- **v5.45** — Music is a festival: animals join a band one by one, the song
+  breaks loose, one instrument takes over the whole screen, and at the end the
+  child conducts a choir. The rainbow xylophone, its kept tunes and its animal
+  sounds are behind a picture button, and open first at wind-down time.
 - **v5.44** — Silly Faces is a theatre: animals throw funny parts at a blank
   rubber head until it comes alive, sings, sneezes, burps or bursts into many.
   Eight new heads and 20 new parts. The quiet dressing room, also offered at

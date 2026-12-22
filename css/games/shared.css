@@ -105,8 +105,8 @@
 }
 
 /* ---------- a game with two sides ---------- */
-/* Numbers and My First Words each have a quiet side, behind a picture button
-   beside mute. Each side gets a stage of its own. */
+/* Some games, Numbers and Music among them, have a quiet side, behind a picture
+   button beside mute. Each side gets a stage of its own. */
 .game-view {
   position: absolute;
   inset: 0;

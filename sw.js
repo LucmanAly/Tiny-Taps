@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.44';
+const VERSION = 'tiny-taps-v5.45';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -347,6 +347,7 @@ const ASSETS = [
   'js/data/trace-items.js',
   'js/data/version.js',
   'js/engine/audio.js',
+  'js/engine/audio/band.js',
   'js/engine/audio/core.js',
   'js/engine/audio/effects.js',
   'js/engine/audio/voice.js',
@@ -422,6 +423,12 @@ const ASSETS = [
   'js/games/memory/layout.js',
   'js/games/memory/sky.js',
   'js/games/music.js',
+  'js/games/music/art.js', 'js/games/music/cast.js', 'js/games/music/choir.js',
+  'js/games/music/concert.js', 'js/games/music/crowd.js', 'js/games/music/dancer.js',
+  'js/games/music/instruments.js', 'js/games/music/layout.js', 'js/games/music/lights.js',
+  'js/games/music/songs.js', 'js/games/music/turns.js', 'js/games/music/xylophone.js',
+  'js/games/music/turns/blow.js', 'js/games/music/turns/drums.js', 'js/games/music/turns/keys.js',
+  'js/games/music/turns/record.js', 'js/games/music/turns/strings.js',
   'js/games/stickers.js',
   'js/games/bigsmall.js',
   'js/games/pattern.js',

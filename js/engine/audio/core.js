@@ -187,6 +187,9 @@ export function hasBuffer(name) {
   return buffers.has(name);
 }
 
+// The recording itself, for the band (band.js), which plays pieces of it in tune.
+export const bufferOf = name => buffers.get(name) || null;
+
 // A character's recorded vocalisation (a giggle, a coo) played over whatever
 // else is sounding, rather than taking turns with it as play() does: one at a
 // time per `channel` (a new giggle replaces her last one), and softer while a

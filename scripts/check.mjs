@@ -462,6 +462,31 @@ for (const file of FANS.flatMap(fan => [fan.art, fan.sound]).filter(Boolean)) {
   if (!sw.includes(`'${file}'`)) errors.push(`Service worker does not precache ${file}`);
 }
 
+// Music: every song must fill its bars, every instrument needs its picture, its
+// sound in the band and a turn, and everybody who comes to a festival a picture.
+const [{ PLAYERS, SINGERS, TOYS, TURN, TURNS, LEVELS: BAND_LEVELS, SHOWS: FESTIVALS, toys: choose }, { TUNES, STYLES, arrange }, { HOLD, INSTRUMENT_ART }] = await Promise.all([
+  import('../js/games/music/cast.js'), import('../js/games/music/songs.js'), import('../js/games/music/instruments.js'),
+]);
+const bandSource = fs.readFileSync(path.join(root, 'js/engine/audio/band.js'), 'utf8');
+for (const toy of TOYS) {
+  if (!TURNS.includes(TURN[toy])) errors.push(`Music: ${toy} has no turn`);
+  if (!HOLD[toy]) errors.push(`Music: nobody knows how to hold ${toy}`);
+  if (HOLD[toy] && !INSTRUMENT_ART[HOLD[toy].icon]) errors.push(`Music: ${toy} has no picture`);
+}
+for (const tune of TUNES) for (const style of Object.keys(STYLES)) {
+  const song = arrange(tune, style, 0);
+  if (song.steps !== tune.bars * 16) errors.push(`Music: ${tune.id} does not fill its bars`);
+  if (tune.notes.length < tune.choir) errors.push(`Music: ${tune.id} is too short for the choir`);
+  for (const [name, steps] of Object.entries(song.parts)) for (const note of steps.flat()) if (note && note.s && !new RegExp(`\\b${note.s}: `).test(bandSource)) errors.push(`Music: the band has no ${note.s} for ${name}`);
+}
+for (const { style } of FESTIVALS) if (!STYLES[style]) errors.push(`Music: no way to play ${style}`);
+for (const [level, { band, choices }] of Object.entries(BAND_LEVELS)) if (band > 5 || choices > 4 || new Set(choose(choices, [], TOYS[0])).size !== choices) errors.push(`Music level ${level} asks for too much`);
+if (SINGERS.length < 6) errors.push('Music needs six animals that can sing');
+for (const file of PLAYERS.flatMap(p => [p.art, p.sound]).filter(Boolean)) {
+  if (!fs.existsSync(path.join(root, file))) errors.push(`Music misses ${file}`);
+  if (!sw.includes(`'${file}'`)) errors.push(`Service worker does not precache ${file}`);
+}
+
 const [{ BUILDS, VISITORS }, { ANIMALS: puzzleAnimals }, { TOKENS, WORDS: SHAPE_WORDS, busBuild }, effects] = await Promise.all([
   import('../js/data/builds.js'),
   import('../js/data/animals.js'),

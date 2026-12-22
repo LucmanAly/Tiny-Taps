@@ -1,4 +1,22 @@
 /* ---------- music ---------- */
+/* The concert: everything is drawn on one canvas by js/games/music/concert.js.
+   The padding is only there to be read: how much room a notch or home bar takes. */
+.mz {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: #1c1450;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.mz-play, .mz .fx-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mz-play { touch-action: none; }
+.mz .fx-layer { z-index: 10; pointer-events: none; }
+
+/* The xylophone, in the evening. */
 .music-shell {
   flex: 1;
   width: 100%;
@@ -8,12 +26,37 @@
   align-items: center;
   /* Clears the Home/mute row, where the replay controls sit between them. */
   padding-top: calc(max(1.5vmin, env(safe-area-inset-top)) + max(9vmin, 52px) + 1.2vmin);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 22%, #fff 0 1.4px, transparent 2px),
+    radial-gradient(circle at 34% 13%, #fff 0 1.2px, transparent 2px),
+    radial-gradient(circle at 58% 24%, #fff 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 71% 9%, #fff 0 1.2px, transparent 2px),
+    radial-gradient(circle at 93% 31%, #fff 0 1.4px, transparent 2px),
+    radial-gradient(circle at 23% 36%, #fff 0 1.1px, transparent 1.8px),
+    radial-gradient(120% 40% at 20% 104%, #4f7f74 0 60%, transparent 61%),
+    radial-gradient(120% 46% at 85% 106%, #3f6a72 0 60%, transparent 61%),
+    linear-gradient(#2b2a63, #6a5aa0 58%, #c79ac4);
+}
+.music-moon {
+  position: absolute;
+  top: 19%;
+  right: 12%;
+  width: 13vmin;
+  height: 13vmin;
+  border-radius: 50%;
+  background: #fff3c4;
+  box-shadow: 0 0 6vmin 2vmin rgba(255, 243, 196, 0.35);
+  pointer-events: none;
 }
 .music-controls {
   position: absolute;
   top: max(1.5vmin, env(safe-area-inset-top));
-  left: 0;
-  right: 0;
+  /* Between Home and the two buttons on the right. */
+  left: calc(max(1.5vmin, env(safe-area-inset-left)) + max(9vmin, 52px));
+  right: calc(max(1.5vmin, env(safe-area-inset-right)) + max(19.5vmin, 113px));
   display: flex;
   justify-content: center;
   gap: 2vmin;
@@ -78,6 +121,7 @@
 }
 .music-bar.lit { filter: brightness(1.25) saturate(1.2); box-shadow: 0 0 0 5px #fff, 0 0 18px 6px rgba(255, 255, 255, 0.9); }
 .music-bar {
+  position: relative;
   flex: 1;
   max-width: 11vmax;
   min-width: 30px;
@@ -85,6 +129,23 @@
   border-radius: 100px;
   box-shadow: 0 5px 0 rgba(58, 51, 87, 0.2);
   cursor: pointer;
+}
+/* Whoever sits on a bar hops with its note. */
+.music-bar img {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 1.4vmin);
+  width: min(132%, 17vh);
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.music-bar.bounce img { animation: bar-hop 0.45s ease-out; }
+@keyframes bar-hop {
+  0%, 100% { transform: translateX(-50%); }
+  35% { transform: translate(-50%, -46%) rotate(-9deg) scale(0.95, 1.08); }
+  80% { transform: translateX(-50%) scale(1.08, 0.9); }
 }
 .music-bar.bounce { animation: bar-bounce 0.3s ease-out; }
 @keyframes bar-bounce {

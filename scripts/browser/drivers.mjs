@@ -457,13 +457,66 @@ export const DRIVERS = {
   },
 
   music: async t => {
-    for (const bar of (await t.boxes('.music-bar')).slice(0, 5)) {
-      assert.ok(await t.makesSound(() => t.tap(bar)), 'a bar was silent');
+    const look = () => t.page.evaluate(() => document.querySelector('.mz').look());
+    const state = (name, ms = 25000) => t.until(s => document.querySelector('.mz')?.look?.().state === s, name, ms);
+    // One instrument's turn, touched where it asks to be, until it is over.
+    const turn = async (kind, band) => {
+      await t.page.evaluate(([k, l]) => document.querySelector('.mz').skip(k, l), [kind, band]);
+      for (const until = Date.now() + 30000; ;) {
+        const l = await look(), what = l.turn || l.choir;
+        if (!what) return;
+        assert.ok(Date.now() < until, `${kind} never ended: ${JSON.stringify(what)}`);
+        const at = what.next || (what.spots && what.spots[Math.floor(Math.random() * what.spots.length)]) || [t.w * (0.2 + 0.6 * Math.random()), t.h * (0.35 + 0.3 * Math.random())];
+        await t.tapAt(...at);
+        await t.sleep(200);
+      }
+    };
+    await state('pick');
+
+    if (t.w < 600) {
+      // The band fills up, the song breaks loose, an instrument gets its turn.
+      for (const until = Date.now() + 30000; (await look()).state === 'pick';) {
+        assert.ok(Date.now() < until, 'the band never got whole');
+        const { queue } = await look(), who = queue.find(q => q.ready && q.right);
+        if (who) assert.ok(await t.makesSound(() => t.tapAt(who.x, who.y)), 'somebody joined without a sound');
+        await t.sleep(250);
+      }
+      const { band, need } = await look();
+      assert.equal(band.length, need);
+      assert.equal(new Set(band.map(o => o.toy)).size, need, 'two with the same instrument');
+      await state('song');
+      assert.ok(await t.makesSound(() => t.tapAt(t.w * 0.5, t.h * 0.3)), 'a touch in the song was silent');
+      for (const until = Date.now() + 40000; (await look()).state === 'song';) {
+        assert.ok(Date.now() < until, 'the song never ended');
+        await t.tapAt(t.w * (0.25 + 0.5 * Math.random()), t.h * 0.3);
+        await t.sleep(220);
+      }
+      assert.ok((await look()).turn, 'nobody got a turn');
+      const wins = (await t.progress('music')).wins;
+      assert.equal(wins, need);
+      await turn('drums', ['drums', 'guitar', 'mic']);
+      await state('bow');
+
+      // The quiet side: the xylophone, and a tune that is kept.
+      await t.tap('.view-switch');
+      await t.page.waitForSelector('.music-bar');
+      for (const bar of (await t.boxes('.music-bar')).slice(0, 5)) {
+        assert.ok(await t.makesSound(() => t.tap(bar)), 'a bar was silent');
+      }
+      const controls = await t.boxes('.music-ctl');
+      await t.tap(controls[2]);
+      await t.until(() => JSON.parse(localStorage.getItem('tinytaps-music-tunes') || '[]').length === 1);
+      assert.ok(await t.makesSound(() => t.tap(controls[1])), 'replay was silent');
+      await t.tap('.view-switch');
+      await state('pick');
+      return;
     }
-    const controls = await t.boxes('.music-ctl');
-    await t.tap(controls[2]);
-    await t.until(() => JSON.parse(localStorage.getItem('tinytaps-music-tunes') || '[]').length === 1);
-    assert.ok(await t.makesSound(() => t.tap(controls[1])), 'replay was silent');
+    await turn('strings', ['guitar', 'maracas', 'piano']);
+    await turn('blow', ['tuba', 'cymbals', 'xylo']);
+    await turn('keys', ['piano', 'mic', 'drums']);
+    await turn('record', ['mic', 'accordion', 'trumpet']);
+    await turn('choir', ['drums', 'mic', 'piano']);
+    await state('pick', 15000);
   },
 
   stickers: async t => {

@@ -105,7 +105,7 @@ computer-voice triggers.
 
 `js/engine/audio.js` is the one sound module games use. Behind it,
 `js/engine/audio/core.js` owns decoded buffers, global volume and mute,
-`effects.js` every synthesized one-shot, `voice.js` a singing voice, and `weather.js` the rain and wind beds. Things That Go has one effect per vehicle (`siren`,
+`effects.js` every synthesized one-shot, `voice.js` a singing voice, `band.js` a whole band (see Music), and `weather.js` the rain and wind beds. Things That Go has one effect per vehicle (`siren`,
 `beepBeep`, `puttPutt`, `chopChop`, `foghorn`, `jet`, `ringRing`, plus the
 existing `honk` and `toot`, and `digger`, `grinder`, `crane` and `jingle`) and one per
 kind of work (`hose`, `sizzle`, `scoop`, `strain`, `drain`, `crash`, `rollDoor`, `phone`,
@@ -464,15 +464,55 @@ and `feast`, which throws food).
 
 ### Music
 
-`js/games/music.js` is round-free play. Eight large bars trigger synthesized
-notes and occasional visual bursts. Every tap is remembered as `[bar, pause]`
+`js/games/music.js` holds the icon and the picture button that swaps the concert
+(`music/concert.js`) for the quiet xylophone (`music/xylophone.js`), which opens first
+near bedtime. No words are spoken in either.
+
+**The band** (`js/engine/audio/band.js`). Thirteen instruments are each worked out once as
+one short sound, with nothing to download, and played higher, lower, sooner or longer. A
+song is `{ steps, speed, swing, parts, chordAt, key }`, sixteen steps to a bar; `tick()`,
+called every frame, starts the notes of the next 0.12 seconds. `part(name, vol)` lets an
+instrument join, `rate` speeds the song up or slows it down, `vinyl` makes its pitch follow
+like a record, `muffle` closes a lid on it, `sing()` plays one tone out of an animal's
+recording, `wait()` says how long to hold a touch back so that it falls on the beat, and
+`hear()` tells the picture which note sounds now. Its last stage is turned down, so that a
+game's effects on top do not crackle.
+
+**The songs** (`songs.js`). Six tunes in the public domain, written as letters with two
+chords for every bar, and four styles (rock, calypso, hoedown, parade). `arrange()` works out
+every part, so that any three instruments already sound like music; if nobody in the band
+can carry the tune, another part (`tune:piano`, or `tune:crowd`) does. `ladder()` gives a
+tone that fits the chord of this moment, which is what every touch plays.
+
+**The round** (`concert.js`): load → pick → ready → song → turn → bow, three times, then
+choir → close and the next festival. `offer()` brings animals with instruments, `choose()`
+sends one up and down onto the stage (`fly`, `land`). At level 2 the waiting place shows the
+missing instrument, at level 3 it is a box that only lets it be heard (`sample`), and never
+two that are too alike are offered together. A wrong one plays a sad sliding note, falls
+through the floor and climbs back out of the crowd. The song gives way to a turn after
+fourteen touches (from the seventh bar on) or when it is over.
+
+**A turn** (`turns.js`, `turns/`) is `{ update, draw, over?, down, move, up, help, look, stop?,
+done }`. It gets fingers and frames until it says `done`, and every one ends by itself if
+nobody touches it. Drums: animals bounce on them, higher each time. Strings: five to pull and
+let go, or to strum. Blow: hold to fill the tuba, let go to shoot; three short taps are as
+good. Keys: eight, with a star that leads along the tune. Record: a finger turns it, and the
+song goes with it.
+
+**An animal that plays** (`dancer.js`) is one approved cutout drawn in slices that sway, with
+the instrument in front and two paws in its own fur color. `cast.js` measures where each
+one's mouth and belly are and which tone its recording holds. The instruments are kept as
+finished bitmaps in two sizes (`still`), and all beams of light are painted on one small
+sheet first: both made a tablet several times faster.
+
+**The xylophone.** Eight large bars trigger synthesized notes, and an animal on each hops. Every tap is remembered as `[bar, pause]`
 pairs; 3.5 s of quiet (or a new instrument) starts a new tune, capped at 24
 notes. The green replay button plays the current or previous tune with its
 timing (pauses clamped to 110–1200 ms), lighting each bar; any bar tap stops
 it. The star keeps the tune as a chip (six at most, `tinytaps-music-tunes`).
 The instrument button cycles the xylophone and recorded animals (dog, cat,
 cow, duck, sheep, pig), whose recording plays at 0.75–1.5× speed per bar
-(`tinytaps-music-instrument`). The controls sit between Home and mute.
+(`tinytaps-music-instrument`). The controls sit between Home and the picture button.
 
 ### Sticker Book
 

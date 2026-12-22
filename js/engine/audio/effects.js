@@ -744,3 +744,15 @@ export function bigBurp(len = 1.3) {
     if (Math.random() < 0.6) noiseBurst(t, 0.05, { type: 'lowpass', freq: 620, q: 1.4, vol: 0.16 * (1 - k) });
   }
 }
+
+// A finger on a record: forwards it goes zip, backwards zoop.
+export function scratch(speed = 5) {
+  ensureCtx();
+  ensureNoise();
+  const t0 = ctx.currentTime, len = 0.13, up = speed > 0, src = ctx.createBufferSource(), band = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = ensureNoise(); band.type = 'bandpass'; band.Q.value = 3.4;
+  band.frequency.setValueAtTime(up ? 520 : 2300, t0); band.frequency.exponentialRampToValueAtTime(up ? 2600 : 430, t0 + len);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.34, t0 + 0.018); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+  src.connect(band).connect(g).connect(master);
+  src.start(t0, Math.random()); src.stop(t0 + len + 0.02);
+}

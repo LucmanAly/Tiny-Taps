@@ -60,6 +60,8 @@ await Promise.all([
     await page.locator('.sticker-tab').nth(1).tap();
     assert.equal(await page.locator('.scene-sticker').count(), 2);
     await t.open('music');
+    await page.locator('.view-switch').tap();
+    await page.waitForSelector('.music-chip');
     assert.equal(await page.locator('.music-chip').count(), 2);
     await t.home();
     await page.locator('.child-chip').tap();
@@ -67,6 +69,8 @@ await Promise.all([
     await t.open('stickers');
     assert.equal(await page.locator('.sticker-cell.earned').count(), 2);
     await t.open('music');
+    await page.locator('.view-switch').tap();
+    await page.waitForSelector('.music-chip');
     assert.equal(await page.locator('.music-chip').count(), 1);
   }),
 
