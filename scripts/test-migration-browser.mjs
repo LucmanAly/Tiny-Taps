@@ -92,7 +92,9 @@ await Promise.all([
   check('hidden games stay hidden and a hand-made menu keeps its order', async (t) => {
     await play(t, 'Ada');
     const ada = await t.allGames();
-    for (const id of ['care', 'pattern', 'numberbook']) assert.ok(!ada.includes(id), `${id} reappeared`);
+    for (const id of ['care', 'pattern']) assert.ok(!ada.includes(id), `${id} reappeared`);
+    // Only one of its two old games was hidden, so the merged one is there.
+    assert.ok(ada.includes('numbers'), 'numbers went missing');
     await t.page.locator('.more-card').filter({ hasText: 'My Games' }).tap();
     await t.page.locator('.child-chip').tap();
     await play(t, 'Ben');

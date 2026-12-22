@@ -14,7 +14,7 @@ on:
       - 'scripts/words.json'
       - 'scripts/generate-animal-audio.mjs'
       - 'scripts/generate-number-audio.mjs'
-      - 'js/games/numberbook.js'
+      - 'js/data/numbers.js'
 
 permissions:
   contents: write

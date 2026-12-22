@@ -15,6 +15,7 @@ export const MERGED = {
   care: { wash: 'wash', feedme: 'feed', sort: 'home' },
   hideseek: { peekaboo: 'peek', sounds: 'sound', shadow: 'shadow' },
   bubblepop: { bubbles: 'pop', colors: 'color' },
+  numbers: { counting: 'count', numberbook: 'book' },
 };
 
 function load(key) {

@@ -1,6 +1,6 @@
 // Voice services for the intentionally spoken browser-speech events, Settings
-// previews, and saved parent praise/encouragement clips. Number Book and My
-// First Words use bundled Piper recordings instead.
+// previews, and saved parent praise/encouragement clips. Numbers, Bubble
+// Pop and My First Words use bundled Piper recordings instead.
 
 import * as audio from './audio.js';
 

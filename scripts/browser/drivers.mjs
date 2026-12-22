@@ -3,9 +3,12 @@
 // saying here how it is played. `t` comes from harness.mjs.
 import assert from 'node:assert/strict';
 
+// Scenes slow down on a busy machine (a frame never counts for more than 50 ms),
+// so what follows an animation gets plenty of time.
+const PATIENT = 20000;
 const won = async (t, id, n = 1) => t.until(
   ([key, min]) => ((JSON.parse(localStorage.getItem('tinytaps-progress-v1') || '{}').games || {})[key] || {}).wins >= min,
-  [id, n],
+  [id, n], PATIENT,
 );
 
 // Tap choices until the round is won, wrong ones first where possible.
@@ -118,7 +121,7 @@ export const DRIVERS = {
     assert.ok(await t.makesSound(() => t.tapAt(first.x, first.y)), 'popping was silent');
     await t.until(() => Number(document.querySelector('.bp').dataset.fed) > 0);
     await feed();
-    await t.until(() => document.querySelector('.bp').dataset.state === 'whizz');
+    await t.until(() => document.querySelector('.bp').dataset.state === 'whizz', null, PATIENT);
     assert.equal((await t.progress('bubblepop')).wins, 1, 'one full shark is one win');
 
     await t.page.evaluate(() => {
@@ -147,14 +150,77 @@ export const DRIVERS = {
   bigsmall: t => choose(t, 'bigsmall', '.options-row button'),
   pattern: t => choose(t, 'pattern', '.options-row button'),
 
-  counting: async t => {
-    for (const item of await t.boxes('.count-item')) {
-      assert.ok(await t.makesSound(() => t.tap(item)), 'counting was silent');
-    }
-    await won(t, 'counting');
-  },
+  // Two trips: the first number with every kind of tap on the way, then a
+  // number at level 2 with a wrong planet first. Then the number book.
+  numbers: async t => {
+    const look = () => t.page.evaluate(() => document.querySelector('.nm').look());
+    const state = (name, ms = 16000) => t.until(s => document.querySelector('.nm')?.dataset.state === s, name, ms);
+    const boarding = n => t.until(v => {
+      const l = document.querySelector('.nm')?.look();
+      return l && l.state === 'board' && l.n === v && !l.wiping && l.crowd.length === v;
+    }, n, 12000);
+    const launch = async presses => {
+      await state('ready');
+      await t.sleep(500);
+      const { button } = await look();
+      assert.ok(button.r > 50, 'the button should be big');
+      for (let left = presses; left > 0; left--) {
+        await t.until(v => document.querySelector('.nm').look().left === v, left);
+        assert.ok(await t.makesSound(() => t.tapAt(button.x, button.y)), 'the countdown was silent');
+        await t.sleep(340);
+      }
+      await state('lift');
+      await state('fly');
+    };
 
-  numberbook: async t => {
+    await boarding(1);
+    const [first] = (await look()).crowd;
+    assert.ok(first.size > 100, 'one animal should be big');
+    assert.ok(await t.makesSound(() => t.tapAt(first.x, first.y)), 'counting was silent');
+    await launch(3);
+    for (let i = 0; i < 12; i++) {
+      await t.tapAt(t.w * (i % 2 ? 0.75 : 0.25), t.h * 0.6);
+      await t.sleep(300);
+    }
+    assert.ok((await look()).caught > 0, 'the rocket should catch stars');
+    await state('choose');
+    await t.tapAt(t.w / 2, t.h * 0.3);
+    await won(t, 'numbers');
+    await state('party');
+
+    await t.page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('tinytaps-progress-v1'));
+      Object.assign(saved.games.numbers, { level: 2, momentum: 0 });
+      localStorage.setItem('tinytaps-progress-v1', JSON.stringify(saved));
+      localStorage.setItem('tinytaps-numbers-at', '4');
+    });
+    await t.page.reload();
+    await t.passIntro();
+    await t.open('numbers');
+    await boarding(4);
+    // One finger drawn across the crowd counts everybody it touches.
+    const { crowd } = await look();
+    await t.stroke(crowd.map(a => ({ x: a.x, y: a.y })), { step: 24 });
+    for (const a of (await look()).crowd) await t.tapAt(a.x, a.y);
+    await launch(5);
+    assert.equal((await look()).counted, 4);
+    await state('choose');
+    await t.sleep(900);
+    let { planets } = await look();
+    assert.equal(planets.length, 2);
+    const wrong = planets.find(p => !p.right);
+    assert.ok(await t.makesSound(() => t.tapAt(wrong.x, wrong.y)), 'the wrong planet was silent');
+    await t.until(() => document.querySelector('.nm').dataset.misses === '1');
+    assert.equal((await t.progress('numbers')).wins, 1, 'a wrong planet is not a win');
+    await state('choose');
+    planets = (await look()).planets;
+    const right = planets.find(p => p.right);
+    assert.equal(right.n, 4);
+    await t.tapAt(right.x, right.y);
+    await state('party');
+    assert.equal((await t.progress('numbers')).misses, 1);
+
+    await t.tap('.nm-switch');
     const number = () => t.page.locator('.number-book-number').textContent();
     assert.equal((await number()).trim(), '0');
     assert.ok(await t.makesSound(() => t.tap('.number-book-page')), 'the number was not spoken');
@@ -162,6 +228,9 @@ export const DRIVERS = {
     await t.tap((await t.boxes('.number-book-tab'))[1]);
     await t.until(() => document.querySelector('.number-book-tab:nth-child(2)').classList.contains('selected'));
     assert.equal(await t.saved('tinytaps-number-book-mode'), 'big');
+    await t.tap('.nm-switch');
+    await state('board');
+    assert.equal(await t.page.locator('.number-book-page').count(), 0);
   },
 
   puzzle: async t => {

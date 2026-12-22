@@ -6,7 +6,7 @@ import {
   BIG_NUMBER_SEQUENCE,
   COUNTING_NUMBERS,
   numberWords,
-} from '../js/games/numberbook.js';
+} from '../js/data/numbers.js';
 
 const VOICE = process.env.PIPER_VOICE || 'en_US-amy-medium';
 const PIPER_DATA_DIR = path.resolve(process.env.PIPER_DATA_DIR || '.cache/piper');
@@ -58,7 +58,7 @@ async function main() {
   await mkdir(PIPER_DATA_DIR, { recursive: true });
 
   console.log(`Using local Piper voice: ${VOICE}`);
-  console.log(`Preparing ${VALUES.length} Number Book clips with no paid API.`);
+  console.log(`Preparing ${VALUES.length} number clips with no paid API.`);
   console.log(REGENERATE ? 'Existing number clips will be replaced.' : 'Existing number clips will be skipped.');
 
   let generated = 0;

@@ -4,8 +4,7 @@ import booCrew from './boocrew.js';
 import hideseek from './hideseek.js';
 import bubblepop from './bubblepop.js';
 import shapes from './shapes.js';
-import counting from './counting.js';
-import numberbook from './numberbook.js';
+import numbers from './numbers.js';
 import puzzle from './puzzle.js';
 import care from './care.js';
 import homes from './homes.js';
@@ -29,8 +28,7 @@ export const games = [
   hideseek,
   bubblepop,
   shapes,
-  counting,
-  numberbook,
+  numbers,
   puzzle,
   care,
   homes,

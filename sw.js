@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.37';
+const VERSION = 'tiny-taps-v5.38';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -248,8 +248,7 @@ const ASSETS = [
   'css/main.css',
   'css/games/shared.css',
   'css/games/bubblepop.css',
-  'css/games/counting.css',
-  'css/games/numberbook.css',
+  'css/games/numbers.css',
   'css/games/shapes.css',
   'css/games/care.css',
   'css/games/homes.css',
@@ -283,7 +282,7 @@ const ASSETS = [
   'js/shell/settings-voice.js',
   'js/shell/settings.js',
   'js/shell/splash.js',
-  'js/data/animals.js',
+  'js/data/animals.js', 'js/data/numbers.js',
   'js/data/animal-art.js',
   'assets/animal-art/dog.webp',
   'assets/animal-art/cat.webp',
@@ -377,8 +376,17 @@ const ASSETS = [
   'js/games/bubblepop/puppet.js',
   'js/games/bubblepop/sealife.js',
   'js/games/shapes.js',
-  'js/games/counting.js',
-  'js/games/numberbook.js',
+  'js/games/numbers.js',
+  'js/games/numbers/art.js',
+  'js/games/numbers/book.js',
+  'js/games/numbers/cast.js',
+  'js/games/numbers/layout.js',
+  'js/games/numbers/party.js',
+  'js/games/numbers/pictures.js',
+  'js/games/numbers/rocket.js',
+  'js/games/numbers/space.js',
+  'js/games/numbers/sparks.js',
+  'js/games/numbers/trip.js',
   'js/games/puzzle.js',
   'js/games/care.js',
   'js/games/care/art.js',
@@ -505,7 +513,7 @@ const ASSETS = [
   'assets/audio/animals/bus.mp3', 'assets/audio/animals/ball.mp3',
   'assets/audio/animals/book.mp3', 'assets/audio/animals/cup.mp3',
   'assets/audio/animals/spoon.mp3', 'assets/audio/animals/chair.mp3',
-  // Number Book uses the same bundled Piper voice and never relies on browser
+  // Numbers uses the same bundled Piper voice and never relies on browser
   // speech synthesis, which is missing in some iPhone/PWA environments.
   ...NUMBER_AUDIO_ASSETS,
   'icons/tiny-taps-touch-180.png', 'icons/tiny-taps-touch-192.png',

@@ -454,3 +454,58 @@ export function boom() {
   noiseBurst(0, 0.3, { type: 'lowpass', freq: 900, q: 0.7, vol: 0.4 });
   noiseBurst(0.05, 0.25, { freq: 2600, q: 0.9, vol: 0.14 });
 }
+
+/* --- Numbers --- */
+
+// The countdown button: a deep clunk, an alarm that climbs with `near` (0 to
+// 1) and engines that growl a little louder each time.
+export function ignite(near = 0) {
+  ensureCtx();
+  const f = 330 * 2 ** near;
+  tone(120, 0, 0.16, { type: 'sine', vol: 0.32, glide: 58 });
+  tone(f, 0.04, 0.24, { type: 'triangle', vol: 0.16 });
+  tone(f * 1.5, 0.04, 0.2, { type: 'triangle', vol: 0.08 });
+  noiseBurst(0.02, 0.4 + near * 0.35, { type: 'lowpass', freq: 260 + near * 260, q: 0.8, vol: 0.18 + near * 0.2 });
+}
+
+// Lift-off: one big boom, then a roar that climbs away.
+export function blast() {
+  ensureCtx();
+  tone(130, 0, 0.7, { type: 'sine', vol: 0.5, glide: 34 });
+  const t0 = ctx.currentTime, end = t0 + 3.4;
+  const src = ctx.createBufferSource(), low = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = ensureNoise();
+  src.loop = true;
+  low.type = 'lowpass';
+  low.Q.value = 0.8;
+  low.frequency.setValueAtTime(700, t0);
+  low.frequency.exponentialRampToValueAtTime(320, t0 + 0.5);
+  low.frequency.exponentialRampToValueAtTime(1500, end);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.55, t0 + 0.04);
+  g.gain.exponentialRampToValueAtTime(0.34, t0 + 1.6);
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  src.connect(low).connect(g).connect(master);
+  src.start(t0);
+  src.stop(end + 0.05);
+  tone(70, 0.45, 2.6, { type: 'triangle', vol: 0.13, glide: 520 });
+}
+
+// A push of the engines in flight.
+export function turbo() {
+  ensureCtx();
+  noiseBurst(0, 0.45, { type: 'bandpass', freq: 700, q: 0.7, vol: 0.26 });
+  tone(240, 0, 0.4, { type: 'triangle', vol: 0.13, glide: 760 });
+}
+
+// A firework on its way up, and going off.
+export function whistle() {
+  ensureCtx();
+  tone(720, 0, 0.4, { type: 'sine', vol: 0.08, glide: 2300 });
+}
+export function crackle() {
+  ensureCtx();
+  tone(190, 0, 0.22, { type: 'sine', vol: 0.28, glide: 60 });
+  noiseBurst(0, 0.16, { type: 'lowpass', freq: 1300, q: 0.7, vol: 0.26 });
+  [0.12, 0.2, 0.26, 0.35, 0.41].forEach(at => noiseBurst(at, 0.035, { type: 'highpass', freq: 3200, q: 0.8, vol: 0.1 }));
+}

@@ -223,11 +223,10 @@ if (manifestIconSources.join(',') !==
   errors.push('PWA manifest must use the new Tiny Taps touch icon set');
 }
 
-// Computer speech during gameplay is restricted to four game modules:
-// Counting taps, Big/Small round start, Trace It completion, and Play House
-// interaction cues. Number Book and My First Words use bundled Piper audio.
+// Computer speech during gameplay is restricted to three game modules:
+// Big/Small round start, Trace It completion, and Play House interaction cues.
+// Numbers, Bubble Pop and My First Words use bundled Piper audio.
 const voiceGames = new Set([
-  'js/games/counting.js',
   'js/games/bigsmall.js',
   'js/games/trace.js',
   'js/games/playhouse.js',
@@ -247,7 +246,6 @@ for (const rel of voiceGames) {
   if (calls !== 1) errors.push(`${rel} must contain exactly one computer-speech trigger (found ${calls})`);
 }
 const exactVoiceCalls = new Map([
-  ['js/games/counting.js', 'speech.speakWord(WORDS[counted])'],
   ['js/games/bigsmall.js', "ctx.speech.speakWord(target.size === 'big' ? 'Big' : 'Small')"],
   ['js/games/trace.js', 'speech.speakWord(current.spoken'],
   ['js/games/playhouse.js', 'speech.speakWord(word'],
@@ -269,6 +267,8 @@ const [
     formatNumber,
     numberSize,
     numberVoicePath,
+  },
+  {
     DEFAULT_PAGE_DELAY,
     normalizePageDelay,
     pageDelayLabel,
@@ -278,7 +278,8 @@ const [
   import('../js/data/trace-items.js'),
   import('../js/games/trace.js'),
   import('../js/games/animals.js'),
-  import('../js/games/numberbook.js'),
+  import('../js/data/numbers.js'),
+  import('../js/games/numbers/book.js'),
 ]);
 if (COUNTING_NUMBERS.length !== 101 || COUNTING_NUMBERS.some((value, index) => value !== index)) {
   errors.push('Number Book counting mode must contain every whole number from 0 through 100');
@@ -316,11 +317,11 @@ const numberSizeChecks = new Map([
 for (const [value, expected] of numberSizeChecks) {
   if (numberSize(value) !== expected) errors.push(`Number Book sizes ${value} incorrectly`);
 }
-if (!fs.readFileSync(path.join(root, 'js/games/numberbook.js'), 'utf8').includes("title: '10s & Big Numbers'")) {
+if (!fs.readFileSync(path.join(root, 'js/games/numbers/book.js'), 'utf8').includes("title: '10s & Big Numbers'")) {
   errors.push('Number Book must use the complete 10s & Big Numbers mode name');
 }
 // Line endings normalized, so a CRLF checkout (Windows) passes the same checks.
-const numberbookSource = fs.readFileSync(path.join(root, 'js/games/numberbook.js'), 'utf8').replace(/\r\n/g, '\n');
+const numberbookSource = fs.readFileSync(path.join(root, 'js/games/numbers/book.js'), 'utf8').replace(/\r\n/g, '\n');
 if (numberbookSource.includes('.speakWord(') || !numberbookSource.includes('audio.play(numberVoiceKey(value)')) {
   errors.push('Number Book must play bundled Piper clips instead of browser speech');
 }
@@ -337,6 +338,11 @@ if (!numberbookSource.includes('PAGE_DELAY_STORAGE_KEY')
     || !numberbookSource.includes('cancelPendingTurn(true)')
     || !numberbookSource.includes('render();\n    });')) {
   errors.push('Number Book must remember page timing and switch modes without a delayed page turn');
+}
+// The rockets count, count down and name planets with the same recordings.
+const tripSource = fs.readFileSync(path.join(root, 'js/games/numbers/trip.js'), 'utf8');
+if (!tripSource.includes('audio.playVoice(`number:${value}`') || !tripSource.includes('numberVoicePath(i)')) {
+  errors.push('Numbers must count with bundled Piper clips');
 }
 const expectedNumberAudioValues = [...new Set([...COUNTING_NUMBERS, ...BIG_NUMBER_SEQUENCE])];
 if (expectedNumberAudioValues.length !== 111) {

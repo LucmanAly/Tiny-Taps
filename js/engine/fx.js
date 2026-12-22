@@ -92,7 +92,8 @@ export function createFx(host) {
   resize();
 
   function tick(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    // A frame's clock can be a little behind the touch that asked for it.
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);

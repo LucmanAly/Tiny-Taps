@@ -1,81 +1,12 @@
-// Number Book: a calm, full-screen counting deck. Tapping the page speaks the
-// number currently on it, then turns to the next page. The two visible modes
-// cover every number from 0–100 and tens/place values through one trillion.
+// The number book: a calm, full-screen counting deck behind the picture button
+// of Numbers. Tapping the page speaks the number currently on it, then turns
+// to the next page. The two visible modes cover every number from 0–100 and
+// tens/place values through one trillion.
 
-import { childKey } from '../engine/children.js';
-
-export const COUNTING_NUMBERS = Array.from({ length: 101 }, (_, index) => index);
-
-export const BIG_NUMBER_SEQUENCE = [
-  0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100,
-  1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000,
-  1_000_000_000, 10_000_000_000, 100_000_000_000, 1_000_000_000_000,
-];
-
-const SMALL_WORDS = [
-  'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight',
-  'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen',
-  'sixteen', 'seventeen', 'eighteen', 'nineteen',
-];
-const TENS_WORDS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty',
-  'seventy', 'eighty', 'ninety'];
-const SCALES = [
-  [1_000_000_000_000, 'trillion'],
-  [1_000_000_000, 'billion'],
-  [1_000_000, 'million'],
-  [1_000, 'thousand'],
-];
-
-function underThousand(value) {
-  const words = [];
-  const hundreds = Math.floor(value / 100);
-  const rest = value % 100;
-  if (hundreds) words.push(SMALL_WORDS[hundreds], 'hundred');
-  if (rest < 20) {
-    if (rest) words.push(SMALL_WORDS[rest]);
-  } else {
-    const tens = TENS_WORDS[Math.floor(rest / 10)];
-    const ones = rest % 10;
-    words.push(ones ? `${tens}-${SMALL_WORDS[ones]}` : tens);
-  }
-  return words.join(' ');
-}
-
-export function numberWords(value) {
-  if (!Number.isSafeInteger(value) || value < 0 || value > 1_000_000_000_000) {
-    throw new RangeError('Number Book supports whole numbers from zero to one trillion');
-  }
-  if (value < 20) return SMALL_WORDS[value];
-
-  let remaining = value;
-  const words = [];
-  for (const [size, name] of SCALES) {
-    if (remaining < size) continue;
-    const amount = Math.floor(remaining / size);
-    words.push(underThousand(amount), name);
-    remaining %= size;
-  }
-  if (remaining) words.push(underThousand(remaining));
-  return words.join(' ');
-}
-
-export function formatNumber(value) {
-  return new Intl.NumberFormat('en-US').format(value);
-}
-
-export function numberSize(value) {
-  const length = formatNumber(value).length;
-  if (length >= 14) return 'smallest';
-  if (length >= 11) return 'tiny';
-  if (length >= 8) return 'smaller';
-  if (length >= 6) return 'small';
-  if (length >= 5) return 'compact';
-  return 'large';
-}
-
-export function numberVoicePath(value) {
-  return `assets/audio/numbers/${value}.mp3`;
-}
+import { childKey } from '../../engine/children.js';
+import {
+  BIG_NUMBER_SEQUENCE, COUNTING_NUMBERS, formatNumber, numberSize, numberVoicePath, numberWords,
+} from '../../data/numbers.js';
 
 function numberVoiceKey(value) {
   return `number-book:${value}`;
@@ -112,24 +43,8 @@ const MODES = {
   },
 };
 
-const ICON = `
-<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="nb-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6957dc"/><stop offset="1" stop-color="#a76de8"/>
-    </linearGradient>
-  </defs>
-  <rect x="8" y="8" width="84" height="84" rx="22" fill="url(#nb-bg)"/>
-  <path d="M17 25c12-4 23-2 33 5v48c-10-7-21-9-33-5z" fill="#fff3c9"/>
-  <path d="M83 25c-12-4-23-2-33 5v48c10-7 21-9 33-5z" fill="#fff"/>
-  <path d="M50 30v48" fill="none" stroke="#d9cfee" stroke-width="2"/>
-  <text x="33.5" y="58" text-anchor="middle" font-size="23" font-weight="900"
-        font-family="Arial Rounded MT Bold, sans-serif" fill="#5a4bc5">1</text>
-  <text x="67" y="58" text-anchor="middle" font-size="20" font-weight="900"
-        font-family="Arial Rounded MT Bold, sans-serif" fill="#ed6e74">10</text>
-</svg>`;
-
-function start(ctx) {
+// Opens the deck on the game's stage. Returns its cleanup.
+export function openBook(ctx) {
   const { stage, audio, speech, setReprompt } = ctx;
   let alive = true;
   let turning = false;
@@ -408,12 +323,6 @@ function start(ctx) {
     cancelPendingTurn(true);
     closeSettings();
     stage.classList.remove('number-book-stage');
+    stage.innerHTML = '';
   };
 }
-
-export default {
-  id: 'numberbook',
-  title: 'Number Book',
-  icon: ICON,
-  start,
-};

@@ -47,7 +47,7 @@ The shared context contains `stage`, `audio`, `speech`, `celebrate`, `setRepromp
 `exitToMenu`, adaptive `difficulty`, and `recordOutcome`. Game modules should use
 these services rather than reaching into the app shell.
 
-`js/games/index.js` is the authoritative registry. It currently exports 22 games.
+`js/games/index.js` is the authoritative registry. It currently exports 21 games.
 
 ## Voice and audio
 
@@ -56,17 +56,15 @@ these services rather than reaching into the app shell.
 `js/engine/speech.js` has one computer-speech function, `speakWord()`, for single
 number or name values. There is no sentence narration anywhere in the app.
 
-There are exactly four gameplay modules:
+There are exactly three gameplay modules:
 
-1. `js/games/counting.js` calls `speakWord(WORDS[counted])` when an uncounted
-   animal is tapped. The utterance is only `one` through `ten`.
-2. `js/games/bigsmall.js` calls `speakWord` after rendering each new round. The
+1. `js/games/bigsmall.js` calls `speakWord` after rendering each new round. The
    utterance is only `Big` or `Small`; idle reprompting does not repeat it.
-3. `js/games/trace.js` awaits `speakWord(current.spoken)` after the final valid
+2. `js/games/trace.js` awaits `speakWord(current.spoken)` after the final valid
    stroke. The utterance is only the completed letter, number word, shape, or animal.
    In the My Name set each letter says itself and the last letter says the
    whole name (one name value).
-4. `js/games/playhouse.js` routes every Play House cue through one `W.say(word)`
+3. `js/games/playhouse.js` routes every Play House cue through one `W.say(word)`
    helper wrapping a single `speakWord(word)` call. Each cue is one name: a
    weather word, an outfit, a toy, an animal (including a fed bush animal, a
    "Bee" or a "Butterfly"), a photo's name, a crop from the
@@ -74,11 +72,12 @@ There are exactly four gameplay modules:
    are suppressed for 1.6 s. The modules in `js/games/playhouse/` call `W.say`
    and never `speakWord`.
 
-`js/games/animals.js` and `js/games/numberbook.js` do not use browser speech.
+`js/games/animals.js`, `js/games/bubblepop.js` and `js/games/numbers.js` do not
+use browser speech.
 My First Words loads Piper MP3s from `assets/audio/animals/` (its Find it mode
 plays the same clip as the only prompt), Bubble Pop plays nine color and size
-words from the same folder, and Number Book loads 111 Piper MP3s from
-`assets/audio/numbers/`. All use the same
+words from the same folder, and Numbers counts, counts down, names its planets
+and reads its number book with 111 Piper MP3s from `assets/audio/numbers/`. All use the same
 `en_US-amy-medium` voice and remain consistent across devices. A failed clip
 load remains silent rather than falling back to device-dependent system speech.
 
@@ -136,9 +135,9 @@ children the menu shows the playing child's avatar chip (top-left; avatar only
 on phones), which returns to that chooser.
 `showMenu()` asks `library.js` `menuGames()` for the games the learning stage,
 hidden games and bedtime allow, builds the card grid, and anchors Settings, Mix, and Info controls.
-Every preset profile includes Baby Boo and the Sticker Book; My First Words, Things That Go
-and Silly Faces are on the younger home screens, Paint Pots and Number Book on
-the older ones. While the bedtime timer is winding down, the menu shows only
+Every preset profile includes Baby Boo, Numbers and the Sticker Book; My First Words,
+Things That Go and Silly Faces are on the younger home screens, Paint Pots on the
+older ones. While the bedtime timer is winding down, the menu shows only
 `calm.CALM_GAMES` (title "Wind-down time"), and `mixPool()` applies the same
 filter to Mix. `showGoodnight()` replaces any screen when the timer ends, and
 `go()` leads there instead of anywhere else while the goodnight lock is active.
@@ -237,15 +236,44 @@ Words are recorded clips from `assets/audio/animals/`, one at a time, throttled 
 `js/games/shapes.js` shows a dashed target outline and filled shape options.
 Correct selection fills the target and advances; difficulty controls choices.
 
-### Counting
+### Numbers
 
-`js/games/counting.js` creates one to ten copies of an animal. Each animal can be
-tapped once, receives an ordinal badge, advances the large numeral, and speaks
-only that number word. A parent-gated control switches the configured maximum.
+`js/games/numbers.js` switches between two views with one picture button beside
+mute: the rockets (`numbers/trip.js`) and the quiet number book
+(`numbers/book.js`). It opens on the rockets, or on the book while the bedtime
+timer is winding down.
 
-### Number Book
+**The rockets.** Every number from 1 to 20 is one trip, a state machine in
+`createTrip()`: `board` → `ready` → `lift` → `fly` → `arrive` → `choose` →
+(`dart` → `back`) → `land` → `party`, also in `root.dataset.state`.
 
-`js/games/numberbook.js` is a round-free page deck with a top mode switch.
+- `plan(n)` in `layout.js` gives the rocket exactly n windows in even columns.
+  Its drawing (`rocketArt`), the seats the animals climb into and the finger's
+  target all come from that plan.
+- Taps on the crowd are queued and counted at most every 0.34 s, so each number
+  word is heard even when a child sweeps a finger over everybody.
+- The big button counts down from 3 (level 1), 5, or 10 (for 10 and 20 at level
+  3); a tap anywhere counts. The camera (`cam`) then slides the sky and the
+  meadow away, while everything that moves is on one canvas.
+- Level 1 has one planet and goes there by itself after 7 s, level 2 has two and
+  level 3 three with look-alike numbers. A wrong planet sneezes the rocket back
+  and says its own number; after two misses only the right one is left. One trip
+  is one outcome, filed as `count:<n>`.
+- Numbers go up to 5, 10 or 20 by level and then start again. The number a child
+  is at is kept in `childKey('tinytaps-numbers-at')`. The small rockets beside
+  the big one, or a swipe, choose a neighbour; once somebody is aboard that takes
+  two quick taps, so a stray one does not empty the rocket.
+- `world` is what the modules share (size, layout, particles, `say`, `shout`).
+  `visitNo` drops artwork that finishes painting after the child has moved on.
+- `sparks.js` draws smoke, flames and fireworks; a firework's shape may be a
+  number, sampled from the numeral itself. Reduced motion means no shaking, no
+  flash and a third of the smoke.
+
+`js/data/numbers.js` holds the number lists, spoken forms and clip paths for both
+views and for `scripts/generate-number-audio.mjs`. The old Counting maximum
+(`tinytaps-count-max`) stays saved but is no longer read.
+
+**The number book** is a round-free page deck with a top mode switch.
 Counting mode contains every integer from 0 through 100. 10s & Big Numbers mode
 contains 0, each ten through 100, then decimal place values through one
 trillion. Tapping speaks the visible number and flips forward; Reset returns
@@ -815,8 +843,8 @@ Coloring gallery/drafts/last page/category, sticker scenes and view, Music
 tunes and instrument, Silly Faces, Play House photos, outfit and garden, learning
 stage, hidden games and the custom menu groups, and each game's mode choice
 (My First Words, Puzzle Fit, Trace It category and width, Things That Go,
-Paint Pots, Number Book mode, Counting max). Shared keys: volume, voice and
-rate, Mix, tap-to-place, calm and bedtime, offline status, Number Book page
+Paint Pots, the number book's mode, the number Numbers is at). Shared keys: volume, voice and
+rate, Mix, tap-to-place, calm and bedtime, offline status, the number book's page
 delay, and the IndexedDB parent recordings.
 
 Settings → Children lists every child with a tap-to-change avatar, a name
