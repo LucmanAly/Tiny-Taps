@@ -430,8 +430,12 @@ export function openTown(ctx) {
     q.fillStyle = sky; q.fillRect(-40, -40, w + 80, h + 80);
     const mx = w * (L.tall ? 0.8 : 0.6), my = L.tall ? L.top + 46 * L.u : 44 * L.u, r = 30 * L.u;
     if (place.dark) { q.fillStyle = '#fff6c8'; for (let i = 0; i < 40; i++) { q.globalAlpha = 0.45 + 0.45 * Math.sin(world.time * 2 + i * 1.7); q.fillRect((i * 97.3 % 100) / 100 * w, (i * 61.7 % 100) / 100 * L.kerb * 0.6, 2.4, 2.4); } q.globalAlpha = 1; }
-    if (!(call && call.job.noSun)) { q.fillStyle = place.dark ? '#fdf3c6' : '#ffdf6b'; q.beginPath(); q.arc(mx, my, r, 0, 7); q.fill(); }
-    if (place.dark && !(call && call.job.noSun)) { q.fillStyle = place.sky[0]; q.beginPath(); q.arc(mx - r * 0.42, my - r * 0.2, r * 0.86, 0, 7); q.fill(); }
+    if (!(call && call.job.noSun)) {
+      q.fillStyle = place.dark ? '#fdf3c6' : '#ffdf6b'; q.beginPath();
+      // At night a crescent: out along the edge, and back along a flatter bow.
+      if (place.dark) { q.arc(mx, my, r, -1.9, 1.5); q.quadraticCurveTo(mx + r * 0.75, my + r * 0.25, mx + r * Math.cos(-1.9), my + r * Math.sin(-1.9)); } else q.arc(mx, my, r, 0, 7);
+      q.fill();
+    }
     round.clouds.forEach((c, i) => { const span = w + 320 * L.u, x = ((world.time * (8 + i * 5) * L.u - at * 0.1 + i * span * 0.5) % span + span) % span - 160 * L.u; world.paint(q, c, x, L.top + (0.05 + i * 0.12) * h, L.u * (0.72 - i * 0.2)); });
     tiled(q, round.skyline, at * 0.3, L.kerb + 2);
     q.fillStyle = place.grass; q.fillRect(-40, L.kerb - 5 * L.u, w + 80, 12 * L.u);

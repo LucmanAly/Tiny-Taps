@@ -103,7 +103,7 @@ export const trash = {
     function portrait() {
       const c = document.createElement('canvas'), n = c.width = c.height = Math.round(150 * K * world.dpr), p = c.getContext('2d');
       p.translate(n / 2, n * 0.99); p.scale(n / 310, n / 310);
-      figure(p, 1, 0.3, Math.PI / 5);
+      figure(p, 9, 0.3, Math.PI / 5);
       return { little: c, big: c, box: { l: 0.18, t: 0, r: 0.82, b: 1 } };
     }
     // Head, body, arms and legs shoot out of the mouth and find each other.
