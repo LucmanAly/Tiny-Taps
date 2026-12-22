@@ -103,3 +103,37 @@
   82% { opacity: 1; transform: translateX(-50%) scale(1); }
   100% { opacity: 0; transform: translateX(-50%) translateY(-30px) scale(0.8); }
 }
+
+/* ---------- a game with two sides ---------- */
+/* Numbers and My First Words each have a quiet side, behind a picture button
+   beside mute. Each side gets a stage of its own. */
+.game-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.view-switch {
+  position: absolute;
+  top: max(1.5vmin, env(safe-area-inset-top));
+  right: calc(max(1.5vmin, env(safe-area-inset-right)) + max(10.5vmin, 61px));
+  width: 9vmin;
+  height: 9vmin;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 0 rgba(58, 51, 87, 0.15);
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 500;
+}
+.view-switch svg { width: 66%; height: 66%; }
+.view-switch:active { transform: scale(0.9); }

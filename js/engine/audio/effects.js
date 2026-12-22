@@ -560,3 +560,45 @@ export function burp() {
   ensureCtx();
   for (let i = 0; i < 9; i++) tone(92 + (i % 3) * 12 - i * 2, i * 0.048, 0.075, { type: 'sawtooth', vol: 0.2 - i * 0.012, glide: 66 });
 }
+
+/* --- My First Words --- */
+
+// A big friendly roar: a growl that swells, shakes and rolls away.
+export function roar(len = 1.1) {
+  ensureCtx();
+  const t0 = ctx.currentTime, end = t0 + len;
+  const osc = ctx.createOscillator(), under = ctx.createOscillator(), shake = ctx.createOscillator();
+  const throat = ctx.createGain(), depth = ctx.createGain(), low = ctx.createBiquadFilter(), g = ctx.createGain();
+  osc.type = under.type = 'sawtooth';
+  osc.frequency.setValueAtTime(105, t0);
+  osc.frequency.linearRampToValueAtTime(190, t0 + len * 0.28);
+  osc.frequency.linearRampToValueAtTime(70, end);
+  under.frequency.setValueAtTime(52, t0);
+  under.frequency.linearRampToValueAtTime(92, t0 + len * 0.3);
+  under.frequency.linearRampToValueAtTime(38, end);
+  shake.type = 'triangle';
+  shake.frequency.value = 27;
+  throat.gain.value = 0.6;
+  depth.gain.value = 0.4;
+  low.type = 'lowpass';
+  low.frequency.setValueAtTime(380, t0);
+  low.frequency.linearRampToValueAtTime(1500, t0 + len * 0.3);
+  low.frequency.linearRampToValueAtTime(300, end);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.3, t0 + len * 0.22);
+  g.gain.setValueAtTime(0.3, t0 + len * 0.55);
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  shake.connect(depth).connect(throat.gain);
+  osc.connect(low);
+  under.connect(low);
+  low.connect(throat).connect(g).connect(master);
+  for (const o of [osc, under, shake]) { o.start(t0); o.stop(end + 0.05); }
+  noiseBurst(len * 0.12, len * 0.7, { type: 'bandpass', freq: 700, q: 0.6, vol: 0.2 });
+}
+
+// The chain that pulls the cars up the first hill, higher step by step.
+export function clack(step = 0) {
+  ensureCtx();
+  tone(150 + step * 7, 0, 0.05, { type: 'square', vol: 0.09, glide: 90 });
+  tone(820 + step * 22, 0.012, 0.04, { type: 'triangle', vol: 0.1 });
+}

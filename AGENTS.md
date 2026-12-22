@@ -49,6 +49,12 @@ usable without reading.
   trampoline), `boxes.js` (one hiding place and who springs out of it), `hug.js`
   (two that match), `sky.js` (from the clouds to the moon), `flight.js` (the
   jumps, the moon, the fall), `cream.js` (the screen full of cream and the tongue).
+- `js/games/words/` — My First Words: `fair.js` (the round: ask, act, board,
+  ride), `cast.js` (each word's level, acts and lookalikes, choices per level, the
+  four fairs), `layout.js`, `art.js` (dragon, cars, fair, big wheel, tunnel,
+  castle), `pictures.js` (cutouts at two sizes), `waiting.js` (words on balloons),
+  `acts.js` (what a word does when it comes to life), `dragon.js` (the train as a
+  puppet), `ride.js` (track, camera, bouncy castle), `cards.js` (the picture cards).
 - `js/games/homes/` — Animal Homes: `layout.js` (every position and which home a
   point belongs to, shared by the picture and the game), `art.js` (the whole
   world in one drawing, in three lights), `cast.js` (who lives where).
@@ -65,7 +71,7 @@ usable without reading.
   landscape pieces such as the barn, palms, pines and clouds (`scenery.js`), the
   drawn face of things that come alive (`face.js`), and UI helpers.
 - `js/data/` — animal catalog, trace catalogs (including the My Name
-  helpers), number lists, words and clip paths (`numbers.js`), Puzzle Fit Shape Builder blueprints (`builds.js`, whose `buildSvg`
+  helpers), number lists, words and clip paths (`numbers.js`), My First Words' cards (`words.js`), Puzzle Fit Shape Builder blueprints (`builds.js`, whose `buildSvg`
   also draws the Sticker Book's toy stickers), and displayed version.
 - `css/main.css` — global screens, chrome, settings, safe areas, and shared controls.
 - `css/games/` — one stylesheet per mini-game, plus `shared.css` (option cards, tap-to-place, round fade, sticker toast). Each is linked in `index.html` and cached in `sw.js`.
@@ -107,7 +113,7 @@ The current registry contains 20 games: these 19 and Boo Crew (at the end of thi
 12. Trace It — trace letters, shapes, numbers, animal-specific paths, and the playing child's own name (from Settings → Children); a glowing dot demonstrates each stroke first and again after a quiet spell; parents choose the path width; `js/games/trace.js` `start`.
 13. Play House — a pannable dollhouse and garden: carry toys and both children, the baby's picture-bubble wishes, a brother's lullaby that puts her to sleep on demand, the baby's cot with a music-box mobile (she goes to it at bedtime), a pull-cord lamp, a weather cloud (rain over the whole garden, snow, rainbow) that follows the view, a sun and moon that stay on screen for day-night anywhere outside, bushes with animals that come out to be fed produce, an eight-apple tree that regrows while away, colourful perching birds, trampoline, pram, a persistent ten-photo sibling wall, real children's giggles, coos, babble and yawns for both siblings, and a per-child vegetable patch (plant seed packets, water with rain or the watering can, plants grow in daylight and shoot up at sunrise, bees and butterflies visit the flowers, the brother comes from anywhere to help and carries the harvest to his sister, a harvest basket); `js/games/playhouse.js` `start`, world in `js/games/playhouse/`, patch in `patch.js`.
 14. Baby Boo — connected house/path/pond adventure with optional Pumpkin Patch peekaboo and Firefly Grove musical-log branches, carrying, glow, candy sharing, leaf-boat gifts and homecoming; `js/games/babyboo.js`, modules in `js/games/babyboo/`, approved layered art in `assets/babyboo/`; per-child saves under `childKey('tinytaps-babyboo-v1')`.
-15. My First Words — a flashcard deck with storybook animal illustrations and everyday object photos with persistent Animals, Shark Family, and Objects filters; tap the pictured object to hear its name or swipe anywhere on the game screen to change cards, no scoring. An optional Find it mode (same corner panel) plays one bundled word and shows two or three pictures to choose from, bringing missed words back more often; `js/games/animals.js` `start`.
+15. My First Words — a funfair with a dragon that is a roller coaster. Words hang from balloons, the dragon says one, and the right one comes to life as big as the screen in one of 24 acts (a lion roars, the sea comes in for a whale, chairs pile up, a bed is a trampoline) before it jumps into a car on the dragon's back; a wrong one says its own name and whizzes off like a leaking balloon. When every car is taken the dragon rides: up the hill, down, loops, a pool, a yawning mountain and off into a bouncy castle, where each word is thrown up and named once more. Level 1 starts with a single word, level 3 shows up to four with lookalikes; missed words come back more often. The picture button opens the quiet picture cards (swipe, tap to hear, decks Animals, Shark Family, Objects or All behind ⚙), which open first near bedtime; `js/games/animals.js` `start`, modules in `js/games/words/`, words in `js/data/words.js`.
 16. Things That Go — Garage: tap a door and a vehicle drives, flies or sails away with its own sound effect; Listen: hear a vehicle sound and tap the vehicle that makes it; `js/games/vehicles.js` `start`.
 17. Paint Pots — drop two paints (drag or tap) into the pot, stir with a finger or the spoon, and watch them mix; Mix keeps a shelf of colors made, Make it asks for the color of a picture; `js/games/paintpots.js` `start`.
 18. Silly Faces — dress up a face (kid, monster, potato, robot) with eyes, noses, mouths, hats and extras; tap to pop a part in place or drag it anywhere, tap parts to make them react, dice for a surprise face; `js/games/faces.js` `start`.
@@ -151,7 +157,7 @@ Calm or reduced motion). These are Play House features, not extra games.
   Big/Small round-start target, Trace It completed
   item name, and Play House interaction cues (one name each, routed through
   `W.say` in `js/games/playhouse.js`; `js/games/playhouse/*` must not call
-  `speakWord` directly). Numbers and My First Words (including Find it)
+  `speakWord` directly). Numbers and My First Words
   use bundled Piper recordings and must not fall back to browser speech; so does
   Bubble Pop, for single color words, "big" and "little", and Puzzle Fit, for
   single shape words. New words go in `scripts/words.json`; the audio workflow
@@ -198,6 +204,7 @@ Avoid transformed ancestors around fixed controls because they change containing
 | Bubble Pop | `docs/ARCHITECTURE.md` Bubble Pop | `js/games/bubblepop.js` `nextRound`, `pop`; `js/games/bubblepop/eater.js`; `puppet.js` `makePuppet` |
 | Numbers | `docs/ARCHITECTURE.md` Numbers | `js/games/numbers/trip.js` `createTrip`, `setup`; `layout.js` `plan`, `measure`; `book.js` `openBook` |
 | Matching | `docs/ARCHITECTURE.md` Matching | `js/games/memory.js` `prepare`, `tapBox`, `gag`, `everybody`; `js/games/memory/boxes.js` `createBoxes`; `flight.js`; `cream.js` |
+| My First Words | `docs/ARCHITECTURE.md` My First Words | `js/games/words/fair.js` `choose`, `right`, `wrong`, `go`; `acts.js` `createAct`; `ride.js` `buildTrack`, `createRide`; `js/data/words.js` |
 | Animal Homes | `docs/ARCHITECTURE.md` Animal Homes | `js/games/homes.js`; `js/games/homes/layout.js` `layout` |
 | Merging games, saved data | `docs/ARCHITECTURE.md` Children | `js/engine/migrate.js` `MERGED`, `migrateSavedGames` |
 | Tap-to-place dragging | `docs/ARCHITECTURE.md` Game architecture | `js/engine/drag.js` `makeDraggable`, `tapPlaceEnabled` |

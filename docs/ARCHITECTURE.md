@@ -47,7 +47,7 @@ The shared context contains `stage`, `audio`, `speech`, `celebrate`, `setRepromp
 `exitToMenu`, adaptive `difficulty`, and `recordOutcome`. Game modules should use
 these services rather than reaching into the app shell.
 
-`js/games/index.js` is the authoritative registry. It currently exports 21 games.
+`js/games/index.js` is the authoritative registry. It currently exports 20 games.
 
 ## Voice and audio
 
@@ -74,8 +74,8 @@ There are exactly three gameplay modules:
 
 `js/games/animals.js`, `js/games/bubblepop.js`, `js/games/numbers.js` and
 `js/games/puzzle.js` do not use browser speech.
-My First Words loads Piper MP3s from `assets/audio/animals/` (its Find it mode
-plays the same clip as the only prompt), Bubble Pop plays nine color and size
+My First Words loads Piper MP3s from `assets/audio/animals/` (at the fair the
+clip is the only prompt), Bubble Pop plays nine color and size
 words and Puzzle Fit nine shape words from the same folder, and Numbers counts,
 counts down, names its planets and reads its number book with 111 Piper MP3s from `assets/audio/numbers/`. All use the same
 `en_US-amy-medium` voice and remain consistent across devices. A failed clip
@@ -795,27 +795,62 @@ pickable after reload regardless of target creation order.
 
 ### My First Words
 
-`js/games/animals.js` partitions all 73 cards into three exclusive decks:
-Animals includes the shared storybook animal library plus the additional illustrated animal
-word cards, Shark Family includes only the five new colored family illustrations, and
-Objects contains the remaining everyday items. The generic shark belongs only
-to Animals.
+`js/data/words.js` holds all 73 cards and partitions them into three exclusive
+decks: Animals includes the shared storybook animal library plus the additional
+illustrated animal word cards, Shark Family includes only the five colored family
+illustrations, and Objects contains the everyday items. The generic shark belongs
+only to Animals. Objects have two pictures: `photo` for the cards and `art`, the
+same photo cut out of its background by `scripts/cut-word-photos.py`, for the fair.
 
-A safe-bottom-corner configuration button opens the mode row (Flashcards or
-Find it, `tiny-taps:first-words-mode`) and the deck choices. The deck
-selection is stored locally, immediately reshuffles that deck, and is restored
-on the next visit. Object taps play bundled Piper names; full-screen horizontal
-swipes move only within the selected category.
+`js/games/animals.js` only switches between two sides, each on a stage of its own
+(`.game-view`, `.view-switch`, shared with Numbers): the fair (`fair.js`) and the
+picture cards (`cards.js`), which open first while `isWindingDown()`. The modules
+in `js/games/words/` share one `world` object (size, clock, audio, `fx`, `sparks`,
+`L` the layout, `shake`, `after`, `say`, `voiceOf`).
 
-Find it plays the target's Piper clip and shows two pictures (three from level
-2) from the selected deck; the speaker button and the idle reprompt replay
-only that word. A right tap records a win, bursts, plays parent praise and
-counts toward stickers (the sticker engine is imported lazily because the
-release check imports this module under Node). A wrong tap wiggles, plays
-parent encouragement, records a miss against the target word and replays the
-word. Targets are weighted by `progress.details('animals')`: a word with more
-misses than wins is drawn up to four times as often. Settings → progress lists
-the hardest words under "Currently practicing".
+**The fair.** One full-screen canvas,
+`load -> arrive -> ask -> act -> board -> ask ... -> ride -> flood -> arrive`.
+
+- `choose` picks the words of a ride: the saved deck if a parent ever chose one,
+  otherwise every word that suits the level (`cast.js` `wordsFor`). Words are
+  weighted by `progress.details('animals')`: one with more misses than wins comes
+  up to four times as often. `PLAN` says how many words wait for each question;
+  `alike` keeps lookalikes apart below level 3 and brings one in at level 3.
+- The spoken word is the only prompt: the bundled Piper clip, moving the dragon's
+  mouth. It is repeated by the dragon when tapped, by the idle reprompt, after a
+  wrong word, and at level 1 after a few quiet seconds, when the right one glows.
+- `right` records a win, except for a word that hung there alone. `wrong` records
+  at most one miss per question against the word that was asked for.
+- `acts.js` maps an act name to `{ end, step(a), draw?, tap?, move? }`. `step`
+  sets the pose of the big one from the act's own clock; `add` and `friend` throw
+  in extras with simple physics. Each word lists the acts it can do in `cast.js`
+  and never does the same one twice in a row.
+- `pictures.js` keeps every cutout at two sizes, because drawing a 768-pixel
+  picture dozens of times per frame is slow.
+- `dragon.js` draws the train along any path: `draw(g, k, place)` asks `place(d)`
+  for the spot `d` pixels behind its nose, so the same puppet stands in the
+  station and rides the track. `lift` floats the riders over a crest.
+
+**The ride.** `buildTrack` draws the track with a turtle (`turn`, `straight`,
+`slope`, `loop`, `air`) as points six units apart, in a new order every time, with
+higher hills on an upright screen. Speed follows height, a tap adds a turbo. The
+first frame matches the station, so there is no cut. The track ends above the
+bouncy castle: `land` throws the riders out, and each gets a turn to fly up while
+its name is said. `celebrate.big()` gives the sticker there. Under `quietMotion()`
+the loops become hills, the ride is slower and the camera does not tilt or shake.
+
+`flood` covers the screen in balloons while `prepare` paints the next fair, and
+waits behind them if that takes longer. A new `visitNo` drops anything still being
+painted when the screen turns; the same words then start over at the new size. A
+change of height alone (Safari's toolbar) waits for the next fair.
+
+**The cards.** One picture at a time; tapping the pictured object (not the white
+around it) says its name, swiping anywhere turns the cards of the chosen deck. The
+⚙ panel in the safe bottom corner picks the deck
+(`tiny-taps:first-words-category`), which the fair then uses too. The old
+`tiny-taps:first-words-mode` key is no longer read, and not deleted.
+
+`root.look()` tells the browser test what is where.
 
 ### Things That Go
 

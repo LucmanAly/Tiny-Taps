@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.40';
+const VERSION = 'tiny-taps-v5.41';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -281,7 +281,7 @@ const ASSETS = [
   'js/shell/settings-voice.js',
   'js/shell/settings.js',
   'js/shell/splash.js',
-  'js/data/animals.js', 'js/data/numbers.js',
+  'js/data/animals.js', 'js/data/numbers.js', 'js/data/words.js',
   'js/data/animal-art.js',
   'assets/animal-art/dog.webp',
   'assets/animal-art/cat.webp',
@@ -462,6 +462,10 @@ const ASSETS = [
   'js/games/playhouse/voices.js',
   'js/games/playhouse/petbird.js', 'js/games/playhouse/visitors.js',
   'js/games/animals.js',
+  'js/games/words/acts.js', 'js/games/words/art.js', 'js/games/words/cards.js',
+  'js/games/words/cast.js', 'js/games/words/dragon.js', 'js/games/words/fair.js',
+  'js/games/words/layout.js', 'js/games/words/pictures.js', 'js/games/words/ride.js',
+  'js/games/words/waiting.js',
   'js/games/vehicles.js',
   'js/games/paintpots.js',
   'js/games/faces.js',
@@ -603,6 +607,13 @@ const ASSETS = [
   'assets/words-photos/ball.jpg', 'assets/words-photos/book.jpg',
   'assets/words-photos/cup.jpg', 'assets/words-photos/spoon.jpg',
   'assets/words-photos/chair.jpg',
+  'assets/words-photos/cut/airplane.webp', 'assets/words-photos/cut/apple.webp', 'assets/words-photos/cut/ball.webp',
+  'assets/words-photos/cut/banana.webp', 'assets/words-photos/cut/bed.webp', 'assets/words-photos/cut/bicycle.webp',
+  'assets/words-photos/cut/boat.webp', 'assets/words-photos/cut/book.webp', 'assets/words-photos/cut/bus.webp',
+  'assets/words-photos/cut/car.webp', 'assets/words-photos/cut/chair.webp', 'assets/words-photos/cut/cup.webp',
+  'assets/words-photos/cut/flower.webp', 'assets/words-photos/cut/hat.webp', 'assets/words-photos/cut/house.webp',
+  'assets/words-photos/cut/moon.webp', 'assets/words-photos/cut/shoe.webp', 'assets/words-photos/cut/spoon.webp',
+  'assets/words-photos/cut/star.webp', 'assets/words-photos/cut/sun.webp', 'assets/words-photos/cut/train.webp',
 ];
 
 self.addEventListener('install', e => {

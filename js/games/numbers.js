@@ -37,7 +37,7 @@ function start(ctx) {
   let view = null, stop = null, book = false;
 
   const button = document.createElement('button');
-  button.className = 'nm-switch';
+  button.className = 'view-switch';
   button.type = 'button';
 
   function show(asBook) {
@@ -46,7 +46,7 @@ function start(ctx) {
     ctx.setReprompt(null);
     book = asBook;
     view = document.createElement('div');
-    view.className = 'nm-view';
+    view.className = 'game-view';
     stage.prepend(view);
     button.innerHTML = book ? ROCKET : BOOK;
     button.setAttribute('aria-label', book ? 'Number rockets' : 'Number book');

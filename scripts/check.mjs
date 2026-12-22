@@ -277,7 +277,7 @@ const [
   import('../js/data/animals.js'),
   import('../js/data/trace-items.js'),
   import('../js/games/trace.js'),
-  import('../js/games/animals.js'),
+  import('../js/data/words.js'),
   import('../js/data/numbers.js'),
   import('../js/games/numbers/book.js'),
 ]);
@@ -390,6 +390,23 @@ if (sharkFamilyIds.includes('shark') || sharkFamilyIds.length !== 5) {
 const allFirstWordIds = [...animalWordIds, ...sharkFamilyIds, ...objectWordIds];
 if (allFirstWordIds.length !== 73 || new Set(allFirstWordIds).size !== allFirstWordIds.length) {
   errors.push('My First Words categories must partition all 73 cards exactly once');
+}
+// At the fair every word comes to life: it needs an act, a cut-out picture and
+// its clips, all of them offline.
+const fair = await import('../js/games/words/cast.js');
+const actSource = fs.readFileSync(path.join(root, 'js/games/words/acts.js'), 'utf8');
+const actNames = new Set([...actSource.matchAll(/^ {4}([a-z]+): \{ end:/gm)].map(match => match[1]));
+for (const word of fair.CAST) {
+  if (![1, 2, 3].includes(word.hard)) errors.push(`Word ${word.id} has no level`);
+  for (const act of word.acts) if (!actNames.has(act)) errors.push(`Word ${word.id} has no act called ${act}`);
+  for (const file of [word.art, word.voice, word.sound].filter(Boolean)) {
+    if (!fs.existsSync(path.join(root, file))) errors.push(`Word ${word.id} misses ${file}`);
+    if (!sw.includes(`'${file}'`)) errors.push(`Service worker does not precache ${file}`);
+  }
+}
+for (const act of actNames) if (!fair.CAST.some(word => word.acts.includes(act))) errors.push(`No word uses the act ${act}`);
+for (const [level, { choices }] of Object.entries(fair.PLAN)) {
+  if (fair.wordsFor(Number(level)).length < choices.length * 3) errors.push(`My First Words level ${level} needs more words`);
 }
 
 const [{ BUILDS, VISITORS }, { ANIMALS: puzzleAnimals }, { TOKENS, WORDS: SHAPE_WORDS, busBuild }, effects] = await Promise.all([

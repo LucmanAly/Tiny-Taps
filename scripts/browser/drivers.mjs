@@ -219,7 +219,7 @@ export const DRIVERS = {
     await state('party');
     assert.equal((await t.progress('numbers')).misses, 1);
 
-    await t.tap('.nm-switch');
+    await t.tap('.view-switch');
     const number = () => t.page.locator('.number-book-number').textContent();
     assert.equal((await number()).trim(), '0');
     assert.ok(await t.makesSound(() => t.tap('.number-book-page')), 'the number was not spoken');
@@ -227,7 +227,7 @@ export const DRIVERS = {
     await t.tap((await t.boxes('.number-book-tab'))[1]);
     await t.until(() => document.querySelector('.number-book-tab:nth-child(2)').classList.contains('selected'));
     assert.equal(await t.saved('tinytaps-number-book-mode'), 'big');
-    await t.tap('.nm-switch');
+    await t.tap('.view-switch');
     await state('board');
     assert.equal(await t.page.locator('.number-book-page').count(), 0);
   },
@@ -492,9 +492,43 @@ export const DRIVERS = {
   },
 
   animals: async t => {
+    const look = () => t.page.evaluate(() => document.querySelector('.wf').look());
+    const asked = turn => t.until(n => {
+      const l = document.querySelector('.wf')?.look();
+      return l && l.state === 'ask' && l.turn === n && l.waiting.length && l.waiting.every(o => o.y < innerHeight - 60);
+    }, turn, 20000);
+    await asked(0);
+    const { words, level } = await look();
+    let misses = 0;
+    for (let turn = 0; turn < words.length; turn++) {
+      await asked(turn);
+      await t.sleep(500);
+      const other = (await look()).waiting.find(o => !o.right);
+      if (other && !misses) {
+        // Not the word that was asked for: it says its own name and leaves.
+        misses++;
+        assert.ok(await t.makesSound(() => t.tapAt(other.x, other.y)), 'a wrong word was silent');
+        await t.until(name => !document.querySelector('.wf').look().waiting.some(o => o.name === name), other.name, 6000);
+        assert.equal((await look()).state, 'ask');
+      }
+      const { x, y } = (await look()).waiting.find(o => o.right);
+      await t.tapAt(x, y);
+      await t.until(n => Number(document.querySelector('.wf').dataset.found) === n + 1, turn, 40000);
+    }
+    const saved = await t.progress('animals');
+    assert.equal(saved.misses, misses);
+    assert.equal(saved.wins, words.length - (level === 1 ? 1 : 0), 'a word all alone is not practice');
+    // Everybody rides, and is thrown into the bouncy castle.
+    await t.until(() => document.querySelector('.wf').look().ride?.state === 'party', null, 70000);
+    assert.equal((await look()).ride.riders.length, words.length);
+    await t.until(() => document.querySelector('.wf').dataset.round === '2', null, 40000);
+
+    // The quiet side: the picture cards.
+    await t.tap('.view-switch');
+    await t.page.waitForSelector('.animals-photo');
+    await t.sleep(500);
     // Only the pictured object answers, so try a few spots on it.
-    const photo = await t.box('.animals-photo');
-    const heard = await t.sounds();
+    const photo = await t.box('.animals-photo'), heard = await t.sounds();
     for (const [x, y] of [[0, 0], [0, 0.15], [-0.15, 0.1], [0.15, 0.1], [0, -0.15]]) {
       if (await t.sounds() === heard) await t.tapAt(photo.x + photo.w * x, photo.y + photo.h * y);
       await t.sleep(120);
@@ -503,12 +537,11 @@ export const DRIVERS = {
     const name = await t.page.locator('.animals-label').textContent();
     await t.stroke([{ x: t.w * 0.8, y: t.h * 0.5 }, { x: t.w * 0.2, y: t.h * 0.5 }]);
     await t.until(old => document.querySelector('.animals-label').textContent !== old, name);
+    // Another deck. (Right after a swipe the browser swallows a click.)
     await t.sleep(300);
     await t.tap('.words-config-button');
-    await t.page.locator('.words-mode-button').nth(1).tap();
-    await t.page.waitForSelector('.words-choice');
-    await t.sleep(500);
-    await choose(t, 'animals', '.words-choice');
+    await t.page.locator('.words-category-button').nth(1).tap();
+    await t.until(() => document.querySelector('.animals-label').textContent.includes('Shark'));
   },
 
   vehicles: async t => {

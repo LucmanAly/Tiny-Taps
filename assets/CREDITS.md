@@ -53,7 +53,9 @@ vocalisations, not narration.
 
 UI sounds (pops, chimes, fanfares) are synthesized in-app via WebAudio.
 Selected one-word cues use device speech; Numbers, Bubble Pop, Puzzle Fit and
-My First Words use bundled Piper recordings. Runtime artwork combines the new storybook
+My First Words use bundled Piper recordings. The cut-out objects in
+`assets/words-photos/cut/` are made from the photos beside them by
+`scripts/cut-word-photos.py`. Runtime artwork combines the new storybook
 animal library, original SVG scenery, and supplied character illustrations.
 
 The Play House scenery (house, garden, furniture, pram, tree, sky) is
