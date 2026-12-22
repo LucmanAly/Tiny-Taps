@@ -100,13 +100,45 @@ export const DRIVERS = {
     assert.equal(await t.saved('tinytaps-puzzle-mode'), 'shapes');
   },
 
-  feedme: async t => {
-    for (const food of await t.boxes('.food-item')) {
+  // The whole story: wash (after one lazy tap), lunch and home, trying a
+  // wrong answer first at each choice.
+  care: async t => {
+    const step = name => t.until(n => document.querySelector('.care').dataset.step === n, name);
+    const mudLeft = () => t.page.$eval('.care', n => Number(n.dataset.mud ?? 0));
+    await t.until(() => document.querySelector('.care-sponge.show'));
+    const splats = await mudLeft();
+    assert.ok(splats >= 4, 'the animal should arrive muddy');
+    const box = await t.box('.care-actor');
+    assert.ok(box.w > Math.min(t.w, t.h) * 0.6, 'the animal should fill the screen');
+    assert.ok(await t.makesSound(() => t.tapAt(box.x, box.top + box.h * 0.5)), 'a tap on the animal was silent');
+    const rows = Array.from({ length: 9 }, (_, i) => box.top + box.h * (0.06 + 0.085 * i));
+    const zigzag = rows.flatMap((y, i) => (i % 2 ? [{ x: box.right - 6, y }, { x: box.left + 6, y }] : [{ x: box.left + 6, y }, { x: box.right - 6, y }]));
+    for (let pass = 0; pass < 3 && await mudLeft(); pass++) await t.stroke(zigzag, { step: 34, pause: 3 });
+    assert.equal(await mudLeft(), 0, 'rubbing all over should clean the animal');
+
+    await step('feed');
+    await t.sleep(900);
+    const name = await t.page.$eval('.care-actor img', n => n.alt);
+    const outcomes = async kind => (await t.progress('care')).details[`${kind}:${name}`] || { wins: 0, misses: 0 };
+    for (const food of await t.boxes('.care-food')) {
+      assert.ok(await t.makesSound(() => t.drag(food, { x: food.x, y: food.y - t.h * 0.12 })), 'a dragged food was silent');
+      await t.sleep(520);       // let it bounce back to its plate
+      if ((await outcomes('feed')).wins) break;
       await t.tap(food);
-      await t.sleep(500);
-      if ((await t.progress('feedme')).wins) return;
+      await t.sleep(700);
+      if ((await outcomes('feed')).wins) break;
     }
-    assert.fail('no food was eaten');
+    assert.equal((await outcomes('feed')).wins, 1, 'nothing was eaten');
+
+    await step('home');
+    await t.sleep(900);
+    for (const place of await t.boxes('.care-place')) {
+      await t.tap(place);
+      await t.sleep(900);
+      if ((await outcomes('home')).wins) break;
+    }
+    assert.equal((await outcomes('home')).wins, 1, 'no home took the animal');
+    await step('wash');
   },
 
   coloring: async t => {
@@ -167,25 +199,7 @@ export const DRIVERS = {
     }
   },
 
-  sort: async t => {
-    for (const n of [0, 1]) {
-      await t.tap('.sort-item');
-      await t.sleep(60);
-      await t.tap((await t.boxes('.sort-bin'))[n]);
-      await t.sleep(900);
-      if ((await t.progress('sort')).wins) return;
-    }
-    assert.fail('neither home took the animal');
-  },
 
-  wash: async t => {
-    const c = await t.box('.wash-canvas');
-    const rows = Array.from({ length: 11 }, (_, i) => c.top + c.h * (0.04 + 0.092 * i));
-    const path = rows.flatMap((y, i) => (i % 2 ? [{ x: c.right - 4, y }, { x: c.left + 4, y }] : [{ x: c.left + 4, y }, { x: c.right - 4, y }]));
-    // One pass only thins the mud, so keep rubbing like a child would.
-    for (let pass = 0; pass < 8 && !(await t.progress('wash')).wins; pass++) await t.stroke(path, { step: 40, pause: 3 });
-    await won(t, 'wash');
-  },
 
   trace: async t => {
     // A tap can never finish a letter; following the path does.

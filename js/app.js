@@ -4,6 +4,7 @@
 import * as audio from './engine/audio.js';
 import * as calm from './engine/calm.js';
 import * as celebrate from './engine/celebrate.js';
+import { migrateSavedGames } from './engine/migrate.js';
 import * as speech from './engine/speech.js';
 import { setupDevice } from './shell/device.js';
 import { startGame } from './shell/game.js';
@@ -13,6 +14,8 @@ import { currentView, go, registerViews } from './shell/screens.js';
 import { baseVolume } from './shell/settings.js';
 import { loadRecordings } from './shell/settings-voice.js';
 import { showSplash } from './shell/splash.js';
+
+migrateSavedGames();
 
 registerViews({
   splash: showSplash,

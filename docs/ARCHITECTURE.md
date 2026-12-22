@@ -47,7 +47,7 @@ The shared context contains `stage`, `audio`, `speech`, `celebrate`, `setRepromp
 `exitToMenu`, adaptive `difficulty`, and `recordOutcome`. Game modules should use
 these services rather than reaching into the app shell.
 
-`js/games/index.js` is the authoritative registry. It currently exports 25 games.
+`js/games/index.js` is the authoritative registry. It currently exports 24 games.
 
 ## Voice and audio
 
@@ -162,7 +162,7 @@ prompt/choice games can use `js/engine/roundgame.js` `makeRoundGame()`, which
 handles target construction, answer buttons, feedback, parent voice, progress,
 stickers, and fade transitions.
 
-`js/engine/drag.js` `makeDraggable()` (Feed Me, Sort It, Puzzle Fit Animals,
+`js/engine/drag.js` `makeDraggable()` (Animal Care, Puzzle Fit Animals,
 Paint Pots) also provides tap-to-place: a press that moves less than 10 px in
 under 600 ms is a tap. With one destination the item glides straight there;
 otherwise it is lifted (`.tap-selected`) and every destination pulses
@@ -250,11 +250,37 @@ house opens its door and a random farm animal from `VISITORS` pops out with
 its real sound. There is no computer speech, sequence, or pattern-continuation
 logic in this mode.
 
-### Feed Me
+### Animal Care
 
-`js/games/feedme.js` chooses an animal/diet pair from `js/data/animals.js`, shows
-three foods, and uses forgiving drag completion for the correct food. With
-tap-to-place a tapped food goes straight to the animal (its only destination).
+`js/games/care.js` tells one story per animal: wash, lunch, home, next animal.
+The steps are separate modules in `js/games/care/` with the same three
+functions: `begin(level, done)`, `hint()` (the idle re-prompt, without words)
+and `end()`. `world.js` owns what they share:
+
+- `measure(w, h)` returns every position in stage pixels for portrait and
+  landscape. A step hands the world a `layout()` function, called again when the
+  screen turns or resizes. The backdrop is redrawn for the new shape.
+- `bringIn(animal)` builds the animal as four nested boxes, so their transforms
+  never fight: `.care-actor` (where it stands and how big, by left/top/width),
+  `.care-grab` (moved by `makeDraggable`), `.care-body` (one-shot reactions such
+  as `hop`, `nope`, `munch`), `.care-breathe` (the picture, mud and suds).
+- `think(node)` shows the thought bubble. Taps on the scenery always answer
+  (bubbles, flowers, a splash), and every touch goes through one listener.
+
+Wash paints splats onto a canvas masked by the animal's own alpha, placed clear
+of its face (`cast.js`) and above the water. Each splat has 14 sample points and
+melts once half are rubbed, so a wash takes a pass or two, or one or two taps a
+splat. Lunch and home record outcomes as `feed:<name>` and `home:<name>`; the
+wash records none because it is not a skill. Levels change the number of splats
+(5, 7, 9), foods (2, 3, 4) and homes (2, 2, 3). At level 1 the thought bubble
+shows the answer after a moment; later only after a wrong try, a tap on the
+animal or a quiet spell. The wash and lunch use `celebrate.small()`, which
+counts toward stickers without the full fanfare.
+
+Scenes are drawn with `js/engine/storybook.js` (palette, ink outline, wobble and
+grain, `drawing()` for a canvas element; Play House's art uses the same kit) and
+particles with `js/engine/fx.js`, one canvas that only animates while something
+moves and draws about a third as much under `quietMotion()`.
 
 ### Coloring
 
@@ -341,17 +367,6 @@ of every round. `reprompt()` is intentionally silent.
 
 `js/games/pattern.js` generates AB, AAB, or ABC color sequences according to
 adaptive difficulty and asks for the next color visually.
-
-### Sort It
-
-`js/games/sort.js` shows two habitat targets per round and draggable animals.
-Targets and outcomes use the habitat field in `js/data/animals.js`. With
-tap-to-place, tapping the animal lifts it and both homes pulse.
-
-### Wash the Animal
-
-`js/games/wash.js` draws an opaque mud layer on Canvas above animal art and uses
-destination-out rubbing. Periodic pixel sampling completes near 78% cleared.
 
 ### Trace It
 
@@ -745,6 +760,16 @@ field, Play (switch) and remove (not child one). Switching or adding reopens
 Settings, because the settings below belong to whoever is playing. Removing a
 child deletes every `::<id>` key after a confirmation. Names are escaped
 wherever they are shown.
+
+### Merged games
+
+`js/engine/migrate.js` runs at boot, before anything reads saved data. For every
+child and every entry in `MERGED` it copies the old games' progress to the new
+id (plays, wins and misses add up, the level is the lowest, details get a
+prefix) and places the new id in the saved menu: hidden only if every old game
+was hidden, otherwise in front of the first old game still visible. Old entries
+stay, so an earlier version still works. `tinytaps-merged-games` (per child)
+lists what has been done, so a parent's later choices are never undone.
 
 ## Calm and bedtime
 

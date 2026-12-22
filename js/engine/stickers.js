@@ -4,7 +4,7 @@
 // Purely local, no streaks shown, no pressure — just a book that fills up.
 //
 // Three sets fill the book: the animals, the Shape Builder toys, and the
-// treats from Feed Me. Animal stickers keep their plain animal ids (so books
+// treats the animals eat. Animal stickers keep their plain animal ids (so books
 // saved before the other sets existed still count); the rest are prefixed.
 
 import { ANIMALS, FOODS, displayArt } from '../data/animals.js';

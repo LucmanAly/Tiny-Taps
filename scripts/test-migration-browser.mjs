@@ -91,11 +91,39 @@ await Promise.all([
   check('hidden games stay hidden and a hand-made menu keeps its order', async (t) => {
     await play(t, 'Ada');
     const ada = await t.allGames();
-    for (const id of ['wash', 'feedme', 'sort', 'pattern', 'numberbook']) assert.ok(!ada.includes(id), `${id} reappeared`);
+    for (const id of ['care', 'pattern', 'numberbook']) assert.ok(!ada.includes(id), `${id} reappeared`);
     await t.page.locator('.more-card').filter({ hasText: 'My Games' }).tap();
     await t.page.locator('.child-chip').tap();
     await play(t, 'Ben');
-    assert.deepEqual(await t.menuIds(), ['playhouse', 'feedme', 'music', 'bubbles', 'peekaboo', 'coloring', 'puzzle', 'babyboo', 'boocrew']);
+    assert.deepEqual(await t.menuIds(), ['playhouse', 'care', 'music', 'bubbles', 'peekaboo', 'coloring', 'puzzle', 'babyboo', 'boocrew']);
+  }),
+
+  check('merged games keep their progress, and the old entries stay as they were', async (t, page) => {
+    const parts = { wash: 'wash', feedme: 'feed', sort: 'home' };
+    for (const suffix of ['', '::c2']) {
+      const old = JSON.parse(FAMILY[`tinytaps-progress-v1${suffix}`]);
+      const now = await t.savedJson(`tinytaps-progress-v1${suffix}`);
+      for (const [id, game] of Object.entries(old.games)) assert.deepEqual(now.games[id], game, `${id}${suffix} changed`);
+      const before = Object.entries(old.games).filter(([id]) => parts[id]);
+      const sum = field => before.reduce((n, [, g]) => n + g[field], 0);
+      const { care } = now.games;
+      assert.deepEqual([care.plays, care.wins, care.misses], [sum('plays'), sum('wins'), sum('misses')]);
+      assert.equal(care.level, Math.min(...before.map(([, g]) => g.level)));
+      for (const [id, g] of before) for (const [name, d] of Object.entries(g.details)) assert.deepEqual(care.details[`${parts[id]}:${name}`], d);
+      assert.deepEqual([now.totalPlays, now.totalWins, now.totalMisses], [old.totalPlays, old.totalWins, old.totalMisses]);
+      // Every id an older version of the app looks for is still in its lists.
+      for (const list of ['hidden', 'home-games', 'more-games']) {
+        const key = `tinytaps-${list}${suffix}`;
+        if (FAMILY[key]) assert.deepEqual((await t.savedJson(key)).filter(id => id !== 'care'), JSON.parse(FAMILY[key]), key);
+      }
+    }
+    // It happens once: a parent who then shows the game does not lose it again.
+    const hidden = (await t.savedJson('tinytaps-hidden')).filter(id => id !== 'care');
+    await page.evaluate(list => localStorage.setItem('tinytaps-hidden', JSON.stringify(list)), hidden);
+    await page.reload();
+    await t.passIntro();
+    await play(t, 'Ada');
+    assert.ok((await t.allGames()).includes('care'), 'a game a parent showed again was hidden again');
   }),
 ]);
 await browser.close();

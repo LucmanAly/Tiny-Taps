@@ -101,14 +101,28 @@ export function burst(x, y, { count = 26, sound = true } = {}) {
   if (sound) audio.sparkle();
 }
 
+// One happy step inside a longer story (Animal Care's wash and lunch): a
+// burst where it happened, and it counts toward the next sticker like any
+// finished round, without stopping play for the full fanfare.
+export function small(x, y, { nextAnimalId = null, count = 26 } = {}) {
+  burst(x, y, { count });
+  speech.praise({ quick: true });
+  countWin(nextAnimalId);
+}
+
+function countWin(nextAnimalId) {
+  const a = stickers.recordWin(nextAnimalId);
+  if (a) setTimeout(() => stickers.showToast(a), 900);
+}
+
 // Full celebration: confetti rain + fanfare + spoken praise. Every round
 // (across every game) counts toward the shared sticker schedule — pass
 // `nextAnimalId` when this game knows which animal is coming up next, so an
 // earned sticker doubles as a preview instead of a random pick. `quick`
 // throttles the *recorded* parent-voice praise to roughly every 3rd win for
 // fast, frequently-repeating games so it stays a periodic treat rather than
-// playing every single round — slower games (Coloring, Trace It, Wash the
-// Animal) pass `quick: false` to always use it.
+// playing every single round — slower games (Coloring, Trace It) pass
+// `quick: false` to always use it.
 export function big({ praise = true, sticker = true, quick = true, nextAnimalId = null } = {}) {
   const level = celebrationLevel();
   if (level === 'calm') audio.gentleGift();
@@ -121,8 +135,5 @@ export function big({ praise = true, sticker = true, quick = true, nextAnimalId 
     }, i * 160);
   }
   if (praise) speech.praise({ quick });
-  if (sticker) {
-    const a = stickers.recordWin(nextAnimalId);
-    if (a) setTimeout(() => stickers.showToast(a), 900);
-  }
+  if (sticker) countWin(nextAnimalId);
 }

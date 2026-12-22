@@ -479,6 +479,23 @@ for (const reduce of [false, true]) {
   }
 }
 
+// Merged games: the old modules are gone, and menus follow the rules.
+const { MERGED, mergeMenu } = await import('../js/engine/migrate.js');
+const registrySource = fs.readFileSync(path.join(root, 'js/games/index.js'), 'utf8');
+for (const [id, parts] of Object.entries(MERGED)) {
+  if (!registrySource.includes(`'./${id}.js'`)) errors.push(`Merged game ${id} is not registered`);
+  for (const old of Object.keys(parts)) if (registrySource.includes(`'./${old}.js'`)) errors.push(`${old} was merged into ${id} but is still registered`);
+}
+const menuCases = [
+  [{ hidden: ['a', 'b'], home: null, more: null }, { hidden: ['a', 'b', 'n'], home: null, more: null }],
+  [{ hidden: ['a'], home: ['x', 'a', 'y'], more: ['b'] }, { hidden: ['a'], home: ['x', 'a', 'y'], more: ['n', 'b'] }],
+  [{ hidden: null, home: ['x', 'b', 'a'], more: [] }, { hidden: null, home: ['x', 'n', 'b', 'a'], more: [] }],
+  [{ hidden: ['a', 'b'], home: ['x'], more: ['b', 'a'] }, { hidden: ['a', 'b', 'n'], home: ['x'], more: ['n', 'b', 'a'] }],
+];
+for (const [before, after] of menuCases) {
+  if (JSON.stringify(mergeMenu(before, 'n', ['a', 'b'])) !== JSON.stringify(after)) errors.push(`Merged games are placed wrongly for ${JSON.stringify(before)}`);
+}
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);

@@ -56,10 +56,14 @@ function tidyName(raw) {
   return String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 16);
 }
 
-// The storage key for a per-child setting, for whoever is playing now.
-export function childKey(base) {
-  const id = load().active;
+// The storage key for one child's copy of a per-child setting.
+export function keyFor(id, base) {
   return id === FIRST ? base : `${base}::${id}`;
+}
+
+// The same, for whoever is playing now.
+export function childKey(base) {
+  return keyFor(load().active, base);
 }
 
 export function children() {

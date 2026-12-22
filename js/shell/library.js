@@ -15,15 +15,15 @@ const byId = new Map(games.map(g => [g.id, g]));
 export const PROFILES = {
   little: {
     label: 'Little Explorer', age: '18–30 months',
-    games: ['boocrew', 'babyboo', 'playhouse', 'peekaboo', 'animals', 'vehicles', 'faces', 'bubbles', 'music', 'wash', 'coloring', 'counting', 'stickers'],
+    games: ['boocrew', 'babyboo', 'playhouse', 'peekaboo', 'animals', 'vehicles', 'faces', 'bubbles', 'music', 'care', 'coloring', 'counting', 'stickers'],
   },
   early: {
     label: 'Early Learner', age: '2½–3½ years',
-    games: ['boocrew', 'babyboo', 'playhouse', 'sounds', 'animals', 'vehicles', 'faces', 'paintpots', 'colors', 'shapes', 'feedme', 'puzzle', 'bigsmall', 'memory', 'stickers'],
+    games: ['boocrew', 'babyboo', 'playhouse', 'sounds', 'animals', 'vehicles', 'faces', 'paintpots', 'colors', 'shapes', 'care', 'puzzle', 'bigsmall', 'memory', 'stickers'],
   },
   growing: {
     label: 'Growing Thinker', age: '3½–4½ years',
-    games: ['boocrew', 'babyboo', 'pattern', 'shadow', 'sort', 'trace', 'paintpots', 'counting', 'numberbook', 'memory', 'stickers'],
+    games: ['boocrew', 'babyboo', 'pattern', 'shadow', 'care', 'trace', 'paintpots', 'counting', 'numberbook', 'memory', 'stickers'],
   },
   custom: { label: 'Custom', age: 'your choices', games: [] },
 };
@@ -121,9 +121,9 @@ export function mixPool(exceptId = null) {
 // Per-game accent tints so a pre-reader can navigate by color.
 export const ACCENTS = {
   babyboo: '#e6daf2', peekaboo: '#f1e6ff', sounds: '#dff5f3', colors: '#ffe7e1', shapes: '#e4efff',
-  counting: '#fff1d6', numberbook: '#eee8ff', puzzle: '#e5f6df', feedme: '#f7eedd', coloring: '#ffe3f0',
+  counting: '#fff1d6', numberbook: '#eee8ff', puzzle: '#e5f6df', care: '#dcf0fa', coloring: '#ffe3f0',
   memory: '#fdf0d0', music: '#fff9d9', bubbles: '#e0f2ff', stickers: '#ffeede',
-  shadow: '#ece4fb', bigsmall: '#ffe0ec', pattern: '#e2f7e9', sort: '#d9f2e0',
-  wash: '#dcf0fa', trace: '#fff4d6', playhouse: '#dbefff', animals: '#e2f5ee',
+  shadow: '#ece4fb', bigsmall: '#ffe0ec', pattern: '#e2f7e9',
+  trace: '#fff4d6', playhouse: '#dbefff', animals: '#e2f5ee',
   vehicles: '#ffe9d6', paintpots: '#f3e6ff', faces: '#ffeedd',
 };

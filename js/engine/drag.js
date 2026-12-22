@@ -6,7 +6,7 @@
 // months, so a quick tap is a second way to move things. Tapping an item
 // lifts it (it glows and its destinations pulse); tapping a destination
 // sends it there through the same onDrop verdict a real drop gets. When only
-// one destination exists (Feed Me's animal) a tap sends the item straight
+// one destination exists (a hungry animal) a tap sends the item straight
 // there. Parents can switch this off in Settings.
 
 import * as audio from './audio.js';
@@ -59,17 +59,10 @@ export function makeDraggable(el, {
   onDrop,              // (targetData|null, el) => 'accept' | 'reject'
   snapRadiusFactor = 0.6, // fraction of target size still counted as a hit
   onPickup = null,
-  // Leniency for "which item" games (e.g. Feed Me): if the child has picked
-  // up the correct item, the first bit of real movement finishes the drag
-  // for them instead of demanding an accurate carry all the way to the
-  // target — picking the right one is the actual challenge, not the aim.
-  autoCompleteIfCorrect = null, // () => boolean
-  autoCompleteTarget = null,    // () => { el, data }
 } = {}) {
   let startX = 0, startY = 0, dx = 0, dy = 0;
   let dragging = false;
   let disabled = false;
-  let autoCompleting = false;
   let sending = false;
   let moved = false;
   let wasSelected = false;
@@ -93,7 +86,7 @@ export function makeDraggable(el, {
   }
 
   function onDown(e) {
-    if (disabled || dragging || autoCompleting || sending) return;
+    if (disabled || dragging || sending) return;
     wasSelected = !!selection && selection.el === el;
     if (wasSelected) clearSelection();
     dragging = true;
@@ -116,25 +109,6 @@ export function makeDraggable(el, {
     dy = e.clientY - startY;
     if (Math.hypot(dx, dy) > TAP_MOVE) moved = true;
     el.style.transform = `translate(${dx}px, ${dy}px) scale(1.12)`;
-    if (autoCompleteIfCorrect && autoCompleteTarget && moved && autoCompleteIfCorrect()) {
-      finishToTarget(autoCompleteTarget());
-    }
-  }
-
-  function finishToTarget(target) {
-    if (!target || autoCompleting) return;
-    autoCompleting = true;
-    dragging = false;
-    el.classList.remove('dragging');
-    const verdict = onDrop ? onDrop(target.data, el) : 'reject';
-    const c = center(el);
-    if (verdict === 'accept') {
-      const tc = center(target.el);
-      el.style.transition = 'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1)';
-      el.style.transform = `translate(${dx + tc.x - c.x}px, ${dy + tc.y - c.y}px) scale(1)`;
-    } else {
-      bounceHome();
-    }
   }
 
   // Tap-to-place: glide from home to the destination, then ask onDrop. An
@@ -242,5 +216,11 @@ export function makeDraggable(el, {
       if (selection && selection.el === el) clearSelection();
     },
     enable() { disabled = false; },
+    // Sends the item to a destination the game chose, as a tap would.
+    send(target) {
+      if (dragging || disabled) return;
+      if (selection && selection.el === el) clearSelection();
+      sendTo(target);
+    },
   };
 }

@@ -8,7 +8,7 @@ import shapes from './shapes.js';
 import counting from './counting.js';
 import numberbook from './numberbook.js';
 import puzzle from './puzzle.js';
-import feedme from './feedme.js';
+import care from './care.js';
 import coloring from './coloring.js';
 import memory from './memory.js';
 import music from './music.js';
@@ -17,8 +17,6 @@ import stickers from './stickers.js';
 import shadow from './shadow.js';
 import bigsmall from './bigsmall.js';
 import pattern from './pattern.js';
-import sort from './sort.js';
-import wash from './wash.js';
 import trace from './trace.js';
 import playhouse from './playhouse.js';
 import babyboo from './babyboo.js';
@@ -37,7 +35,7 @@ export const games = [
   counting,
   numberbook,
   puzzle,
-  feedme,
+  care,
   coloring,
   memory,
   music,
@@ -46,8 +44,6 @@ export const games = [
   shadow,
   bigsmall,
   pattern,
-  sort,
-  wash,
   trace,
   playhouse,
   animals,

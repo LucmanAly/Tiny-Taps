@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.33';
+const VERSION = 'tiny-taps-v5.34';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -253,7 +253,7 @@ const ASSETS = [
   'css/games/counting.css',
   'css/games/numberbook.css',
   'css/games/shapes.css',
-  'css/games/feedme.css',
+  'css/games/care.css',
   'css/games/puzzle.css',
   'css/games/coloring.css',
   'css/games/bubbles.css',
@@ -265,8 +265,6 @@ const ASSETS = [
   'css/games/shadow.css',
   'css/games/bigsmall.css',
   'css/games/pattern.css',
-  'css/games/sort.css',
-  'css/games/wash.css',
   'css/games/trace.css',
   'css/games/vehicles.css',
   'css/games/paintpots.css',
@@ -360,13 +358,16 @@ const ASSETS = [
   'js/engine/celebrate.js',
   'js/engine/children.js',
   'js/engine/drag.js',
+  'js/engine/fx.js',
   'js/engine/intro.js',
+  'js/engine/migrate.js',
   'js/engine/rand.js',
   'js/engine/recordings.js',
   'js/engine/progress.js',
   'js/engine/roundgame.js',
   'js/engine/speech.js',
   'js/engine/stickers.js',
+  'js/engine/storybook.js',
   'js/engine/ui.js',
   'js/games/index.js',
   'js/games/peekaboo.js',
@@ -376,7 +377,13 @@ const ASSETS = [
   'js/games/counting.js',
   'js/games/numberbook.js',
   'js/games/puzzle.js',
-  'js/games/feedme.js',
+  'js/games/care.js',
+  'js/games/care/art.js',
+  'js/games/care/cast.js',
+  'js/games/care/feed.js',
+  'js/games/care/home.js',
+  'js/games/care/wash.js',
+  'js/games/care/world.js',
   'js/games/coloring.js',
   'js/games/memory.js',
   'js/games/music.js',
@@ -385,8 +392,6 @@ const ASSETS = [
   'js/games/shadow.js',
   'js/games/bigsmall.js',
   'js/games/pattern.js',
-  'js/games/sort.js',
-  'js/games/wash.js',
   'js/games/trace.js',
   'js/games/playhouse.js',
   'js/games/babyboo.js',

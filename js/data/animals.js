@@ -48,7 +48,7 @@ export const FOODS = [
   { id: 'lettuce', name: 'lettuce', art: 'assets/art/food-lettuce.svg' },
 ];
 
-// Who eats what (Feed Me).
+// Who eats what (Animal Care's lunch).
 export const DIET = {
   dog: 'bone',
   cat: 'fish',

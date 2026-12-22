@@ -5,7 +5,7 @@ A game for my kids.
 **Play it:** https://lucmanaly.github.io/tiny-taps/ — open it on a phone or
 tablet, then "Add to Home Screen" to install it.
 
-Twenty-five toddler-friendly mini-games in one small web app — no ads, no links,
+Twenty-four toddler-friendly mini-games in one small web app — no ads, no links,
 nothing to buy, works offline once loaded:
 
 1. **Peekaboo** — tap tiles to reveal animals and hear their real sounds; every tap is a win
@@ -15,7 +15,7 @@ nothing to buy, works offline once loaded:
 5. **Counting** — tap each animal to count it aloud; badges and a big numeral track the count (1–5 or 1–10 — press-and-hold the corner button)
 6. **Number Book** — tap one giant number to hear it and turn the page; switch between every number from 0–100 and tens/place values through one trillion, with an instant reset
 7. **Puzzle Fit** — choose Animals or Shapes; fit animal silhouettes, or build a toy from chunky shapes (car, rocket, boat, house, train…) and watch it come alive
-8. **Feed Me** — drag the right food to the hungry animal; one happy bite and the next friend arrives
+8. **Animal Care** — a muddy friend jumps in the tub: scrub it clean, find its favorite lunch, then take it home to its family
 9. **Coloring** — choose any sketch from the picture sidebar (including a parrot), fill complete grouped regions, and save with a separate Done button to an in-app gallery
 10. **Matching** — flip four cards, find the two matching friends
 11. **Music** — a rainbow xylophone; pure free play
@@ -24,15 +24,14 @@ nothing to buy, works offline once loaded:
 14. **Shadow Match** — tap the animal that matches the silhouette
 15. **Big or Small** — tap the big (or little) version of the animal
 16. **Patterns** — a color sequence marches by; tap what comes next
-17. **Sort It** — drag each animal to its home, the farm or the water
-18. **Wash the Animal** — rub the mud off with a finger until it shines
-19. **Trace It** — choose Alphabet, Shapes, Numbers, or Animals and follow each dotted stroke
-20. **Play House** — a storybook dollhouse and garden to swipe between. Everything answers a touch and almost everything can be picked up and carried: toys, the pram, the big brother, even his baby sister. She asks for things with a picture in a thought bubble (her teddy, her bottle, her brother…); helping her, giving her a ride or playing peekaboo snaps one of ten "Play Together" photos that fill the frames on the wall. Put him to bed to bring the night, drag the sun down or tap the moon for morning, tap the cloud for rain (puddles to jump in), snow (build a snowman) and a rainbow, dress him for the weather, find animals hiding in the bushes (and feed them from the garden), bounce higher with every tap on the trampoline, lay the baby in her cot for a lullaby, and grow carrots, tomatoes, strawberries, pumpkins and flowers in the vegetable patch, then pick them with the brother for his sister
-21. **Baby Boo** — explore the lavender house, jungle path and moonlit pond with Boo and Purple Monster; carry objects, glow, share candies, send a candy or flower on a leaf boat, and return to Mommy and Daddy. Tap or drag, with per-child saved adventures and optional sound.
-22. **My First Words** — a flashcard deck with storybook animal illustrations, everyday object photos, and Animals, Shark Family, and Objects filters; tap the pictured object to hear its name in one consistent bundled voice, or swipe anywhere on the game screen to move through the selected deck
-23. **Things That Go** — open garage doors to send vehicles on their way, or listen to a vehicle sound and find its picture
-24. **Paint Pots** — add two paints, stir to mix, and keep the colors made; Make it asks for a picture's color
-25. **Silly Faces** — dress up a kid, monster, potato, or robot with playful face parts, hats, and extras
+17. **Trace It** — choose Alphabet, Shapes, Numbers, or Animals and follow each dotted stroke
+18. **Play House** — a storybook dollhouse and garden to swipe between. Everything answers a touch and almost everything can be picked up and carried: toys, the pram, the big brother, even his baby sister. She asks for things with a picture in a thought bubble (her teddy, her bottle, her brother…); helping her, giving her a ride or playing peekaboo snaps one of ten "Play Together" photos that fill the frames on the wall. Put him to bed to bring the night, drag the sun down or tap the moon for morning, tap the cloud for rain (puddles to jump in), snow (build a snowman) and a rainbow, dress him for the weather, find animals hiding in the bushes (and feed them from the garden), bounce higher with every tap on the trampoline, lay the baby in her cot for a lullaby, and grow carrots, tomatoes, strawberries, pumpkins and flowers in the vegetable patch, then pick them with the brother for his sister
+19. **Baby Boo** — explore the lavender house, jungle path and moonlit pond with Boo and Purple Monster; carry objects, glow, share candies, send a candy or flower on a leaf boat, and return to Mommy and Daddy. Tap or drag, with per-child saved adventures and optional sound.
+20. **My First Words** — a flashcard deck with storybook animal illustrations, everyday object photos, and Animals, Shark Family, and Objects filters; tap the pictured object to hear its name in one consistent bundled voice, or swipe anywhere on the game screen to move through the selected deck
+21. **Things That Go** — open garage doors to send vehicles on their way, or listen to a vehicle sound and find its picture
+22. **Paint Pots** — add two paints, stir to mix, and keep the colors made; Make it asks for a picture's color
+23. **Silly Faces** — dress up a kid, monster, potato, or robot with playful face parts, hats, and extras
+24. **Boo Crew** — a friendly monster quiz with its own pictures and voices
 
 The animal library spans 23 friends — from cat and cow to dinosaur, shark,
 giraffe and zebra. Seventeen of them come with authentic recorded sounds; when a
@@ -102,6 +101,9 @@ and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
+- **v5.34** — Animal Care replaces Wash the Animal, Feed Me and Sort It with one
+  story in one storybook garden. Progress and menu choices from the three old
+  games carry over. Coloring's picture fills the screen again.
 - **v5.29** — Baby Boo phase one: a connected three-place jungle adventure using the approved family and Purple Monster drawings. Includes touch movement, carrying and dropping props, Boo’s warm glow, candy sharing, a repeatable leaf-boat gift, a family homecoming, per-child saves, quiet-motion support and offline art.
 
 The current version is shown in Parent Settings.

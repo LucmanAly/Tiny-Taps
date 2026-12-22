@@ -1,0 +1,155 @@
+/* ---------- animal care ---------- */
+/* world.js measures the screen and sets left/top/width; this file is looks
+   and motion. Back to front: garden, tub back, animal, tub front, tools. */
+.care {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: linear-gradient(#a8dcf7 0 40%, #a5d480 46%);
+}
+.care > * { position: absolute; }
+.care-garden { inset: 0; width: 100%; height: 100%; }
+.fx-layer { inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+
+.care-sun, .care-cloud { pointer-events: none; }
+.care-sun { animation: care-sun 6s ease-in-out infinite alternate; }
+@keyframes care-sun { from { transform: rotate(-7deg); } to { transform: rotate(7deg) scale(1.05); } }
+.care-cloud { opacity: 0.95; animation: care-drift 26s ease-in-out infinite alternate; }
+.care-cloud-1 { animation-duration: 34s; animation-direction: alternate-reverse; }
+@keyframes care-drift { from { transform: translateX(-18px); } to { transform: translateX(34px); } }
+
+/* ---- the animal ---- */
+.care-actor { z-index: 20; }
+.care-actor.care-front { z-index: 40; }
+.care-grab, .care-body, .care-breathe { position: absolute; inset: 0; }
+.care-body { transform-origin: 50% 94%; }
+.care-breathe { transform-origin: 50% 94%; animation: care-breathe 2.6s ease-in-out infinite; }
+@keyframes care-breathe { 50% { transform: scale(1.012, 0.985); } }
+.care-breathe > * { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.care-breathe img { object-fit: contain; filter: drop-shadow(0 5px 3px rgba(70, 60, 40, 0.22)); }
+.care-actor.care-gone { opacity: 0; transition: opacity 0.35s ease-out !important; }
+.care-grab.tap-selected { animation: none; }
+.care-grab.tap-selected .care-breathe img { filter: drop-shadow(0 0 9px #ffd54a) drop-shadow(0 0 3px #ffb627); }
+.care-grab.dragging .care-breathe { animation: care-dangle 0.5s ease-in-out infinite alternate; }
+@keyframes care-dangle { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+
+.care-leap { animation: care-leap 0.76s cubic-bezier(0.4, 0, 0.6, 1); }
+@keyframes care-leap {
+  0% { transform: translateY(0) rotate(0); }
+  45% { transform: translateY(-34%) rotate(-10deg); }
+  88% { transform: translateY(2%) rotate(2deg); }
+  100% { transform: scale(1.05, 0.92); }
+}
+.care-hop { animation: care-hop 0.55s ease-out; }
+@keyframes care-hop {
+  20% { transform: scale(1.06, 0.92); }
+  50% { transform: translateY(-13%) scale(0.97, 1.04); }
+  80% { transform: scale(1.04, 0.95); }
+}
+.care-cheer { animation: care-hop 0.5s ease-out 3; }
+.care-squash { animation: care-squash 0.28s ease-out; }
+@keyframes care-squash { 45% { transform: scale(1.045, 0.95); } }
+.care-shake { animation: care-shake 0.7s ease-in-out; }
+@keyframes care-shake {
+  0%, 100% { transform: none; }
+  15%, 45%, 75% { transform: rotate(-7deg) scale(1.03); }
+  30%, 60%, 90% { transform: rotate(7deg) scale(1.03); }
+}
+.care-nope { animation: care-nope 0.6s ease-in-out; }
+@keyframes care-nope {
+  20% { transform: translateX(6%) rotate(5deg) scale(0.98); }
+  45% { transform: translateX(-3%) rotate(-4deg); }
+  70% { transform: translateX(3%) rotate(3deg); }
+}
+.care-munch { animation: care-munch 0.3s ease-in-out; }
+@keyframes care-munch { 45% { transform: rotate(-4deg) scale(1.05, 0.96); } }
+.care-peer { animation: care-peer 0.5s ease-out; }
+@keyframes care-peer { 50% { transform: rotate(-3deg) scale(1.03); } }
+
+/* ---- wash ---- */
+.care-tub { pointer-events: none; transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1.2), opacity 0.4s; }
+.care-tub-back { z-index: 10; }
+.care-tub-front { z-index: 30; }
+.care-no-tub .care-tub { transform: translateY(130%); opacity: 0; }
+.care-mud { transition: opacity 0.3s; }
+.care-mud.care-melt { opacity: 0; }
+.care-suds { clip-path: inset(-10%); transition: clip-path 1.2s ease-in; }
+.care-suds.care-rinse { clip-path: inset(100% -10% -10%); }
+.care-sponge { z-index: 50; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+.care-sponge.show { opacity: 1; }
+/* `translate` is separate from the transform that carries it to a finger. */
+.care-sponge.resting { transition: opacity 0.2s, transform 0.5s ease-in-out; animation: care-rub 0.9s ease-in-out infinite; }
+@keyframes care-rub { 0%, 100% { translate: -22% 6%; } 50% { translate: 22% -6%; } }
+.care-shower { z-index: 45; pointer-events: none; transform: translateY(-105%); transition: transform 0.4s cubic-bezier(0.3, 0, 0.3, 1.2); }
+.care-shower.show { transform: none; }
+
+/* ---- lunch ---- */
+.care-mat { z-index: 35; transform: translateY(130%); transition: transform 0.6s cubic-bezier(0.3, 0, 0.2, 1.15); }
+.care-mat.show { transform: none; }
+.care-cloth { position: absolute; inset: 0; width: 100%; height: 100%; }
+.care-card { position: absolute; transition: opacity 0.3s, transform 0.3s; }
+.care-plate { position: absolute; inset: 3%; width: 94%; height: 94%; }
+.care-food { position: absolute; inset: 14%; cursor: grab; border-radius: 50%; }
+.care-food::before { content: ''; position: absolute; inset: -18%; }   /* bigger to touch */
+.care-food img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: scale 0.15s; animation: care-food 1.9s ease-in-out infinite; }
+.care-card:nth-child(odd) .care-food img { animation-delay: -0.9s; }
+@keyframes care-food { 50% { rotate: 5deg; translate: 0 -4%; } }
+.care-food.dragging img { animation: none; }
+.care-food[data-bites="1"] img { scale: 0.7; }
+.care-food[data-bites="2"] img { scale: 0.4; }
+.care-food[data-bites="3"] img { scale: 0; }
+.care-food.tap-target, .care-mouth.tap-target { outline: none; }
+.care-mouth { position: absolute; pointer-events: none; }
+.care-away { opacity: 0 !important; transform: scale(0.6) !important; pointer-events: none; }
+
+/* What the animal is thinking of, in a thought bubble. */
+.care-wish {
+  z-index: 42;
+  padding: 11px;
+  border-radius: 50%;
+  background: #fffdf8;
+  border: 3px solid rgba(107, 74, 58, 0.55);
+  transform: scale(0);
+  transform-origin: 0 100%;
+  transition: transform 0.35s cubic-bezier(0.34, 1.5, 0.64, 1);
+  pointer-events: none;
+}
+.care-wish.show { transform: none; }
+.care-wish::before, .care-wish::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: #fffdf8;
+  border: 3px solid rgba(107, 74, 58, 0.55);
+}
+.care-wish::before { width: 20%; height: 20%; left: 0; bottom: -4%; }
+.care-wish::after { width: 11%; height: 11%; left: -11%; bottom: -14%; }
+.care-wish > * { width: 100%; height: 100%; object-fit: contain; }
+
+/* ---- home ---- */
+.care-place { z-index: 15; cursor: pointer; transform: scale(0.3); opacity: 0; transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--turn) * 0.12s), opacity 0.3s calc(var(--turn) * 0.12s); }
+.care-place.show { transform: none; opacity: 1; }
+.care-place.care-chosen { transform: scale(1.08); }
+.care-place-art { display: block; width: 100%; }
+.care-place.tap-target { outline: none; animation: care-invite 0.9s ease-in-out infinite; }
+@keyframes care-invite { 50% { transform: scale(1.06); filter: drop-shadow(0 0 10px #ffd54a); } }
+.care-friend { position: absolute; object-fit: contain; pointer-events: none; transform-origin: 50% 100%; }
+.care-wave { width: 52%; height: 60%; left: 24%; bottom: 8%; animation: care-wave 1.5s ease-in-out both; }
+@keyframes care-wave {
+  0%, 100% { transform: translateY(12%) scale(0); }
+  22% { transform: scale(1.06); }
+  36%, 64% { transform: rotate(-9deg); }
+  50%, 78% { transform: rotate(9deg); }
+}
+.care-hello { width: 46%; height: 52%; bottom: -5%; animation: care-hello 0.5s cubic-bezier(0.34, 1.5, 0.64, 1) both, care-hop 0.6s ease-out 0.5s 3; }
+.care-hello-0 { left: -2%; }
+.care-hello-1 { right: -2%; animation-delay: 0.18s, 0.7s; }
+@keyframes care-hello { from { transform: translateY(30%) scale(0); } }
+
+/* With less motion, whoever lives there simply stands in the doorway. */
+@media (prefers-reduced-motion: reduce) {
+  .care-wave { animation: none; }
+}
