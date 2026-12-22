@@ -59,7 +59,7 @@ export function createTrip(ctx) {
   let level = 1, state = 'load', t = 0, trips = 0, misses = 0;
   let scene = null, shots = [], jolt = 0, flash = 0, cam = 0, camSpeed = 0;
   let who = null, crowd = [], queue = [], counted = 0, lastCount = -9, party = null, wipe = null;
-  let left = 0, from = 0, lastPress = -9, pressed = 0, rise = 0, buttons = [];
+  let left = 0, from = 0, lastPress = -999, pressed = 0, rise = 0, buttons = [];
   let aim = null, parking = null, path = null, sides = [], visitNo = 0;
 
   /* ---- what the other modules share ---- */
@@ -204,9 +204,12 @@ export function createTrip(ctx) {
   }
 
   function press(x, y) {
-    if (!left || world.time - lastPress < 0.3) { audio.click(); fx.stars(x, y, 2, 20); return; }
+    // Real time: the game's own clock runs slow on a slow device, and would
+    // swallow presses there.
+    const now = performance.now();
+    if (!left || now - lastPress < 300) { audio.click(); fx.stars(x, y, 2, 20); return; }
     const { rocket, L, h } = world, step = from - left;
-    lastPress = world.time;
+    lastPress = now;
     pressed = 0.16;
     world.say(left);
     audio.ignite(step / from);

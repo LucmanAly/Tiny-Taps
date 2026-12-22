@@ -186,7 +186,8 @@ function driver(page, viewport, size) {
       await page.waitForTimeout(620);
       const card = page.locator(`.menu-card[data-game="${id}"]`);
       await card.scrollIntoViewIfNeeded();
-      await card.tap();
+      // Big scenes take long to paint on a busy machine without a graphics chip.
+      await card.tap({ timeout: 25000 });
       await page.waitForSelector('.game-stage');
       await page.waitForTimeout(450);
     },

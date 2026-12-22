@@ -42,7 +42,8 @@ async function worker(size) {
       if (errors.length) throw new Error(errors.join(' | '));
       played++;
     } catch (e) {
-      failures.push(`${id} (${size}): ${e.message.split('\n')[0]}`);
+      const [, line] = /drivers\.mjs:(\d+)/.exec(e.stack) || [];
+      failures.push(`${id} (${size}): ${e.message.split('\n')[0]}${line ? ` (drivers.mjs:${line})` : ''}`);
       await t.page.reload();
       await t.passIntro();
     }
