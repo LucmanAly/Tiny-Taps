@@ -1180,7 +1180,8 @@ Screen launch, in both orientations where the game supports them.
 ## Validation
 
 Run `npm run check`, `npm run test:games` and `npm run test:migration` after every
-change. The two browser tests use the preinstalled Playwright Chromium: the first
+change, or all of them at once with `npm run test:all -- <game>`, which also plays that
+game without a network (`npm run test:offline -- <game>`). The first two browser tests use the preinstalled Playwright Chromium: the first
 plays every registered game at phone and tablet size (drivers in
 `scripts/browser/drivers.mjs`), the second loads two children's saved data from
 version 5.33 (`scripts/browser/saved-family.mjs`) and checks every keepsake,

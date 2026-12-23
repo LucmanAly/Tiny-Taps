@@ -134,7 +134,11 @@ usable without reading.
   registered game at phone and tablet size. Each game needs a driver in
   `scripts/browser/drivers.mjs`. `scripts/test-migration-browser.mjs`
   (`npm run test:migration`) — updates a two-child device full of 5.33 data and
-  checks nothing a child made is lost.
+  checks nothing a child made is lost. `scripts/test-offline-browser.mjs`
+  (`npm run test:offline -- <game>`) — installs the offline copy, cuts the network and
+  plays a game to its end. `scripts/test-all.mjs` (`npm run test:all -- <game>`) — all of
+  these and `npm run check` side by side, in about five minutes; `<game>` is the one
+  played offline.
 - `sw.js` — offline precache and network-first code/cache-first media strategy.
 - `docs/ARCHITECTURE.md` — deeper system and game behavior reference.
 
@@ -222,7 +226,8 @@ Calm or reduced motion). These are Play House features, not extra games.
   sequence continuation, and never a single-choice quiz. A new toy in
   `js/data/builds.js` also becomes a sticker; `npm run check` says what it needs.
 - Bump `js/data/version.js` and the cache name in `sw.js` together for releases.
-- Add runtime files needed offline to `sw.js` and run `npm run check`, `npm run test:games` and `npm run test:migration`.
+- Add runtime files needed offline to `sw.js` and run `npm run test:all -- <the game you changed>` (or `npm run check`, `npm run test:games`
+  and `npm run test:migration` one by one).
 
 ## Display-mode constraints
 
