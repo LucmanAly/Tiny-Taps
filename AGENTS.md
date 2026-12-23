@@ -137,7 +137,7 @@ usable without reading.
   checks nothing a child made is lost. `scripts/test-offline-browser.mjs`
   (`npm run test:offline -- <game>`) — installs the offline copy, cuts the network and
   plays a game to its end. `scripts/test-all.mjs` (`npm run test:all -- <game>`) — all of
-  these and `npm run check` side by side, in about five minutes; `<game>` is the one
+  these and `npm run check` side by side, in about six minutes; `<game>` is the one
   played offline.
 - `sw.js` — offline precache and network-first code/cache-first media strategy.
 - `docs/ARCHITECTURE.md` — deeper system and game behavior reference.

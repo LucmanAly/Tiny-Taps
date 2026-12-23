@@ -15,7 +15,7 @@ export function createStamp(world, me) {
   const want = (x, y) => { if (queue.length < 5) queue.push({ x: Math.max(s * 0.3, Math.min(world.w - s * 0.3, x)), y: Math.max(L.page.y0, Math.min(L.floor - s * 0.25, y)) }); };
   function land(q) {
     const o = { x: q.x, y: q.y, rot: rand(-0.45, 0.45), k: 0, i: prints.length % arts.length, vx: 0, vy: 0, vr: 0, up: false };
-    prints.push(o); audio.thud(); audio.slap(); world.sing(2); world.shake(8); world.spray(q.x, q.y, `hsl(${o.i * 60 + 340}, 90%, 60%)`, 12, 1.2); 
+    prints.push(o); audio.thud(); audio.slap(); world.sing(2); world.shake(8); world.spray(q.x, q.y, `hsl(${o.i * 60 + 340}, 90%, 60%)`, 12, 1.2);
     if (prints.length % 3 === 1) me.call(0.8, 0.8 + prints.length * 0.05);
     if (prints.length >= ENOUGH) finale();
   }

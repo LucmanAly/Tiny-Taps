@@ -1,5 +1,5 @@
 // Every check and every browser test, side by side: npm run test:all. It takes
-// about five minutes on four cores. Four things run at once, but never more than
+// about six minutes on four cores. Four things run at once, but never more than
 // three of the long games, or slow computers miss moments a finger would catch.
 //
 //   npm run test:all -- care    plays Animal Care, not Coloring, without a network
