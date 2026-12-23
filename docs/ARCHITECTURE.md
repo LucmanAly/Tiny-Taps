@@ -18,7 +18,7 @@ any color on a canvas, keeping their shading. Play House uses matching perched/f
 art, preserves its movement and feeding logic, and tints garden birds at draw time.
 
 Coloring retains its original twelve inline animal sketches in
-`js/games/coloring.js`, plus the supplied parrot and Daddy Shark SVG pages in
+`js/games/coloring/pages.js`, plus the supplied parrot and Daddy Shark SVG pages in
 `assets/art/`. The generated alternatives in `assets/animal-art/coloring/`
 are archival files only and are neither loaded nor precached. Saved child
 pictures remain their own snapshots. The original shark SVG and card picture
@@ -395,34 +395,50 @@ next picture fades in: day, sunset, night.
 
 ### Coloring
 
-`js/games/coloring.js` mixes hand-built and cleaned external SVG pages with
-large `data-region` targets. Repeated region names join split vector paths into
-one logical fill (for example, every piece of a leg changes together). A
-collapsible sidebar displays every page as a thumbnail and filters All Pictures
-or Characters. It starts closed on every screen, overlays the canvas when
-opened from Pictures, and closes immediately on every sketch tap (including
-the selected sketch), before loading any external SVG. Viewport changes never
-reopen the picker or shrink the drawing area. The compact palette has six colors
-per row (two rows), or one row on wide landscape screens. Selecting a page restores its unfinished colors for the current
-session; stale asynchronous loads cannot replace the latest selection. The animal
-pages use the original chunky sketches. The supplied parrot has six logical fill
-groups, and Daddy Shark has seven, with fixed ink and eye details that pass taps through.
-Palette taps fill regions. Each page's fills are an ordered list of
-`[region, color]` pairs in `tinytaps-coloring-drafts`: the picture is rebuilt
-by resetting every region to its original fill and replaying the list, Undo
-pops the last pair, and a repeat tap with the same color adds nothing. Lists
-over 200 steps fold into one fill per region. Drafts survive leaving the game;
-the game reopens on the last unfinished page (`tinytaps-coloring-last`) and
-picker thumbnails with a draft show a paint dot. A separate Done control above
-the picture saves one completed SVG snapshot (with the page name) to the
-bounded local gallery, clears that draft, then advances to the next sketch in
-the active category after celebration (wrapping after the last one). The
-picker stays closed. Done and Undo are disabled until a region is colored and
-during celebration. In the gallery, holding ⤓ for 0.65 s renders the snapshot
-to a 1600 px PNG (re-serialized as namespaced XML, drawn on white) and hands it
-to the share sheet on release, falling back to a download. Cleanup cancels
-completion timers and removes open gallery overlays. All page assets are
-precached offline.
+`js/games/coloring.js` puts three things on the stage: the room, the panel with all
+pages (`picker.js`) and the album (`album.js`). The room is paused while one of the
+other two is open.
+
+`room.js` runs the round, `load -> color -> wake -> act -> hang -> (party)`. The world
+is drawn on a canvas behind the page and everything alive on one in front of it; the
+page itself is a real SVG in between (`sheet.js`), so `elementFromPoint` always finds the
+part under a finger.
+
+- **Pages** (`pages.js`): twelve original sketches and the supplied drawings in
+  `assets/art/`. Repeated `data-region` names are one part (every piece of a leg changes
+  together). `person: true` marks a drawing of a real person, who only gets the
+  surprises in `GENTLE` (`acts.js`): never crumpled up, never dizzy.
+- **Paint** (`sheet.js`, `paints.js`): `fill` puts a radial gradient on the part, centered
+  on the finger, and moves its stops outward; then the part gets its plain color. A magic
+  paint is a pattern in the page's `<defs>` and is stored as `magic:<id>`. A tap repaints,
+  a sliding finger only fills white parts. The page wobbles after a splash and hops when it
+  is half full, but never within 1.8 s of a touch, so small parts can be hit.
+- **World** (`art.js`): every world is drawn twice, in gray lines and in color. Rubbing
+  beside the picture copies circles of the second over the first; waking the picture opens
+  it all at once behind a rainbow rim.
+- **Waking**: `snapshot` keeps the picture exactly as an album SVG (magic paints get ids of
+  their own, so many pictures can stand on one page), `cutout.js` draws it with a white rim
+  like a sticker, also in a small size for the line and the party.
+- **Surprises** (`acts/`): each act has `down/move/up`, `help()`, `update(dt)`, `draw(g)` and
+  sets `done` and `exit`. Every one ends by itself, also with a finger that never lets go.
+  The room plays the band under it (`music`), and `world.sing` adds an instrument with
+  every second touch. Under calm mode, reduced motion or near bedtime there is only `sway`.
+- **Party** (`party.js`): the three on the line and up to six older ones from the album.
+- **Wishes**: from level 2 a bubble asks for a color, at level 3 also for a part that
+  pulses. Granting one is recorded; ignoring it is not a mistake.
+
+Each page's colors are an ordered list of `[region, color]` pairs in
+`tinytaps-coloring-drafts`: the page is rebuilt by replaying the list, and Undo takes the
+last pair back. Lists over 200 steps fold into one color per part. Unfinished pages survive
+leaving; the game reopens on the last one (`tinytaps-coloring-last`), and the panel marks
+them with a paint dot. The panel starts closed, closes on every choice and never reopens by
+itself; stale loads cannot replace the latest choice. The star saves one snapshot with the
+name and id of its page to the album (`tinytaps-gallery`) and clears the draft. The album holds
+24; a full one gives up the oldest repeat of the page painted most often (`spare`). In
+the album, holding ⤓ for 0.65 s renders a picture to a 1600 px PNG (re-serialized as
+namespaced XML, drawn on white) and hands it to the share sheet on release, falling back
+to a download. For the browser tests `.cz` has `look()`, `play({ page, world, act, level })` and
+`skip()`.
 
 ### Matching
 

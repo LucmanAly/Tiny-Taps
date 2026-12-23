@@ -13,7 +13,7 @@ nothing to buy, works offline once loaded:
 3. **Numbers** — every number from 1 to 20 has its own rocket: count the animals into its numbered windows, hit the big red button to count down, and BOOM. Steer through the stars, find the planet with the same number and land for a party with fireworks that spell it. A picture button opens the quiet number book: every number from 0–100 and tens/place values through one trillion
 4. **Puzzle Fit** — shapes with faces tumble into a toy box; drag, throw or tap each one into its hole and it turns into part of a toy: a circle becomes a wheel. Then the toy wakes up and goes for a ride. Drive, sail, dive or fly it over ramps, through mud and hoops and off a whale's back, pick up animals who pile up on the roof, and smash through a wall of blocks. Nineteen toys, from a car and a submarine to a dinosaur and a house that flies away under balloons. A picture button brings the animal bus, whose windows wait for the right animals
 5. **Animal Care** — a muddy friend jumps in the tub: scrub off the mud, hold the shower to rinse it, find its favorite lunch, then take it home to its family
-6. **Coloring** — choose any sketch from the picture sidebar (including a parrot), fill complete grouped regions, and save with a separate Done button to an in-app gallery
+6. **Coloring** — a doodle world without any color and a box of crayons that are alive. Paint runs out from the finger until the whole part is full, a magic crayon paints with rainbows, stars and leopard spots, and rubbing beside the picture brings the world into color. Then your own picture jumps off the paper: it steals a crayon and runs, thunders down as a giant stamp, flies as a kite, is thrown around as a crumpled ball or turns into a whole crowd of paper dolls. It hangs itself on a line, and when three are up they all dance. Every picture is kept in an album
 7. **Matching** — a picnic where everybody hides in baskets, pots, eggs, presents or under silver lids. Tap a lid and somebody shoots out on a spring; find the same one again and the two leap into each other's arms. Two that do not match get a cream pie, a dizzy spin or a sneeze that lifts every lid. When all have found each other the blanket throws them up to the moon and back down into the cake, and somebody licks the screen clean. Two to six pairs; later some are a big one and a little one, or one and its shadow
 8. **Music** — a festival of animals. Whoever is touched leaps up as big as the screen, plays a flourish and joins the band, and the song grows with everyone. When the band is whole the lights go out, four clicks, and it breaks loose: flames, fireworks, a dancing floor, and every tap a note that fits. Then one instrument gets its turn: drums that are trampolines, giant guitar strings, a tuba that shoots animals at the glass, a piano to run over, or a record that a finger spins faster, slower and backwards. After three songs the child conducts a choir of twelve. A picture button opens the quiet rainbow xylophone, with every tune that was kept
 9. **Stickers** — big wins award animal stickers into a collection book
@@ -98,6 +98,10 @@ and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
+- **v5.47** — Coloring comes alive: the paint runs, the crayons have faces, and
+  every finished picture jumps off the paper, does one of five things as big as
+  the screen and dances with the others. All unfinished and saved pictures are
+  still there.
 - **v5.46** — Trace It is a water park: a finger pulls animals along slides in
   the shape of letters, numbers, shapes and animals, and each finished slide
   gets a surprise as big as the screen. All its words are recordings now, and a

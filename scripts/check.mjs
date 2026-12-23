@@ -78,7 +78,7 @@ for (const required of externalColoringAssets) {
   if (!sw.includes(`'${required}'`)) errors.push(`Service worker does not cache ${required}`);
 }
 
-const coloringSource = fs.readFileSync(path.join(root, 'js/games/coloring.js'), 'utf8');
+const coloringSource = ['coloring.js', 'coloring/pages.js', 'coloring/paints.js'].map(file => fs.readFileSync(path.join(root, 'js/games', file), 'utf8')).join('\n');
 for (const required of externalColoringAssets) {
   if (!coloringSource.includes(`src: '${required}'`)) {
     errors.push(`Coloring game does not include ${required} as a page`);
@@ -373,6 +373,34 @@ const line = { pts: Array.from({ length: 101 }, (_, i) => ({ x: i, y: 0, len: i 
 let linePoint = 0;
 for (let x = 6; x <= 102; x += 6) linePoint = nextPathPoint(line, linePoint, { x: Math.min(x, 100), y: 0 }, 6);
 if (linePoint !== 100) errors.push('Trace does not follow valid sampled movement to completion');
+
+// Coloring: every page ships offline and has parts to fill, every world is drawn at
+// every shape of screen, and every surprise is there. Real people stay smooth.
+const [coloringPages, coloringPaints, { ACTS: PAPER_ACTS, GENTLE }, { WORLDS: DOODLES, worldArt, TOP }, { measure: measureRoom }] = await Promise.all([
+  import('../js/games/coloring/pages.js'), import('../js/games/coloring/paints.js'), import('../js/games/coloring/acts.js'),
+  import('../js/games/coloring/art.js'), import('../js/games/coloring/layout.js'),
+]);
+if (new Set(coloringPages.PAGES.map(p => p.id)).size !== coloringPages.PAGES.length) errors.push('Coloring has two pages with one id');
+for (const page of coloringPages.PAGES) {
+  if (page.src && (!fs.existsSync(path.join(root, page.src)) || !sw.includes(`'${page.src}'`))) errors.push(`Coloring: ${page.src} is missing or not kept offline`);
+  const drawing = page.src ? fs.readFileSync(path.join(root, page.src), 'utf8') : page.svg;
+  if (new Set([...drawing.matchAll(/data-region="([^"]+)"/g)].map(m => m[1])).size < 3) errors.push(`Coloring: ${page.id} has fewer than three parts`);
+}
+{
+  const { spare } = await import('../js/games/coloring/store.js');
+  const album = names => names.split(' ').map(name => ({ name }));
+  if (spare(album('cat dog cat fish dog dog')) !== 1 || spare(album('cat dog fish')) !== 0) errors.push('Coloring: a full album must give up a repeated picture first');
+}
+for (const id of ['man-portrait', 'family-man', 'family-woman', 'family-baby-camera', 'family-boy']) if (!coloringPages.PAGES.find(p => p.id === id)?.person) errors.push(`Coloring: ${id} is a real person and must be marked so`);
+if (GENTLE.includes('ball') || GENTLE.includes('chase') || GENTLE.length < 3) errors.push('Coloring: a drawing of a real person must not be crumpled up or fall over');
+if (coloringPaints.PALETTE.length !== 12 || coloringPaints.MAGIC.length < 6) errors.push('Coloring needs its twelve colors and six magic ones');
+if (DOODLES.length < 4 || PAPER_ACTS.length < 5) errors.push('Coloring needs four worlds and five surprises');
+for (const kind of [...PAPER_ACTS, 'sway']) if (!fs.existsSync(path.join(root, `js/games/coloring/acts/${kind}.js`))) errors.push(`Coloring: ${kind} is not there`);
+for (const [w, h] of [[390, 844], [844, 390], [820, 1180]]) {
+  const L = measureRoom(w, h, { top: 0, bottom: 0, left: 0, right: 0 });
+  if (Math.min(L.cell, L.row) < 48) errors.push(`Coloring: the crayons are too small at ${w} by ${h}`);
+  for (const id of DOODLES) for (const colored of [false, true]) if (!TOP[id] || /NaN|undefined/.test(JSON.stringify(worldArt(id, L, colored)))) errors.push(`Coloring: ${id} is not drawn at ${w} by ${h}`);
+}
 
 // Trace It: every thing to trace has a line and a recorded name, every park its
 // own picture, water and pool animals, and every surprise somebody to happen to.

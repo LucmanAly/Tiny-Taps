@@ -401,21 +401,114 @@ export const DRIVERS = {
     await next(0);
   },
 
+  // A page painted by hand with every tool, the picture that jumps off the paper,
+  // all five surprises, the dance, another page and the album.
   coloring: async t => {
-    const pic = await t.box('.color-pic');
-    await t.tap((await t.boxes('.palette-dot'))[0]);
-    for (const [x, y] of [[0, 0], [-0.1, -0.15], [0.05, 0.1], [-0.15, -0.3]]) {
-      await t.tapAt(pic.x + pic.w * x, pic.y + pic.h * y);
-      await t.sleep(60);
+    const look = () => t.page.evaluate(() => document.querySelector('.cz').look());
+    const at = state => t.until(s => document.querySelector('.cz')?.look().state === s, state, PATIENT);
+    const page = async asked => { await t.page.evaluate(o => document.querySelector('.cz').play(o), asked); await t.sleep(250); await at('color'); await t.sleep(700); };
+    const saved = async () => JSON.parse(await t.saved('tinytaps-gallery') || '[]').length;
+    // A point well inside a part, away from its neighbors.
+    const inside = name => t.page.evaluate(want => {
+      const part = (x, y) => { const el = document.elementFromPoint(x, y)?.closest('.cz-page [data-region]'); return el && el.dataset.region; };
+      let best = null, most = 0;
+      for (const el of document.querySelectorAll(`.cz-page [data-region="${want}"]`)) {
+        const r = el.getBoundingClientRect();
+        for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) {
+          const x = r.left + r.width * i / 12, y = r.top + r.height * j / 12;
+          if (part(x, y) !== want) continue;
+          let n = 1; for (const d of [5, 12]) for (let a = 0; a < 6; a++) if (part(x + Math.cos(a) * d, y + Math.sin(a) * d) === want) n++;
+          if (n > most) { most = n; best = [x, y]; }
+        }
+      }
+      return best;
+    }, name);
+    // Plays with the picture until it hangs on the line.
+    const surprise = async kind => {
+      await t.until(k => document.querySelector('.cz').dataset.act === k, kind, PATIENT);
+      const states = new Set(); let count = 0;
+      for (let i = 0; i < 130; i++) {
+        const { act } = await look();
+        if (!act) break;
+        states.add(act.state); count = Math.max(count, act.count);
+        if (act.busy) {
+          const [x, y] = ['stamp', 'chain'].includes(kind) ? [t.w * (0.2 + 0.6 * ((i * 0.37) % 1)), t.h * (0.3 + 0.3 * ((i * 0.61) % 1))] : [act.x, act.y];
+          await t.tapAt(Math.max(12, Math.min(t.w - 12, x)), Math.max(75, Math.min(t.h * 0.78, y)));
+        }
+        await t.sleep(190);
+      }
+      assert.ok(states.size >= 3 && count >= 3, `${kind} did not play: ${[...states]} ${count}`);
+      await t.until(() => ['color', 'party'].includes(document.querySelector('.cz').look().state), null, PATIENT);
+    };
+
+    await at('color');
+    const crayons = await t.boxes('.cz-crayon');
+    assert.equal(crayons.length, 13);
+    for (const c of crayons) assert.ok(c.w >= 48 && c.h >= 48 && c.x > 0 && c.x < t.w && c.y < t.h, 'a crayon is too small or off the screen');
+    await page({ page: 'cat', act: 'chase' });
+    const parts = (await look()).blank;
+    assert.ok(parts.length >= 5 && await t.page.locator('.cz-done').isDisabled(), 'the page is new');
+    for (const [i, name] of parts.entries()) {
+      await t.tap(crayons[i === 1 ? 12 : i % 12]);
+      await t.sleep(420); // it wobbles after every splash
+      const p = await inside(name);
+      assert.ok(await t.makesSound(() => t.tapAt(...p)), `${name} was silent`);
+      const draft = (await t.savedJson('tinytaps-coloring-drafts', {})).cat;
+      assert.ok(draft.some(([part]) => part === name), `${name} is not kept`);
+      if (i === 1) {
+        assert.ok(draft.some(([, color]) => color.startsWith('magic:')), 'the magic crayon paints with magic');
+        await t.tap('.cz-undo');
+        await t.until(n => document.querySelector('.cz').look().blank.includes(n), name);
+        await t.sleep(450);
+        await t.tapAt(...await inside(name));
+      }
     }
-    const drafts = await t.savedJson('tinytaps-coloring-drafts', {});
-    assert.ok(Object.values(drafts).some(d => d && d.length), 'a filled region is kept as a draft');
+    // A finger next to the picture rubs the world into color.
+    const free = await t.page.evaluate(() => {
+      const { floor } = document.querySelector('.cz').look(), taken = (x, y) => document.elementFromPoint(x, y).closest('.cz-page [data-region], button');
+      for (let y = floor - 14; y > 80; y -= 12) for (let x = 14; x < innerWidth - 70; x += 12) if ([0, 25, 50].every(d => !taken(x + d, y) && !taken(x + d, y - 16) && !taken(x + d, y + 12))) return { x, y };
+      return null;
+    });
+    await t.stroke([free, { x: free.x + 25, y: free.y }, { x: free.x + 50, y: free.y }]);
+    assert.ok((await look()).rubbed, 'the world stays white');
+    assert.equal((await look()).share, 1);
+    const before = await saved();
+    await t.tap('.cz-done');
+    await surprise('chase');
+    assert.equal(await saved(), before + 1, 'the picture is in the album');
+    assert.ok(!(await t.savedJson('tinytaps-coloring-drafts', {})).cat, 'a finished page starts white again');
+    assert.ok((await t.progress('coloring')).wins >= 1);
+
+    for (const [i, act] of ['stamp', 'chain'].entries()) {
+      await page({ page: ['dinosaur', 'butterfly'][i], act });
+      await t.page.evaluate(() => document.querySelector('.cz').skip());
+      await surprise(act);
+    }
+    // Three on the line, and they dance.
+    await t.until(() => document.querySelector('.cz').look().party?.state === 'dance', null, PATIENT);
+    for (let i = 0; i < 8; i++) { const { party } = await look(), p = party.people[i % party.size]; await t.tapAt(p[0], Math.max(75, p[1])); await t.sleep(260); }
+    assert.ok((await look()).party.joined >= 2, 'nobody leaps');
+    await t.until(() => document.querySelector('.cz').look().state === 'color', null, 30000);
+    for (const [i, act] of ['kite', 'ball'].entries()) {
+      await page({ page: ['parrot', 'frog'][i], act });
+      await t.page.evaluate(() => document.querySelector('.cz').skip());
+      await surprise(act);
+    }
+
+    await at('color');
+    await t.sleep(500);
     await t.tap('.coloring-pictures-toggle');
     await t.page.waitForSelector('.coloring-picture-button');
-    await t.tap('.coloring-sidebar-close');
+    assert.ok(await t.page.locator('.coloring-picture-button').count() >= 20);
+    const was = (await look()).page;
+    await t.tap(`.coloring-picture-button[data-page="${was}"] + .coloring-picture-button`);
+    await t.until(old => { const l = document.querySelector('.cz').look(); return l.state === 'color' && l.page !== old; }, was, PATIENT);
+    assert.ok(await t.page.locator('.coloring-sidebar').isHidden(), 'the pages stay open');
+    await t.tap('.gallery-btn');
+    await t.page.waitForSelector('.gallery-overlay .gallery-cell');
+    assert.equal(await t.page.locator('.gallery-cell').count(), await saved());
+    await t.tap('.gallery-close');
     await t.sleep(300);
-    await t.tap('.done-btn');
-    await t.until(() => JSON.parse(localStorage.getItem('tinytaps-gallery') || '[]').length > 0);
   },
 
   // Level 1: a pair that does not match, then every pair, the flight to the

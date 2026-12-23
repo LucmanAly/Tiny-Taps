@@ -77,9 +77,9 @@ await Promise.all([
   check('the unfinished picture, gallery and silly face come back', async (t, page) => {
     await play(t, 'Ada');
     await t.open('coloring');
-    await t.until(() => document.querySelector('.color-pic [data-region="body"]'));
-    await t.sleep(200);
-    const fill = await page.$eval('.color-pic [data-region="body"]', n => (n.getAttribute('fill') || n.style.fill).toLowerCase());
+    await t.until(() => document.querySelector('.cz')?.look().state === 'color');
+    assert.equal((await page.evaluate(() => document.querySelector('.cz').look())).ops, 2, 'both parts are still painted');
+    const fill = await page.$eval('.cz-page [data-region="body"]', n => (n.getAttribute('fill') || n.style.fill).toLowerCase());
     assert.equal(fill, '#1e88e5');
     await page.locator('.gallery-btn').tap();
     assert.equal(await page.locator('.gallery-overlay img, .gallery-overlay svg[viewBox="0 0 100 100"]').count(), 2);
