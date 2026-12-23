@@ -7,7 +7,7 @@
 import { spawn } from 'node:child_process';
 import { DRIVERS } from './browser/drivers.mjs';
 
-const LONG = ['coloring', 'trace', 'music', 'vehicles', 'paintpots', 'faces', 'animals', 'memory'];
+const LONG = ['coloring', 'trace', 'music', 'vehicles', 'paintpots', 'faces', 'animals', 'memory', 'stickers'];
 const games = Object.keys(DRIVERS);
 const play = id => [id, 'scripts/test-games-browser.mjs', id];
 const long = [...LONG.filter(id => games.includes(id)).map(play), ['offline', 'scripts/test-offline-browser.mjs', process.argv[2] || 'coloring']];

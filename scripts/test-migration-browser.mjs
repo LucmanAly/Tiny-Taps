@@ -39,6 +39,18 @@ const play = async (t, name) => {
   await t.page.locator('.who-card').filter({ hasText: name }).tap();
   await t.page.waitForSelector('.menu-grid');
 };
+// Opens the collection and counts the stickers a child really earned: everybody has
+// six more to start with.
+const earned = async page => {
+  await page.locator('.sb-album-btn').tap();
+  const { STARTERS } = await page.evaluate(() => import('/js/engine/stickers.js').then(m => ({ STARTERS: m.STARTERS })));
+  const ids = await page.$$eval('.sticker-cell.earned', cells => cells.map(c => c.dataset.id));
+  for (const id of STARTERS) assert.ok(ids.includes(id), `${id} is missing`);
+  const list = await page.evaluate(() => import('/js/engine/stickers.js').then(m => [...m.earned()]));
+  for (const id of list) assert.ok(ids.includes(id), `${id} is lost`);
+  await page.locator('.sb-close').tap();
+  return list.length;
+};
 const dump = page => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
 
 await Promise.all([
@@ -55,10 +67,18 @@ await Promise.all([
   check('stickers, scenes and tunes open again, each child with their own', async (t, page) => {
     await play(t, 'Ada');
     await t.open('stickers');
-    await page.locator('.sticker-tab').nth(0).tap();
-    assert.equal(await page.locator('.sticker-cell.earned').count(), 6);
-    await page.locator('.sticker-tab').nth(1).tap();
-    assert.equal(await page.locator('.scene-sticker').count(), 2);
+    // Everything Ada stuck on the farm is still there, at its old place.
+    const look = () => page.evaluate(() => document.querySelector('.sb')?.look?.());
+    await t.until(() => document.querySelector('.sb')?.look?.().state === 'pack', null, 20000);
+    const farm = await look();
+    assert.equal(farm.page, 'farm');
+    assert.deepEqual(farm.stickers.map(b => b.id).sort(), ['dog', 'toy:car']);
+    assert.equal(await earned(page), 6);
+    await page.locator('.sb-album-btn').tap();
+    await page.locator('.sb-page').nth(2).tap();
+    await t.until(() => { const l = document.querySelector('.sb').look(); return l.page === 'ocean' && l.state === 'pack'; }, null, 20000);
+    assert.deepEqual((await look()).stickers.map(b => b.id), ['cat']);
+    assert.deepEqual(await t.savedJson('tinytaps-sticker-scenes'), JSON.parse(KEEPSAKES['tinytaps-sticker-scenes'] || FAMILY['tinytaps-sticker-scenes']), 'looking changes nothing');
     await t.open('music');
     await page.locator('.view-switch').tap();
     await page.waitForSelector('.music-chip');
@@ -67,7 +87,7 @@ await Promise.all([
     await page.locator('.child-chip').tap();
     await play(t, 'Ben');
     await t.open('stickers');
-    assert.equal(await page.locator('.sticker-cell.earned').count(), 2);
+    assert.equal(await earned(page), 2);
     await t.open('music');
     await page.locator('.view-switch').tap();
     await page.waitForSelector('.music-chip');

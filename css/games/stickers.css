@@ -1,178 +1,134 @@
 /* ---------- sticker book ---------- */
-.puzzle-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 1.2vmin;
-  flex-wrap: wrap;
-  z-index: 20;
-}
-.puzzle-tab {
-  border: 3px solid rgba(58,51,87,0.15);
-  border-radius: 100px;
-  background: rgba(255,255,255,0.86);
-  color: var(--ink);
-  min-height: 44px;
-  padding: 0.7vmin 2.4vmin;
-  font: 800 max(2.1vmin, 15px) var(--font);
-  box-shadow: 0 3px 0 rgba(58,51,87,0.12);
-}
-.puzzle-tab.selected {
-  background: var(--sun);
-  border-color: #e8a416;
-}
-.sticker-shell {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: calc(max(1.5vmin, env(safe-area-inset-top)) + 4px) 2vmin calc(env(safe-area-inset-bottom, 0px) + 1.5vmin);
-  gap: 1.4vmin;
-}
-/* The tabs share the Home/mute row, inset so they never sit under them. */
-.sticker-tabs {
-  padding: 0 calc(max(9vmin, 52px) + 2vmin);
-  min-height: max(9vmin, 52px);
-  align-items: center;
-}
-.sticker-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.8vmin;
-  padding: 0.5vmin 1.8vmin;
-}
-.sticker-tab svg { width: 24px; height: 24px; flex: none; }
-@media (max-width: 560px) {
-  .sticker-tab span { display: none; }
-  .sticker-tab { padding: 0.5vmin 1.4vmin; }
-}
-.sticker-content {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.sticker-book {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  overflow-y: auto;
-  touch-action: pan-y;
-  padding: 0.5vmin 2vmin 3vmin;
-}
-.sticker-count {
-  flex: none;
-  font-size: max(3.4vmin, 20px);
-  font-weight: 700;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 100px;
-  padding: 0.6vmin 3vmin;
-  box-shadow: 0 3px 0 rgba(58, 51, 87, 0.12);
-  margin-bottom: 1vmin;
-}
-.sticker-set-title {
-  flex: none;
-  width: min(94vw, 900px);
-  margin: 1.6vmin 0 1vmin;
-  font-size: max(2.4vmin, 16px);
-  font-weight: 800;
-  color: #6b6389;
-}
-.sticker-grid {
-  flex: none;
-  width: min(94vw, 900px);
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(13vmin, 76px), 1fr));
-  gap: 2vmin;
-  align-content: start;
-}
-.sticker-cell {
-  background: var(--card);
-  border-radius: 20px;
-  box-shadow: var(--shadow);
-  padding: 1.4vmin;
-  aspect-ratio: 1;
-}
-.sticker-cell img, .sticker-cell svg { width: 100%; height: 100%; object-fit: contain; display: block; }
-.sticker-cell:not(.earned) { opacity: 0.55; }
-.sticker-cell:not(.earned) img, .sticker-cell:not(.earned) svg { filter: grayscale(1) brightness(1.6) contrast(0.35); }
-/* Scenes: a picture to decorate and a tray of earned stickers under it. */
-.sticker-scene-wrap {
-  flex: 1;
-  width: min(100%, 1100px);
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.4vmin;
-}
-.sticker-scene {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+/* The pages and everybody alive on them are drawn on two canvases by
+   js/games/stickers/book.js, one behind and one in front of the sheet of stickers.
+   The padding is only there to be read: how much room a notch or home bar takes. */
+.sb {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   touch-action: none;
-  --sticker: 90px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: #d9f3fd;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
-.sticker-scene-bg, .sticker-scene-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.scene-sticker {
+.sb-back, .sb-front, .sb .fx-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sb-front { z-index: 20; }
+.sb .fx-layer { z-index: 22; }
+
+/* The corner that curls up; it is drawn on the page, this is where it is touched. */
+.sb-corner {
   position: absolute;
-  width: var(--sticker);
-  height: var(--sticker);
-  margin: calc(var(--sticker) / -2) 0 0 calc(var(--sticker) / -2);
+  z-index: 12;
+  right: 0;
+  bottom: var(--tray);
+  width: var(--r, 48px);
+  height: var(--r, 48px);
+  padding: 0;
+  border: none;
+  background: none;
   touch-action: none;
-  cursor: grab;
-  filter: drop-shadow(0 4px 0 rgba(58, 51, 87, 0.18));
+  cursor: pointer;
 }
-.scene-sticker img, .scene-sticker svg { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
-.scene-sticker.held { filter: drop-shadow(0 10px 6px rgba(58, 51, 87, 0.28)); }
-.scene-sticker.leaving { opacity: 0.45; }
-.scene-sticker.poof { animation: sticker-poof 0.26s ease-in forwards; }
-@keyframes sticker-poof { to { opacity: 0; transform: scale(0.2); } }
-.sticker-tray {
-  flex: none;
-  display: flex;
-  gap: 1.4vmin;
+.sb-corner:disabled { pointer-events: none; }
+.sb-corner:focus-visible { outline: 3px solid #3a3357; outline-offset: -3px; border-radius: 12px; }
+
+/* The sheet of stickers. */
+.sb-tray {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--tray);
+  padding: 0 env(safe-area-inset-right, 0px) var(--pad) env(safe-area-inset-left, 0px);
   overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   touch-action: pan-x;
-  padding: 1vmin;
-  min-height: calc(max(11vmin, 64px) + 2vmin);
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: 22px;
-  box-shadow: 0 3px 0 rgba(58, 51, 87, 0.1);
+  background: linear-gradient(#fffdf6, #f3ead6);
+  border-top: calc(var(--u) * 4px) solid #3a3357;
+  transition: transform 0.38s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
+.sb-tray::-webkit-scrollbar { display: none; }
+.sb-tray.away { transform: translateY(112%); }
+.sb-row { display: flex; height: 100%; min-width: max-content; justify-content: center; padding: 0 6px; }
 .tray-sticker {
   flex: none;
-  width: max(11vmin, 64px);
-  height: max(11vmin, 64px);
+  width: calc((var(--tray) - var(--pad)) * 0.96);
+  height: 100%;
+  padding: 0;
   border: none;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 3px 0 rgba(58, 51, 87, 0.14);
-  padding: 0.8vmin;
+  background: none;
+  cursor: pointer;
   touch-action: pan-x;
-  cursor: grab;
 }
-.tray-sticker img, .tray-sticker svg { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
-.sticker-tray-empty {
-  margin: auto;
-  color: #6b6389;
-  font-weight: 700;
-  font-size: max(2.2vmin, 15px);
+.tray-sticker canvas { width: 100%; aspect-ratio: 1; display: block; pointer-events: none; transition: transform 0.16s; transform-origin: 50% 90%; }
+.tray-sticker.held canvas { transform: scale(1.18) rotate(-6deg); }
+.tray-sticker.due canvas { opacity: 0; }
+.tray-sticker.peel canvas { animation: sb-peel 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.tray-sticker.land canvas { animation: sb-land 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.tray-sticker.jump canvas { animation: sb-jump 0.8s ease-in-out; }
+.tray-sticker:focus-visible { outline: 3px solid #3a3357; outline-offset: -4px; border-radius: 16px; }
+@keyframes sb-peel { 0%, 35% { transform: scale(0); } }
+@keyframes sb-land { 0% { transform: scale(1.5, 0.5); } }
+@keyframes sb-jump { 20%, 60% { transform: translateY(-34%) rotate(-12deg) scale(1.1); } 40%, 80% { transform: scale(1.14, 0.84) rotate(6deg); } }
+
+/* ---------- the collection ---------- */
+.sb-album-btn {
+  position: absolute;
+  z-index: 480;
+  top: max(1.5vmin, env(safe-area-inset-top));
+  right: calc(max(1.5vmin, env(safe-area-inset-right)) + max(9vmin, 52px) + 10px);
+  width: max(9vmin, 52px);
+  height: max(9vmin, 52px);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 3px 0 rgba(58, 51, 87, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
-.sticker-ghost {
-  position: fixed;
-  z-index: 930;
-  transform: translate(-50%, -50%) scale(1.1);
-  pointer-events: none;
-  filter: drop-shadow(0 10px 8px rgba(58, 51, 87, 0.3));
+.sb-album-btn svg { width: 64%; height: 64%; }
+.sb-album-btn:focus-visible { outline: 3px solid #3a3357; outline-offset: 2px; }
+.sb-album {
+  position: absolute;
+  inset: 0;
+  z-index: 620;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(max(1.5vmin, env(safe-area-inset-top)) + 4px) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: #ffcf4a;
 }
-.sticker-ghost img, .sticker-ghost svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sb-close {
+  position: absolute;
+  top: calc(max(1.5vmin, env(safe-area-inset-top)) + 4px);
+  right: max(12px, env(safe-area-inset-right));
+  width: max(9vmin, 56px);
+  height: max(9vmin, 56px);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 0 rgba(58, 51, 87, 0.25);
+  cursor: pointer;
+}
+.sb-close svg { width: 62%; height: 62%; display: block; margin: auto; }
+.sb-pages { display: flex; gap: 10px; padding-right: calc(max(9vmin, 56px) + 12px); }
+.sb-page { flex: 1; max-width: 130px; height: max(11vmin, 66px); padding: 4px; border: 4px solid #fff; border-radius: 16px; box-shadow: 0 3px 0 rgba(58, 51, 87, 0.25); cursor: pointer; }
+.sb-page.on { border-color: #ff5f8a; }
+.sb-page img, .sb-page svg { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.sb-sets { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; border-radius: 18px; background: #fffdf6; padding: 12px; display: flex; flex-direction: column; gap: 20px; }
+.sb-set { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(78px, 14vmin), 1fr)); gap: 10px; }
+.sb-set + .sb-set { border-top: 3px dashed #f0dfb8; padding-top: 20px; }
+.sticker-cell { aspect-ratio: 1; padding: 6px; border: none; background: none; cursor: pointer; }
+.sticker-cell img, .sticker-cell svg { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.sticker-cell:not(.earned) img, .sticker-cell:not(.earned) svg { filter: brightness(0); opacity: 0.13; }
+.sticker-cell.hop img, .sticker-cell.hop svg { animation: sb-jump 0.7s ease-in-out; }
+.sb-page:focus-visible, .sticker-cell:focus-visible, .sb-close:focus-visible { outline: 3px solid #3a3357; outline-offset: 2px; }

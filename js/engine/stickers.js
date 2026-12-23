@@ -75,18 +75,23 @@ export function earned() {
   } catch (e) { return []; }
 }
 
-// Awards a sticker: `preferredId`'s sticker if given and not yet earned,
-// otherwise a random not-yet-earned one from any set. Returns null once the
-// whole book is collected.
+// Every book starts with these, so that there is always something to stick. They
+// are not written into the list of earned ones.
+export const STARTERS = ['dog', 'monkey', 'toy:car', 'toy:rocket', 'food:bone', 'food:banana'];
+export const owned = () => [...new Set([...earned(), ...STARTERS])];
+
+// Awards a sticker: `preferredId`'s sticker if given and not yet in the book,
+// otherwise a random one from any set. Returns null once the whole book is
+// collected.
 function award(preferredId) {
-  const have = new Set(earned());
+  const have = new Set(owned());
   let s = preferredId && !have.has(preferredId) ? sticker(preferredId) : null;
   if (!s) {
     const pool = ALL.filter(x => !have.has(x.id));
     if (!pool.length) return null;
     s = pool[Math.floor(Math.random() * pool.length)];
   }
-  const list = [...have, s.id];
+  const list = [...earned(), s.id];
   try { localStorage.setItem(childKey(KEY), JSON.stringify(list)); } catch (e) { /* storage full */ }
   return s;
 }

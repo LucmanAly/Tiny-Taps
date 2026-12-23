@@ -613,16 +613,97 @@ export const DRIVERS = {
   },
 
   stickers: async t => {
-    await t.tap((await t.boxes('.sticker-tab'))[1]);
-    await t.page.waitForSelector('.sticker-scene');
-    const tray = await t.boxes('.tray-sticker');
-    if (tray.length) {
-      await t.tap(tray[0]);
-      await t.until(() => (localStorage.getItem('tinytaps-sticker-scenes') || '').includes('"id"'));
+    const look = () => t.page.evaluate(() => document.querySelector('.sb').look());
+    const state = (name, ms = 25000) => t.until(s => document.querySelector('.sb')?.look?.().state === s, name, ms);
+    const saved = async page => (await t.savedJson('tinytaps-sticker-scenes', {}))[page] || [];
+    // The packet falls in; every tap tears it a little further.
+    const unpack = async () => {
+      for (const until = Date.now() + PATIENT; (await look()).state !== 'stick';) {
+        const { packet } = await look();
+        assert.ok(Date.now() < until, 'the packet never opened');
+        if (packet) await t.tapAt(packet.x, packet.y);
+        await t.sleep(170);
+      }
+    };
+    const page = async asked => { await t.page.evaluate(o => document.querySelector('.sb').play(o), asked); await t.sleep(250); await state('pack'); await unpack(); };
+    // Touches whoever takes part until the surprise is over.
+    const surprise = async (kind, start) => {
+      await start();
+      await state('act');
+      const steps = new Set();
+      for (const until = Date.now() + 45000; ;) {
+        const { act } = await look();
+        if (!act) break;
+        assert.equal(act.kind, kind);
+        assert.ok(Date.now() < until, `${kind} never ended: ${JSON.stringify(act)}`);
+        steps.add(act.state);
+        const x = act.x ?? t.w / 2, y = act.y ?? t.h / 2;
+        if (act.busy) await t.stroke([{ x: Math.max(20, Math.min(t.w - 20, x)), y: Math.max(80, Math.min(t.h * 0.8, y)) }, { x: t.w * (0.25 + 0.5 * Math.random()), y: t.h * (0.4 + 0.25 * Math.random()) }], { step: 40 });
+        await t.sleep(150);
+      }
+      assert.ok(steps.size >= 2, `${kind} did not play: ${[...steps]}`);
+    };
+
+    await state('pack');
+    const before = (await t.savedJson('tinytaps-stickers', [])).length, first = await look();
+    await unpack();
+
+    if (t.w < 600) {
+      // A tap on the sheet sticks it, a pull puts it where the finger lets go.
+      await t.tap(await t.box('.tray-sticker'));
+      await t.until(([id, n]) => (JSON.parse(localStorage.getItem('tinytaps-sticker-scenes') || '{}')[id] || []).length === n + 1, [first.page, first.saved]);
+      await t.sleep(1500);
+      // Where nothing on the page would catch it.
+      const { things } = await look(), grid = [0.2, 0.35, 0.5, 0.65, 0.8].flatMap(x => [0.35, 0.45, 0.55, 0.65, 0.75].map(y => ({ x: t.w * x, y: first.top + (first.floor - first.top) * y })));
+      const room = p => Math.min(...things.map(o => Math.hypot(o.x - p.x, o.y - p.y) - o.r)), spot = grid.sort((p, q) => room(q) - room(p))[0];
+      const wished = ((await look()).wish || []).map(o => o.id), chip = (await t.boxes('.tray-sticker')).find((o, i) => i && !wished.includes(o.id) && o.right < t.w);
+      await t.stroke([chip, spot, ...Array(16).fill(spot)], { hold: 120, step: 20, pause: 12 });
+      await t.until(([id, n]) => JSON.parse(localStorage.getItem('tinytaps-sticker-scenes'))[id].length === n + 2, [first.page, first.saved]);
+      const put = (await saved(first.page)).at(-1), y = first.top + put.y * (first.floor - first.top);
+      assert.ok(Math.abs(put.x * t.w - spot.x) < 60 && Math.abs(y - spot.y) < 90, `dropped at ${[spot.x, spot.y]}, it lands at ${[put.x * t.w, y]}`);
+      // Everything printed on the page answers a finger.
+      for (const o of (await look()).things) assert.ok(await t.makesSound(() => t.tapAt(Math.max(12, Math.min(t.w - 12, o.x)), o.y)), 'something on the page is silent');
+      // Back on the sheet it is gone from the page.
+      await t.until(id => { const b = document.querySelector('.sb').look().stickers.find(q => q.id === id); return b && !b.busy && !b.away; }, put.id, PATIENT);
+      const b = (await look()).stickers.find(q => q.id === put.id), floor = { x: b.x, y: t.h - 30 };
+      await t.stroke([b, floor, floor], { hold: 60, step: 24, pause: 12 });
+      await t.until(([id, n]) => JSON.parse(localStorage.getItem('tinytaps-sticker-scenes'))[id].length === n + 1, [first.page, first.saved]);
+
+      await surprise('sling', async () => { await t.page.evaluate(() => document.querySelector('.sb').play({ page: 'jungle', act: 'sling' })); await t.sleep(250); await state('pack'); await unpack(); await t.page.evaluate(() => document.querySelector('.sb').skip()); });
+      // The page turns by itself.
+      await state('pack');
+      assert.equal((await look()).page, 'ocean');
+      await page({ page: 'ocean', act: 'slam' });
+      // Playing fills the corner of the page; a finger turns it into the surprise.
+      for (let i = 0; !(await look()).ripe && i < 60; i++) { await t.tapAt(t.w * (0.15 + 0.7 * ((i * 0.37) % 1)), t.h * (0.2 + 0.5 * ((i * 0.61) % 1))); await t.sleep(200); }
+      await surprise('slam', () => t.page.locator('.sb-corner').tap({ force: true }));
+      await state('pack');
+
+      // The collection: what is there in color, everything else as a shadow, and the pages.
+      await t.tap('.sb-album-btn');
+      const cells = await t.page.locator('.sticker-cell').count(), have = await t.page.locator('.sticker-cell.earned').count();
+      assert.equal(cells, 52);
+      assert.ok(have >= before && have < cells, `${have} of ${cells} stickers`);
+      await t.page.locator('.sb-page').first().tap();
+      await t.until(() => document.querySelector('.sb').look().page === 'farm', null, PATIENT);
+    } else {
+      // At level 2 a shadow on the page wishes for one sticker.
+      await page({ page: 'farm', act: 'plane', level: 2 });
+      await t.until(() => document.querySelector('.sb').look().wish, null, PATIENT);
+      const { wish: [{ id }] } = await look(), wins = (await t.progress('stickers')).wins;
+      await t.page.locator(`.tray-sticker[data-id="${id}"]`).tap();
+      await won(t, 'stickers', wins + 1);
+      await surprise('plane', () => t.page.evaluate(() => document.querySelector('.sb').skip()));
+      for (const act of ['ball', 'twister']) {
+        await page({ page: 'space', act, pit: act === 'twister' });
+        await surprise(act, () => t.page.evaluate(() => document.querySelector('.sb').skip()));
+      }
+      // Now and then everybody falls into one big heap.
+      await state('pit');
+      for (let i = 0; (await look()).pit && i < 60; i++) { await t.tapAt(t.w * (0.2 + 0.6 * Math.random()), t.h * (0.4 + 0.45 * Math.random())); await t.sleep(250); }
+      await state('pack');
     }
   },
-
-
 
   trace: async t => {
     const look = () => t.page.evaluate(() => document.querySelector('.tz').look());

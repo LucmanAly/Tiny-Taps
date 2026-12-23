@@ -528,20 +528,44 @@ cow, duck, sheep, pig), whose recording plays at 0.75–1.5× speed per bar
 
 ### Sticker Book
 
-`js/engine/stickers.js` defines `STICKER_SETS`: Animals (plain animal ids, so
-older books still count), Toys (`toy:<build>`, drawn by `buildSvg` from
-`js/data/builds.js`) and Treats (`food:<id>`). One sticker is awarded every
-fifth win across all sets until the whole book is complete. Animal stickers
-show the photo in the book and the cut-out cartoon (`cutout`) in scenes.
+`js/engine/stickers.js` defines `STICKER_SETS`: Animals (plain animal ids, so older books
+still count), Toys (`toy:<build>`, drawn by `buildSvg` from `js/data/builds.js`) and Treats
+(`food:<id>`). One sticker is awarded every fifth win in any game until all 52 are there.
+`earned()` is the saved list; `owned()` adds the six `STARTERS` every child has from the
+beginning, which are never written into that list.
 
-`js/games/stickers.js` has a Book tab (each set with earned art or locked
-silhouettes) and three scene tabs — Farm, Jungle, Ocean — with SVG backdrops
-anchored to the bottom (`xMidYMax slice`). The tray under a scene holds every
-earned sticker: a tap drops one at a random spot, a drag (upward on touch, so
-sideways swipes still scroll the tray) places it exactly. Placed stickers move
-by drag, stack by z-index (re-appending would drop pointer capture), play
-their sound on tap, and are removed by dropping them on the tray. Scenes keep
-up to 40 stickers each in `tinytaps-sticker-scenes`.
+`js/games/stickers.js` puts the book and the button for the collection (`album.js`) on the
+stage; the book is paused while the collection is open. `book.js` runs the round,
+`load -> turn -> pack -> stick -> act -> home -> (pit) -> turn`. One canvas holds the page and
+one everything alive on it.
+
+- **Pages** (`art.js`, `layout.js`): cut-paper layers that pop up when the page opens. `L.k` is
+  the size of the scenery and `L.s` that of a sticker, for any screen.
+- **Things** (`things.js`, `things/<page>.js`): four on each page. A thing answers `tap` and
+  `take(b)`, a sticker that is dropped on it; `free(b)` tells it that somebody pulled the
+  sticker out again. The wrapper around `take` in `things.js` calls `free` by itself.
+- **Stickers** (`life.js`): a body moves by a list of steps (`play`, `arc`, `wait`, `glass`,
+  `goHome`), any of which a finger can interrupt. `feed` makes everybody run to a treat and
+  whoever loves it swell and burp, `drive` sends a toy off with riders.
+- **Pictures** (`cuts.js`, `js/engine/papercut.js`): each sticker in a small size, and up to
+  seven in a big one for the glass; a big one is only made in place of one that has not been
+  on the screen for a while. Coloring cuts its pictures out with the same `papercut`.
+- **Surprises** (`acts/`): the same shape as Coloring's, `down/move/up`, `help()`,
+  `update(dt)`, `draw(g)`, `done`. `crew.js` gathers who takes part: everybody on the page and,
+  if they are few, guests from the child's other stickers. Each one ends by itself, also with
+  a finger that never lets go. Afterward `release` sends everybody back to their saved place.
+- **Fun** (`more` in `book.js`): touching, sticking and feeding fill a meter that is only
+  visible as the curling corner of the page. Full, the corner is a button; left alone it goes
+  off by itself after a moment, and `patience` helps a child who does nothing.
+- **Wishes**: the shadow of a sticker from the sheet. Granting one is recorded; ignoring it is
+  not a mistake.
+
+Everything is per child: `tinytaps-sticker-scenes` (`{ farm: [{ id, x, y }], ... }`, shares of
+the page, up to 40 on each), `tinytaps-sticker-view` (the open page) and
+`tinytaps-sticker-seen` (what has been in a packet: a new sticker is unwrapped with a moment of
+its own). Near bedtime, in calm mode or with reduced motion there is no packet, the only
+surprise is `drift` and there is no heap. For the browser tests `.sb` has `look()`,
+`play({ page, act, level, pit })` and `skip()`.
 
 ### Big or Small
 

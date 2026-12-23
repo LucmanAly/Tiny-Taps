@@ -374,6 +374,30 @@ let linePoint = 0;
 for (let x = 6; x <= 102; x += 6) linePoint = nextPathPoint(line, linePoint, { x: Math.min(x, 100), y: 0 }, 6);
 if (linePoint !== 100) errors.push('Trace does not follow valid sampled movement to completion');
 
+// Sticker Book: every page is drawn at every shape of screen and has four things that
+// answer, every surprise is there, and every animal's face is known.
+{
+  const [{ STICKER_SETS: BOOK, STARTERS, sticker }, { PAGES: LEAVES }, { FACES, deal, fits, kindOf }, { ACTS: PLAYS }, { WORLD_ART, backdrop, THING_ART }, { NEEDS }, { measure: measurePage }] = await Promise.all([
+    import('../js/engine/stickers.js'), import('../js/games/stickers/scenes.js'), import('../js/games/stickers/cast.js'), import('../js/games/stickers/acts.js'),
+    import('../js/games/stickers/art.js'), import('../js/games/stickers/things.js'), import('../js/games/stickers/layout.js'),
+  ]);
+  const all = BOOK.flatMap(set => set.items.map(item => item.id));
+  if (LEAVES.length < 4 || PLAYS.length < 5) errors.push('Sticker Book needs four pages and five surprises');
+  for (const id of LEAVES) {
+    if (!fs.existsSync(path.join(root, `js/games/stickers/things/${id}.js`)) || !NEEDS[id]?.every(name => THING_ART[name])) errors.push(`Sticker Book: the things on the ${id} page are missing`);
+    if (all.filter(name => fits(id, name)).length < 10) errors.push(`Sticker Book: too few stickers belong on the ${id} page`);
+    const dealt = deal(id, new Set(STARTERS), 5);
+    if (dealt.length !== 5 || new Set(dealt).size !== 5 || !dealt.every(name => STARTERS.includes(name))) errors.push(`Sticker Book: the first packet for the ${id} page is wrong`);
+    for (const [w, h] of [[390, 844], [844, 390], [820, 1180]]) {
+      const L = measurePage(w, h, { top: 0, bottom: 0, left: 0, right: 0 }), layers = WORLD_ART[id].pieces(L);
+      if (layers.length < 3 || /NaN|undefined/.test(JSON.stringify([backdrop(id, L), layers]))) errors.push(`Sticker Book: the ${id} page is not drawn at ${w} by ${h}`);
+    }
+  }
+  for (const kind of [...PLAYS, 'drift']) if (!fs.existsSync(path.join(root, `js/games/stickers/acts/${kind}.js`))) errors.push(`Sticker Book: ${kind} is not there`);
+  for (const id of all) if (kindOf(id) === 'animal' && !FACES[id]) errors.push(`Sticker Book: nobody knows where the face of ${id} is`);
+  if (STARTERS.length < 6 || !STARTERS.every(id => sticker(id))) errors.push('Sticker Book: every child needs six stickers to start with');
+}
+
 // Coloring: every page ships offline and has parts to fill, every world is drawn at
 // every shape of screen, and every surprise is there. Real people stay smooth.
 const [coloringPages, coloringPaints, { ACTS: PAPER_ACTS, GENTLE }, { WORLDS: DOODLES, worldArt, TOP }, { measure: measureRoom }] = await Promise.all([
