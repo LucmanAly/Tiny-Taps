@@ -47,7 +47,7 @@ The shared context contains `stage`, `audio`, `speech`, `celebrate`, `setRepromp
 `exitToMenu`, adaptive `difficulty`, and `recordOutcome`. Game modules should use
 these services rather than reaching into the app shell.
 
-`js/games/index.js` is the authoritative registry. It currently exports 20 games.
+`js/games/index.js` is the authoritative registry. It currently exports 18 games.
 
 ## Voice and audio
 
@@ -56,17 +56,12 @@ these services rather than reaching into the app shell.
 `js/engine/speech.js` has one computer-speech function, `speakWord()`, for single
 number or name values. There is no sentence narration anywhere in the app.
 
-There are exactly two gameplay modules:
-
-1. `js/games/bigsmall.js` calls `speakWord` after rendering each new round. The
-   utterance is only `Big` or `Small`; idle reprompting does not repeat it.
-2. `js/games/playhouse.js` routes every Play House cue through one `W.say(word)`
-   helper wrapping a single `speakWord(word)` call. Each cue is one name: a
-   weather word, an outfit, a toy, an animal (including a fed bush animal, a
-   "Bee" or a "Butterfly"), a photo's name, a crop from the
-   vegetable patch (its toy's word), or "Water" from the watering can. Repeated words
-   are suppressed for 1.6 s. The modules in `js/games/playhouse/` call `W.say`
-   and never `speakWord`.
+There is exactly one gameplay module: `js/games/playhouse.js` routes every Play House
+cue through one `W.say(word)` helper wrapping a single `speakWord(word)` call. Each cue
+is one name: a weather word, an outfit, a toy, an animal (including a fed bush animal, a
+"Bee" or a "Butterfly"), a photo's name, a crop from the vegetable patch (its toy's
+word), or "Water" from the watering can. Repeated words are suppressed for 1.6 s. The
+modules in `js/games/playhouse/` call `W.say` and never `speakWord`.
 
 `js/games/animals.js`, `js/games/bubblepop.js`, `js/games/numbers.js`,
 `js/games/paintpots.js`, `js/games/puzzle.js` and `js/games/trace.js` do not use browser speech.
@@ -78,8 +73,8 @@ counts down, names its planets and reads its number book with 111 Piper MP3s fro
 load remains silent rather than falling back to device-dependent system speech.
 
 Settings uses `speakWord()` for parent-facing voice/rate previews; that is not a
-gameplay trigger. `scripts/check.mjs` enforces the permitted game modules and one
-active trigger in each. Every synthesized utterance uses the selected voice's
+gameplay trigger. `scripts/check.mjs` enforces the permitted game module and its one
+active trigger. Every synthesized utterance uses the selected voice's
 English locale, with `en-US` as a fallback while a device's voice list loads;
 this prevents number names from inheriting a non-English system locale.
 
@@ -158,10 +153,7 @@ speech and affects both Web Audio and speech synthesis through engine checks.
 
 ## Game architecture
 
-Games with specialized gestures implement their own `start(ctx)`. Simple
-prompt/choice games can use `js/engine/roundgame.js` `makeRoundGame()`, which
-handles target construction, answer buttons, feedback, parent voice, progress,
-stickers, and fade transitions.
+Every game implements its own `start(ctx)`. What they share is in `js/engine/`.
 
 `js/engine/drag.js` `makeDraggable()` (Animal Care, Animal Homes) also provides tap-to-place: a press that moves less than 10 px in
 under 600 ms is a tap. With one destination the item glides straight there;
@@ -566,17 +558,6 @@ the page, up to 40 on each), `tinytaps-sticker-view` (the open page) and
 its own). Near bedtime, in calm mode or with reduced motion there is no packet, the only
 surprise is `drift` and there is no heap. For the browser tests `.sb` has `look()`,
 `play({ page, act, level, pit })` and `skip()`.
-
-### Big or Small
-
-`js/games/bigsmall.js` configures `makeRoundGame()` with large and small copies
-of the same animal. `speakPrompt()` says only the requested size at the start
-of every round. `reprompt()` is intentionally silent.
-
-### Patterns
-
-`js/games/pattern.js` generates AB, AAB, or ABC color sequences according to
-adaptive difficulty and asks for the next color visually.
 
 ### Trace It
 
@@ -1158,7 +1139,8 @@ played counts as level 1, details get a prefix) and places the new id in the
 saved menu: hidden only if every old game was hidden, otherwise in front of the first old game still visible. Old entries
 stay, so an earlier version still works. `puzzle` is on its own list because Puzzle Fit
 took in Shapes under its old name: its own entry becomes the sum, and it moves up to
-where Shapes stood if that was earlier. `tinytaps-merged-games` (per child)
+where Shapes stood if that was earlier. Bubble Pop took in Big or Small with its big and
+little bubbles; Patterns was removed without a successor, and its entry stays unread. `tinytaps-merged-games` (per child)
 lists what has been done, so a parent's later choices are never undone.
 
 ## Calm and bedtime

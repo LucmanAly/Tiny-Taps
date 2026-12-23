@@ -16,7 +16,7 @@ const DONE_KEY = 'tinytaps-merged-games';
 export const MERGED = {
   care: { wash: 'wash', feedme: 'feed', sort: 'home' },
   hideseek: { peekaboo: 'peek', sounds: 'sound', shadow: 'shadow' },
-  bubblepop: { bubbles: 'pop', colors: 'color' },
+  bubblepop: { bubbles: 'pop', colors: 'color', bigsmall: 'size' },
   numbers: { counting: 'count', numberbook: 'book' },
   puzzle: { puzzle: '', shapes: 'shape' },
 };

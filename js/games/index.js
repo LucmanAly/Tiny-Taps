@@ -11,8 +11,6 @@ import coloring from './coloring.js';
 import memory from './memory.js';
 import music from './music.js';
 import stickers from './stickers.js';
-import bigsmall from './bigsmall.js';
-import pattern from './pattern.js';
 import trace from './trace.js';
 import playhouse from './playhouse.js';
 import babyboo from './babyboo.js';
@@ -34,8 +32,6 @@ export const games = [
   memory,
   music,
   stickers,
-  bigsmall,
-  pattern,
   trace,
   playhouse,
   animals,

@@ -5,7 +5,7 @@
 // so a deploy reaches the child's tablet on the very next launch while still
 // working fully offline. Heavy immutable assets (art, audio, icons) are
 // cache-first. Bump VERSION on any deploy to clear stale precaches.
-const VERSION = 'tiny-taps-v5.48';
+const VERSION = 'tiny-taps-v5.49';
 
 const NUMBER_AUDIO_VALUES = [
   ...Array.from({ length: 101 }, (_, index) => index),
@@ -259,8 +259,6 @@ const ASSETS = [
   'css/games/memory.css',
   'css/games/music.css',
   'css/games/stickers.css',
-  'css/games/bigsmall.css',
-  'css/games/pattern.css',
   'css/games/trace.css',
   'css/games/vehicles.css',
   'css/games/paintpots.css',
@@ -366,7 +364,6 @@ const ASSETS = [
   'js/engine/rand.js',
   'js/engine/recordings.js',
   'js/engine/progress.js',
-  'js/engine/roundgame.js',
   'js/engine/scenery.js',
   'js/engine/sparks.js',
   'js/engine/puppet.js',
@@ -445,8 +442,6 @@ const ASSETS = [
   'js/games/stickers/tray.js', 'js/games/stickers/acts/ball.js', 'js/games/stickers/acts/crew.js', 'js/games/stickers/acts/drift.js',
   'js/games/stickers/acts/plane.js', 'js/games/stickers/acts/slam.js', 'js/games/stickers/acts/sling.js', 'js/games/stickers/acts/twister.js',
   'js/games/stickers/things/farm.js', 'js/games/stickers/things/jungle.js', 'js/games/stickers/things/ocean.js', 'js/games/stickers/things/space.js',
-  'js/games/bigsmall.js',
-  'js/games/pattern.js',
   'js/games/trace.js',
   'js/games/trace/acts.js', 'js/games/trace/art.js', 'js/games/trace/cast.js', 'js/games/trace/follow.js',
   'js/games/trace/layout.js', 'js/games/trace/park.js', 'js/games/trace/party.js', 'js/games/trace/path.js',

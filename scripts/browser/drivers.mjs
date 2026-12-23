@@ -11,19 +11,6 @@ const won = async (t, id, n = 1) => t.until(
   [id, n], PATIENT,
 );
 
-// Tap choices until the round is won, wrong ones first where possible.
-async function choose(t, id, selector, isRight = null) {
-  const before = (await t.progress(id)).wins;
-  let list = await t.boxes(selector);
-  assert.ok(list.length >= 2, `${id} should offer choices`);
-  if (isRight) list = [...list].sort((a, b) => isRight(a) - isRight(b));
-  for (const box of list) {
-    assert.ok(await t.makesSound(() => t.tap(box)), `${id} stayed silent on a tap`);
-    if ((await t.progress(id)).wins > before) return;
-  }
-  assert.fail(`${id}: no choice won the round`);
-}
-
 export const DRIVERS = {
   boocrew: async t => {
     const frame = t.page.frameLocator('iframe[title="Boo Crew"]');
@@ -146,8 +133,6 @@ export const DRIVERS = {
     assert.equal(colors.length, 1, 'the color it practiced should be remembered');
   },
 
-  bigsmall: t => choose(t, 'bigsmall', '.options-row button'),
-  pattern: t => choose(t, 'pattern', '.options-row button'),
 
   // Two trips: the first number with every kind of tap on the way, then a
   // number at level 2 with a wrong planet first. Then the number book.

@@ -5,7 +5,7 @@ A game for my kids.
 **Play it:** https://lucmanaly.github.io/tiny-taps/ — open it on a phone or
 tablet, then "Add to Home Screen" to install it.
 
-Twenty toddler-friendly mini-games in one small web app — no ads, no links,
+Eighteen toddler-friendly mini-games in one small web app — no ads, no links,
 nothing to buy, works offline once loaded:
 
 1. **Hide and Seek** — animals hide in bushes, logs, haystacks and little houses: first every tap finds one, later listen to a voice or look at a shadow and find who it belongs to, through all four seasons and by night
@@ -17,17 +17,15 @@ nothing to buy, works offline once loaded:
 7. **Matching** — a picnic where everybody hides in baskets, pots, eggs, presents or under silver lids. Tap a lid and somebody shoots out on a spring; find the same one again and the two leap into each other's arms. Two that do not match get a cream pie, a dizzy spin or a sneeze that lifts every lid. When all have found each other the blanket throws them up to the moon and back down into the cake, and somebody licks the screen clean. Two to six pairs; later some are a big one and a little one, or one and its shadow
 8. **Music** — a festival of animals. Whoever is touched leaps up as big as the screen, plays a flourish and joins the band, and the song grows with everyone. When the band is whole the lights go out, four clicks, and it breaks loose: flames, fireworks, a dancing floor, and every tap a note that fits. Then one instrument gets its turn: drums that are trampolines, giant guitar strings, a tuba that shoots animals at the glass, a piano to run over, or a record that a finger spins faster, slower and backwards. After three songs the child conducts a choir of twelve. A picture button opens the quiet rainbow xylophone, with every tune that was kept
 9. **Stickers** — a pop-up book whose stickers come alive. A packet falls onto the page, a finger tears it open and stickers rain down; each one that is stuck shoots up as big as the screen, calls out and does a trick. Drop it on what is printed there and see: the barn fires it off, the mud covers it, a flower chews it, a whale lifts it on a fountain, the moon sends it round and round. Feed a friend its favorite lunch and it blows up like a balloon. When the corner of the page curls up something big happens to everybody at once: a sticky ball rolls them up, the page folds into a paper plane, the book slams shut, a giant slingshot fires them at the glass, or a whirlwind takes them along. Winning in other games brings new stickers, and all 52 are in the collection
-10. **Big or Small** — tap the big (or little) version of the animal
-11. **Patterns** — a color sequence marches by; tap what comes next
-12. **Trace It** — a water park where every letter, number, shape and animal is a slide. A finger pulls an animal in a swim ring along it, the way it is written, picks up rubber ducks on the way, and the water shoots in behind them. Then everybody races down, animals splat against the glass, and the whole slide gets a surprise: a bear gets stuck, it turns into a hungry snake, freezes and is smashed, rides on a whale's fountain, or is slurped up like a noodle by a shark. After three of them the pool runs over and everybody sails out on the wave. Four parks, from a lagoon to a sea of chocolate; a picture button chooses the own name, letters, numbers, shapes or animals
-13. **Play House** — a storybook dollhouse and garden to swipe between. Everything answers a touch and almost everything can be picked up and carried: toys, the pram, the big brother, even his baby sister. She asks for things with a picture in a thought bubble (her teddy, her bottle, her brother…); helping her, giving her a ride or playing peekaboo snaps one of ten "Play Together" photos that fill the frames on the wall. Put him to bed to bring the night, drag the sun down or tap the moon for morning, tap the cloud for rain (puddles to jump in), snow (build a snowman) and a rainbow, dress him for the weather, find animals hiding in the bushes (and feed them from the garden), bounce higher with every tap on the trampoline, lay the baby in her cot for a lullaby, and grow carrots, tomatoes, strawberries, pumpkins and flowers in the vegetable patch, then pick them with the brother for his sister
-14. **Baby Boo** — explore the lavender house, jungle path and moonlit pond with Boo and Purple Monster; carry objects, glow, share candies, send a candy or flower on a leaf boat, and return to Mommy and Daddy. Tap or drag, with per-child saved adventures and optional sound.
-15. **My First Words** — a funfair with a dragon that is a roller coaster. Words hang from balloons and the dragon says one of them. Tap it and it comes to life as big as the screen: the lion roars, the sea comes in for the whale, the chairs pile up to the sky. Then it jumps into a car, and when the train is full everybody rides: up, down, around loops, through a pool and into a bouncy castle. A picture button opens the quiet picture cards with Animals, Shark Family and Objects decks
-16. **Things That Go** — a town where something is always going wrong. The telephone rings, a bubble shows the trouble, and the right vehicle bursts out of its garage. Then a finger does the work: spray the flames, dig out a sleeping dinosaur, pull up a giant carrot, draw the train's rails, feed the garbage truck, swing the wrecking ball, rescue everybody by helicopter or boat, or fly a plane through the rain clouds. After three jobs all the vehicles ride through town in a parade
-17. **Paint Pots** — a snow-white art studio, until somebody touches it. Little creatures made of paint leap into a big pot, a finger stirs until it explodes in a new color, and with that color a huge white animal gets painted: with paint balls, a hose or a giant brush. Then it comes alive, shakes like a wet dog, bounces off the walls, paints a rainbow or bursts into nine little ones. After three animals there is a paint battle, a rainbow bomb and a whole screen to wipe clean. A picture button opens a quiet sheet for finger painting
-18. **Silly Faces** — a theatre of rubber faces. A blank head lands on the stage, and animals throw eyes, noses, mouths and hats at it until it wakes up and does something as big as the screen: it gets shot against the glass, sings until the lamps burst, sneezes its own face off, burps a rainbow, or bursts into fifteen little faces. Any face can be pulled like chewing gum. A picture button opens a quiet dressing room with a mirror and 43 funny parts
-19. **Boo Crew** — a friendly monster quiz with its own pictures and voices
-20. **Animal Homes** — farm, jungle, sea or air? Take each animal to where it lives in one big picture and watch the world fill up; a wrong place sends it back in a bubble or under a balloon
+10. **Trace It** — a water park where every letter, number, shape and animal is a slide. A finger pulls an animal in a swim ring along it, the way it is written, picks up rubber ducks on the way, and the water shoots in behind them. Then everybody races down, animals splat against the glass, and the whole slide gets a surprise: a bear gets stuck, it turns into a hungry snake, freezes and is smashed, rides on a whale's fountain, or is slurped up like a noodle by a shark. After three of them the pool runs over and everybody sails out on the wave. Four parks, from a lagoon to a sea of chocolate; a picture button chooses the own name, letters, numbers, shapes or animals
+11. **Play House** — a storybook dollhouse and garden to swipe between. Everything answers a touch and almost everything can be picked up and carried: toys, the pram, the big brother, even his baby sister. She asks for things with a picture in a thought bubble (her teddy, her bottle, her brother…); helping her, giving her a ride or playing peekaboo snaps one of ten "Play Together" photos that fill the frames on the wall. Put him to bed to bring the night, drag the sun down or tap the moon for morning, tap the cloud for rain (puddles to jump in), snow (build a snowman) and a rainbow, dress him for the weather, find animals hiding in the bushes (and feed them from the garden), bounce higher with every tap on the trampoline, lay the baby in her cot for a lullaby, and grow carrots, tomatoes, strawberries, pumpkins and flowers in the vegetable patch, then pick them with the brother for his sister
+12. **Baby Boo** — explore the lavender house, jungle path and moonlit pond with Boo and Purple Monster; carry objects, glow, share candies, send a candy or flower on a leaf boat, and return to Mommy and Daddy. Tap or drag, with per-child saved adventures and optional sound.
+13. **My First Words** — a funfair with a dragon that is a roller coaster. Words hang from balloons and the dragon says one of them. Tap it and it comes to life as big as the screen: the lion roars, the sea comes in for the whale, the chairs pile up to the sky. Then it jumps into a car, and when the train is full everybody rides: up, down, around loops, through a pool and into a bouncy castle. A picture button opens the quiet picture cards with Animals, Shark Family and Objects decks
+14. **Things That Go** — a town where something is always going wrong. The telephone rings, a bubble shows the trouble, and the right vehicle bursts out of its garage. Then a finger does the work: spray the flames, dig out a sleeping dinosaur, pull up a giant carrot, draw the train's rails, feed the garbage truck, swing the wrecking ball, rescue everybody by helicopter or boat, or fly a plane through the rain clouds. After three jobs all the vehicles ride through town in a parade
+15. **Paint Pots** — a snow-white art studio, until somebody touches it. Little creatures made of paint leap into a big pot, a finger stirs until it explodes in a new color, and with that color a huge white animal gets painted: with paint balls, a hose or a giant brush. Then it comes alive, shakes like a wet dog, bounces off the walls, paints a rainbow or bursts into nine little ones. After three animals there is a paint battle, a rainbow bomb and a whole screen to wipe clean. A picture button opens a quiet sheet for finger painting
+16. **Silly Faces** — a theatre of rubber faces. A blank head lands on the stage, and animals throw eyes, noses, mouths and hats at it until it wakes up and does something as big as the screen: it gets shot against the glass, sings until the lamps burst, sneezes its own face off, burps a rainbow, or bursts into fifteen little faces. Any face can be pulled like chewing gum. A picture button opens a quiet dressing room with a mirror and 43 funny parts
+17. **Boo Crew** — a friendly monster quiz with its own pictures and voices
+18. **Animal Homes** — farm, jungle, sea or air? Take each animal to where it lives in one big picture and watch the world fill up; a wrong place sends it back in a bubble or under a balloon
 
 The animal library spans 23 friends — from cat and cow to dinosaur, shark,
 giraffe and zebra. Seventeen of them come with authentic recorded sounds; when a
@@ -35,7 +33,7 @@ game shows a single animal, it says hello with its real voice.
 
 Gameplay is intentionally quiet. Numbers says only recorded
 numbers, Bubble Pop says one recorded color, "big" or "little", Puzzle Fit says
-the recorded name of one shape, Big or Small speaks only the target size at round start, Trace It
+the recorded name of one shape, Trace It
 says the recorded name of the finished letter, shape, number, or animal, and Play House
 says only a single name (an animal, a toy, an outfit, the weather).
 Recorded parent praise and encouragement remain active. The Home button
@@ -52,10 +50,10 @@ Tiny Taps 3.0 adds three developmentally focused menu presets:
 
 - **Little Explorer (18–30 months)** — six simple, success-first games
 - **Early Learner (2½–3½ years)** — colors, shapes, sounds and first puzzles
-- **Growing Thinker (3½–4½ years)** — patterns, sorting, tracing and memory
+- **Growing Thinker (3½–4½ years)** — sorting, tracing, numbers and memory
 
 Parents can still make a custom menu. Bubble Pop, Puzzle Fit, Hide and
-Seek, Numbers, Matching and Patterns automatically adjust among three difficulty
+Seek, Numbers, Matching and most other games automatically adjust among three difficulty
 levels based on recent play. A private parent view shows favorite games,
 completed activities and concepts currently being practiced. This history
 never leaves the device and can be reset at any time.
@@ -98,6 +96,9 @@ and the supplied artwork and photos are not licensed for reuse.
 
 ## Changelog
 
+- **v5.49** — Big or Small and Patterns are gone: Bubble Pop asks for big and
+  little bubbles now, and the progress of Big or Small moves there. Nothing saved
+  is deleted. Eighteen games are left, each with a world of its own.
 - **v5.48** — The Sticker Book is a pop-up book: stickers come out of a packet,
   come alive on four pages (space is new) and every page ends with a surprise as
   big as the screen. Every child starts with six stickers. All earned stickers and

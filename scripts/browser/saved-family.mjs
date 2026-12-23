@@ -43,6 +43,7 @@ const CHILD_ONE = {
       feedme: played(4, 7, 3, 2, { dog: { wins: 3, misses: 2 } }, 1797500000000),
       sort: played(2, 3, 1, 2, { duck: { wins: 1, misses: 1 } }),
       peekaboo: played(8, 40, 0, 3), sounds: played(5, 6, 2, 2, { cow: { wins: 2, misses: 2 } }),
+      bigsmall: played(4, 8, 2, 3, { round: { wins: 8, misses: 2 } }), pattern: played(2, 3, 1, 2, { round: { wins: 3, misses: 1 } }),
       colors: played(9, 12, 5, 2, { teal: { wins: 1, misses: 3 } }),
       shapes: played(3, 5, 4, 2, { oval: { wins: 0, misses: 2 } }),
       puzzle: played(7, 11, 3, 3, { 'build:car': { wins: 4, misses: 1 }, 'animal:Dog': { wins: 2, misses: 0 } }, 1797400000000),

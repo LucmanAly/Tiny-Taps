@@ -223,11 +223,9 @@ if (manifestIconSources.join(',') !==
   errors.push('PWA manifest must use the new Tiny Taps touch icon set');
 }
 
-// Computer speech during gameplay is restricted to two game modules: Big/Small
-// round start and Play House interaction cues. Every other game that says a word
-// uses bundled Piper audio.
+// Computer speech during gameplay is restricted to Play House interaction cues.
+// Every other game that says a word uses bundled Piper audio.
 const voiceGames = new Set([
-  'js/games/bigsmall.js',
   'js/games/playhouse.js',
 ]);
 for (const file of files.filter(f => f.includes(`${path.sep}games${path.sep}`))) {
@@ -245,7 +243,6 @@ for (const rel of voiceGames) {
   if (calls !== 1) errors.push(`${rel} must contain exactly one computer-speech trigger (found ${calls})`);
 }
 const exactVoiceCalls = new Map([
-  ['js/games/bigsmall.js', "ctx.speech.speakWord(target.size === 'big' ? 'Big' : 'Small')"],
   ['js/games/playhouse.js', 'speech.speakWord(word'],
 ]);
 for (const [rel, expected] of exactVoiceCalls) {

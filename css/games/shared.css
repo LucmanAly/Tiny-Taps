@@ -1,40 +1,3 @@
-/* ---------- shared option rows / cards ---------- */
-.prompt-area {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2vmin;
-  padding-top: max(2vmin, env(safe-area-inset-top));
-  min-height: 22vmin;
-}
-.options-row {
-  display: flex;
-  gap: 3vmin;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  padding: 2vmin;
-}
-.option-card {
-  width: 26vmin;
-  height: 26vmin;
-  min-width: 96px;
-  min-height: 96px;
-  border: none;
-  border-radius: var(--radius);
-  background: var(--card);
-  box-shadow: var(--shadow);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2vmin;
-  transition: transform 0.12s ease-out;
-}
-.option-card:active { transform: scale(0.94); }
-.option-card img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-
 /* ---------- tap-to-place (engine/drag.js) ---------- */
 /* Box-shadow and outline only: the item's transform belongs to the drag. */
 .tap-selected { animation: tap-selected 1s ease-in-out infinite; }
@@ -56,7 +19,7 @@
   opacity: 0;
   transform: scale(0.97);
 }
-.game-stage, .options-row, .food-tray, .color-pic {
+.game-stage {
   transition: opacity 0.18s ease-out, transform 0.18s ease-out;
 }
 

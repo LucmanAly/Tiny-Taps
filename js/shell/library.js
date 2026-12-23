@@ -19,11 +19,11 @@ export const PROFILES = {
   },
   early: {
     label: 'Early Learner', age: '2½–3½ years',
-    games: ['boocrew', 'babyboo', 'playhouse', 'hideseek', 'animals', 'vehicles', 'faces', 'paintpots', 'bubblepop', 'care', 'homes', 'puzzle', 'numbers', 'bigsmall', 'memory', 'stickers'],
+    games: ['boocrew', 'babyboo', 'playhouse', 'hideseek', 'animals', 'vehicles', 'faces', 'paintpots', 'bubblepop', 'care', 'homes', 'puzzle', 'numbers', 'memory', 'stickers'],
   },
   growing: {
     label: 'Growing Thinker', age: '3½–4½ years',
-    games: ['boocrew', 'babyboo', 'hideseek', 'pattern', 'care', 'homes', 'trace', 'paintpots', 'numbers', 'memory', 'stickers'],
+    games: ['boocrew', 'babyboo', 'hideseek', 'care', 'homes', 'trace', 'paintpots', 'numbers', 'memory', 'stickers'],
   },
   custom: { label: 'Custom', age: 'your choices', games: [] },
 };
@@ -123,7 +123,6 @@ export const ACCENTS = {
   babyboo: '#e6daf2', hideseek: '#e6f4d8',
   numbers: '#e3e6ff', puzzle: '#e5f6df', care: '#dcf0fa', homes: '#d9f2e0', coloring: '#ffe3f0',
   memory: '#fdf0d0', music: '#fff9d9', bubblepop: '#d5f1fb', stickers: '#ffeede',
-  bigsmall: '#ffe0ec', pattern: '#e2f7e9',
   trace: '#fff4d6', playhouse: '#dbefff', animals: '#e2f5ee',
   vehicles: '#ffe9d6', paintpots: '#f3e6ff', faces: '#ffeedd',
 };
